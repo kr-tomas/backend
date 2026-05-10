@@ -1,0 +1,18 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+kiwoom:
+  domain: https://api.kiwoom.com
+  # endpoint
+---
+# DEV, TEST
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+kiwoom:
+  domain: https://mockapi.kiwoom.com
+  # endpoint:

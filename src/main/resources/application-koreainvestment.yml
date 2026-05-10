@@ -1,0 +1,18 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+koreainvestment:
+  domain: https://openapi.koreainvestment.com:9443
+  # endpoint
+---
+# DEV, TEST
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+koreainvestment:
+  domain: https://openapivts.koreainvestment.com:29443
+  # endpoint:
