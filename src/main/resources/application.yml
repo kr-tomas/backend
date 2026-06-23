@@ -1,7 +1,0 @@
-spring:
-  application:
-    name: TOMAS
-  config:
-    import:
-      - application-kiwoom.yml
-      - application-koreainvestment.yml
