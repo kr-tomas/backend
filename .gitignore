@@ -38,3 +38,6 @@ out/
 
 ### MacOs ###
 .DS_Store
+
+### Docs ##
+/docs/spring-modulith
