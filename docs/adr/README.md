@@ -21,7 +21,10 @@ ADR(Architectural Decision Record)은 다음 내용을 남기기 위한 문서�
 
 ## ADR 목록
 
-| 번호                                                                | 제목                        |    상태    | 버전 |
-|-------------------------------------------------------------------|---------------------------|:--------:|:--:|
-| [ADR-0001](0001-architecture-for-tomas.md)                        | 프로젝트의 모듈형 헥사고날 아키텍처를 채택한다 | Accepted | v1 |
-| [ADR-0002](0002-module-communication-and-external-integration.md) | 모듈 간 통신 및 외부 시스템 연동 규칙    | Accepted | v1 |
+| 번호                                                                | 제목                                                  |    상태    | 버전 |
+|-------------------------------------------------------------------|-----------------------------------------------------|:--------:|:--:|
+| [ADR-0001](0001-architecture-for-tomas.md)                        | 프로젝트의 모듈형 헥사고날 아키텍처를 채택한다                           | Accepted | v1 |
+| [ADR-0002](0002-module-communication-and-external-integration.md) | 모듈 간 통신 및 외부 시스템 연동 규칙                              | Accepted | v1 |
+| [ADR-0003](0003-port-and-adapter-boundary.md)                     | Port를 경계(Boundary)로 사용하고 Adapter를 통해 외부 세계와 통신한다    | Accepted | v1 |
+| [ADR-0004](0004-persistence-as-outside-world.md)                  | Database와 Persistence를 외부 세계로 취급한다                  | Accepted | v1 |
+| [ADR-0005](0005-event-driven-architecture.md)                     | Event Driven Architecture와 Event Publisher 구조를 채택한다 | Accepted | v1 |
