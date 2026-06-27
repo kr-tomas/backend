@@ -269,6 +269,8 @@ ADR-0003 : Port를 경계(Boundary)로 사용하고 Adapter를 통해 외부 세
 ADR-0004: Database와 Persistence를 외부 세계로 취급한다
 
 ADR-0005: Event Driven Architecture와 Event Publisher 구조를 채택한다
+
+ADR-0006: 공통 Infrastructure와 기술 설정의 책임을 분리한다
 ```
 
 ---

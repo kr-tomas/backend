@@ -28,3 +28,4 @@ ADR(Architectural Decision Record)은 다음 내용을 남기기 위한 문서�
 | [ADR-0003](0003-port-and-adapter-boundary.md)                     | Port를 경계(Boundary)로 사용하고 Adapter를 통해 외부 세계와 통신한다    | Accepted | v1 |
 | [ADR-0004](0004-persistence-as-outside-world.md)                  | Database와 Persistence를 외부 세계로 취급한다                  | Accepted | v1 |
 | [ADR-0005](0005-event-driven-architecture.md)                     | Event Driven Architecture와 Event Publisher 구조를 채택한다 | Accepted | v1 |
+| [ADR-0006](0006-shared-infrastructure-and-technology-boundary.md) | ADR-0006: 공통 Infrastructure와 기술 설정의 책임을 분리한다        | Accepted | v1 |
