@@ -1,4 +1,4 @@
-package kr.ai.tomas.trading.adapter.out.broker.toss;
+package kr.ai.tomas.trading.adapter.out.broker.toss.auth;
 
 import java.util.Optional;
 

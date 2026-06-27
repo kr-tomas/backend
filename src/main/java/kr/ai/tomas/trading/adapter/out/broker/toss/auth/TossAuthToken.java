@@ -1,8 +1,8 @@
-package kr.ai.tomas.trading.adapter.out.broker.toss;
+package kr.ai.tomas.trading.adapter.out.broker.toss.auth;
 
 import java.time.LocalDateTime;
 
-import kr.ai.tomas.trading.adapter.out.cache.caffeine.BrokerAuthToken;
+import kr.ai.tomas.trading.adapter.out.broker.BrokerAuthToken;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.domain.type.Broker;
 import lombok.Getter;

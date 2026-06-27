@@ -1,4 +1,4 @@
-package kr.ai.tomas.trading.adapter.out.broker.toss;
+package kr.ai.tomas.trading.adapter.out.broker.toss.auth;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;

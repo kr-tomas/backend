@@ -17,11 +17,11 @@ import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.domain.type.Broker;
 import tools.jackson.databind.ObjectMapper;
 
-class BrokerAuthTokenPersistenceTest {
+class BrokerAuthTokenAdapterTest {
 
 	private final JacksonCacheSerializer jacksonCacheSerializer = new JacksonCacheSerializer(new ObjectMapper());
 	private final Cache<String, byte[]> caffeineCache = Caffeine.newBuilder().build();
-	private final BrokerAuthTokenPersistence brokerAuthTokenPersistence = new BrokerAuthTokenPersistence(
+	private final BrokerAuthTokenAdapter brokerAuthTokenAdapter = new BrokerAuthTokenAdapter(
 		jacksonCacheSerializer,
 		caffeineCache
 	);
@@ -38,7 +38,7 @@ class BrokerAuthTokenPersistenceTest {
 
 			/* when */
 			Optional<AuthTokenResult> result =
-				brokerAuthTokenPersistence.findAuthTokenByBroker(broker);
+				brokerAuthTokenAdapter.findAuthTokenByBroker(broker);
 
 			/* then */
 			assertThat(result).isEmpty();
@@ -61,7 +61,7 @@ class BrokerAuthTokenPersistenceTest {
 
 			/* when */
 			Optional<AuthTokenResult> result =
-				brokerAuthTokenPersistence.findAuthTokenByBroker(broker);
+				brokerAuthTokenAdapter.findAuthTokenByBroker(broker);
 
 			/* then */
 			assertThat(result).isPresent();
@@ -87,7 +87,7 @@ class BrokerAuthTokenPersistenceTest {
 
 			/* when */
 			AuthTokenResult result =
-				brokerAuthTokenPersistence.saveAuthToken(broker, authTokenResult);
+				brokerAuthTokenAdapter.saveAuthToken(broker, authTokenResult);
 
 			/* then */
 			assertThat(result).isEqualTo(authTokenResult);

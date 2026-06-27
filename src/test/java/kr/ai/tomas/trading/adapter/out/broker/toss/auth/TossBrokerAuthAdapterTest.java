@@ -1,4 +1,4 @@
-package kr.ai.tomas.trading.adapter.out.broker.toss;
+package kr.ai.tomas.trading.adapter.out.broker.toss.auth;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
