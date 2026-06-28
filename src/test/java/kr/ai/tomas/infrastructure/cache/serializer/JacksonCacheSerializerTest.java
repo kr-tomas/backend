@@ -1,10 +1,12 @@
 package kr.ai.tomas.infrastructure.cache.serializer;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 class JacksonCacheSerializerTest {
@@ -19,6 +21,24 @@ class JacksonCacheSerializerTest {
 		byte[] result = jacksonCacheSerializer.serialize(value);
 		// then
 		assertThat(result).isNotEmpty();
+	}
+
+	@Test
+	@DisplayName("직렬화에 실패하면 IllegalStateException이 발생한다")
+	void serializeFail() throws Exception {
+		// given
+		ObjectMapper objectMapper = mock(ObjectMapper.class);
+		JacksonCacheSerializer serializer = new JacksonCacheSerializer(objectMapper);
+
+		TestCacheValue value = new TestCacheValue("TOSS", "access-token", 3600);
+
+		when(objectMapper.writeValueAsBytes(value))
+			.thenThrow(mock(JacksonException.class));
+
+		// when & then
+		assertThatThrownBy(() -> serializer.serialize(value))
+			.isInstanceOf(IllegalStateException.class)
+			.hasMessage("캐시 직렬화에 실패했습니다.");
 	}
 
 	@Test
