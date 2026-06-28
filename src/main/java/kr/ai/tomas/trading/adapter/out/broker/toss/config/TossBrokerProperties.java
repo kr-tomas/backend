@@ -17,4 +17,6 @@ public class TossBrokerProperties {
 
 	@Value("${toss.path.auth}")
 	private String issueTokenPath;
+	@Value("${toss.path.accounts}")
+	private String findAccountsPath;
 }
