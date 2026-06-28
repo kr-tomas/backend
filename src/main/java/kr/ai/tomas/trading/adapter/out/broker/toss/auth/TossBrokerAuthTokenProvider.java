@@ -26,7 +26,10 @@ public class TossBrokerAuthTokenProvider {
 
 	public AuthTokenResult provider() {
 		Optional<AuthTokenResult> authTokenByBroker = brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS);
-		return authTokenByBroker.orElseGet(this::issueAuthToken);
+		if (authTokenByBroker.isEmpty() || authTokenByBroker.get().isExpired()) {
+			return issueAuthToken();
+		}
+		return authTokenByBroker.get();
 	}
 
 	private AuthTokenResult issueAuthToken() {

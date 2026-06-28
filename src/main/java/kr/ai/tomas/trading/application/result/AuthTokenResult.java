@@ -10,4 +10,7 @@ public record AuthTokenResult(
 	String tokenType,
 	LocalDateTime expiresIn
 ) {
+	public boolean isExpired() {
+		return LocalDateTime.now().isAfter(expiresIn);
+	}
 }

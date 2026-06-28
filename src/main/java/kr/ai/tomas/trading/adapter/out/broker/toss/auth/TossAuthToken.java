@@ -17,7 +17,7 @@ public class TossAuthToken extends BrokerAuthToken {
 	 */
 	protected TossAuthToken(String accessToken, long expiresIn) {
 		/* tokenType은 항상 `Bearer` */
-		super(accessToken, "Bearer", LocalDateTime.now().plusSeconds(expiresIn));
+		super(accessToken, "Bearer", LocalDateTime.now().plusSeconds(expiresIn - 60));
 	}
 
 	public AuthTokenResult toResult() {
