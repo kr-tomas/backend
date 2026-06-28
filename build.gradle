@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'jacoco'
     id 'org.springframework.boot' version '4.1.0'
     id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -22,22 +23,31 @@ ext {
 }
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
+
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    /* Lombok */
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+
+    /* Modulith */
     implementation 'org.springframework.modulith:spring-modulith-observability-api'
     implementation 'org.springframework.modulith:spring-modulith-starter-core'
-    compileOnly 'org.projectlombok:lombok'
     runtimeOnly 'org.springframework.modulith:spring-modulith-actuator'
     runtimeOnly 'org.springframework.modulith:spring-modulith-observability-core'
-    annotationProcessor 'org.projectlombok:lombok'
-    testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.modulith:spring-modulith-starter-test'
-    testCompileOnly 'org.projectlombok:lombok'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testAnnotationProcessor 'org.projectlombok:lombok'
+
+    /* Caffeine */
+    implementation 'com.github.ben-manes.caffeine:caffeine'
 }
 
 dependencyManagement {
@@ -45,7 +55,77 @@ dependencyManagement {
         mavenBom "org.springframework.modulith:spring-modulith-bom:${springModulithVersion}"
     }
 }
+jacoco {
+    toolVersion = "0.8.13"
+}
+
+def jacocoExcludePatterns = [
+        '**/*Application*',
+
+        '**/*Config*',
+        '**/*Configuration*',
+        '**/config/**',
+
+        '**/*Request*',
+        '**/*Response*',
+        '**/*Dto*',
+        '**/*DTO*',
+
+        '**/*Properties*',
+
+        '**/*Exception*',
+        '**/*ErrorCode*',
+
+        '**/annotation/**',
+
+        '**/*Command*',
+        '**/*Result*'
+]
 
 tasks.named('test') {
     useJUnitPlatform()
+    finalizedBy(tasks.named('jacocoTestReport'))
+}
+
+tasks.named('jacocoTestReport', JacocoReport) {
+    dependsOn(tasks.named('test'))
+
+    reports {
+        html.required.set(true)
+        xml.required.set(true)
+        csv.required.set(false)
+    }
+
+    classDirectories.setFrom(
+            fileTree(
+                    dir: layout.buildDirectory.dir("classes/java/main").get().asFile,
+                    exclude: jacocoExcludePatterns
+            )
+    )
+
+    finalizedBy(tasks.named('jacocoTestCoverageVerification'))
+}
+
+tasks.named('jacocoTestCoverageVerification', JacocoCoverageVerification) {
+    dependsOn(tasks.named('jacocoTestReport'))
+
+    classDirectories.setFrom(
+            fileTree(
+                    dir: layout.buildDirectory.dir("classes/java/main").get().asFile,
+                    exclude: jacocoExcludePatterns
+            )
+    )
+
+    violationRules {
+        rule {
+            enabled = true
+            element = 'BUNDLE'
+
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 1.00
+            }
+        }
+    }
 }
