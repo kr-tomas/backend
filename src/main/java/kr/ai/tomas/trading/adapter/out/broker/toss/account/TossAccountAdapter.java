@@ -17,6 +17,12 @@ public class TossAccountAdapter implements BrokerAccountPort {
 	private final TossAccountClient tossAccountClient;
 	private final TossBrokerAuthTokenProvider tossBrokerAuthTokenProvider;
 
+	/**
+	 * 토스 증권 API를 통해 사용자의 계좌 목록을 조회한다.
+	 *
+	 * @param command 계좌 조회에 필요한 요청 정보
+	 * @return 조회된 토스 증권 계좌 정보
+	 */
 	@Override
 	public BrokerAccountResult findAccounts(
 		final FindAccountsCommand command
