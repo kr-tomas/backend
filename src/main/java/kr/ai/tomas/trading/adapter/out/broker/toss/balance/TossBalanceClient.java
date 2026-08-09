@@ -1,5 +1,7 @@
 package kr.ai.tomas.trading.adapter.out.broker.toss.balance;
 
+import static kr.ai.tomas.trading.adapter.out.broker.toss.config.TossApiHeaders.*;
+
 import java.util.Objects;
 
 import org.springframework.http.HttpEntity;
@@ -17,7 +19,6 @@ import lombok.RequiredArgsConstructor;
 @Client
 @RequiredArgsConstructor
 public class TossBalanceClient {
-	private static final String ACCOUNT_HEADER = "X-Tossinvest-Account";
 
 	private final RestTemplate restTemplate;
 	private final TossBrokerProperties properties;

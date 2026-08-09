@@ -19,7 +19,7 @@ public class TossBrokerProperties {
 	private String issueTokenPath;
 	@Value("${toss.path.accounts:/api/v1/accounts}")
 	private String findAccountsPath;
-	@Value("${toss.path.asset:/api/v1/holdings}")
+	@Value("${toss.path.asset.holding:/api/v1/holdings}")
 	private String findAssetPath;
 	@Value("${toss.path.orderInfo.buyingPower:/api/v1/buying-power}")
 	private String findBuyingPowerPath;

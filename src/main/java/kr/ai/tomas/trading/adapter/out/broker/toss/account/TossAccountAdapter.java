@@ -6,7 +6,7 @@ import kr.ai.tomas.trading.adapter.out.broker.toss.auth.TossBrokerAuthTokenProvi
 import kr.ai.tomas.trading.application.command.FindAccountsCommand;
 import kr.ai.tomas.trading.application.port.out.BrokerAccountPort;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
-import kr.ai.tomas.trading.application.result.BrokerAccountResult;
+import kr.ai.tomas.trading.application.result.BrokerAccountsResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -24,7 +24,7 @@ public class TossAccountAdapter implements BrokerAccountPort {
 	 * @return 조회된 토스 증권 계좌 정보
 	 */
 	@Override
-	public BrokerAccountResult findAccounts(
+	public BrokerAccountsResult findAccounts(
 		final FindAccountsCommand command
 	) {
 		AuthTokenResult authTokenResult = tossBrokerAuthTokenProvider.provider();
