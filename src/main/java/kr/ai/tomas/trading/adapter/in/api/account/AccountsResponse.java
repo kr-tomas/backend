@@ -25,7 +25,7 @@ public record AccountsResponse(
 
 	public record AccountResponse(
 		String accountNumber,
-		int accountSequence가
+		int accountSequence
 	) {
 		/**
 		 * 애플리케이션 브로커 계좌를 API 계좌 응답으로 변환합니다.
