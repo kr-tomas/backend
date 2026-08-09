@@ -7,21 +7,26 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 class TossAuthTokenTest {
 
 	@Test
 	@DisplayName("TossAuthToken을 AuthTokenResult로 변환한다")
 	void toResult() {
-		/* Given */
+		/* given */
 		TossAuthToken token = new TossAuthToken(
 			"access-token",
 			3600
 		);
-		/* When */
+		log.info("Testing token conversion. tokenType={}, expiresAt={}", token.getTokenType(), token.getExpiresIn());
+		/* when */
 		AuthTokenResult result = token.toResult();
+		log.info("Token conversion completed. broker={}, tokenType={}, expiresAt={}",
+			result.broker(), result.tokenType(), result.expiresIn());
 
-		/* Then */
+		/* then */
 		assertThat(result).isNotNull();
 	}
 
@@ -37,8 +42,10 @@ class TossAuthTokenTest {
 				"access-token",
 				3600
 			);
+			log.info("Testing valid token expiration. expiresAt={}", token.getExpiresIn());
 			/* when */
 			boolean result = token.isExpired();
+			log.info("Valid token expiration result. expired={}", result);
 			/* then */
 			assertThat(result).isFalse();
 		}
@@ -51,8 +58,10 @@ class TossAuthTokenTest {
 				"access-token",
 				-3600
 			);
+			log.info("Testing expired token. expiresAt={}", token.getExpiresIn());
 			/* when */
 			boolean result = token.isExpired();
+			log.info("Expired token result. expired={}", result);
 			/* then */
 			assertThat(result).isTrue();
 		}

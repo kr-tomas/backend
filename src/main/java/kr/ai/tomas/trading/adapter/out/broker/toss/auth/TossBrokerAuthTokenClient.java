@@ -22,6 +22,14 @@ public class TossBrokerAuthTokenClient {
 	private final RestTemplate restTemplate;
 	private final TossBrokerProperties properties;
 
+	/**
+	 * 클라이언트 자격 증명 방식으로 토스증권 액세스 토큰을 요청합니다.
+	 *
+	 * @param clientId 토스증권 API 클라이언트 식별자
+	 * @param clientSecret 토스증권 API 클라이언트 비밀키
+	 * @return 토스증권 토큰 발급 응답
+	 * @throws NullPointerException 응답 본문이 없는 경우
+	 */
 	public TossIssueAuthTokenResponse issue(
 		final String clientId,
 		final String clientSecret

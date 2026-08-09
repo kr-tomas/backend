@@ -15,8 +15,10 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import kr.ai.tomas.infrastructure.cache.serializer.JacksonCacheSerializer;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.domain.type.Broker;
+import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.ObjectMapper;
 
+@Slf4j
 class BrokerAuthTokenAdapterTest {
 
 	private final JacksonCacheSerializer jacksonCacheSerializer = new JacksonCacheSerializer(new ObjectMapper());
@@ -35,10 +37,12 @@ class BrokerAuthTokenAdapterTest {
 		void cacheMiss() {
 			/* given */
 			Broker broker = Broker.TOSS;
+			log.info("Testing token cache miss. broker={}", broker);
 
 			/* when */
 			Optional<AuthTokenResult> result =
 				brokerAuthTokenAdapter.findAuthTokenByBroker(broker);
+			log.info("Token cache miss result. present={}", result.isPresent());
 
 			/* then */
 			assertThat(result).isEmpty();
@@ -58,10 +62,14 @@ class BrokerAuthTokenAdapterTest {
 
 			byte[] token = jacksonCacheSerializer.serialize(authTokenResult);
 			caffeineCache.put(broker.code(), token);
+			log.info("Testing token cache hit. broker={}, cachedBytes={}, expiresAt={}",
+				broker, token.length, authTokenResult.expiresIn());
 
 			/* when */
 			Optional<AuthTokenResult> result =
 				brokerAuthTokenAdapter.findAuthTokenByBroker(broker);
+			log.info("Token cache hit result. present={}, tokenType={}",
+				result.isPresent(), result.map(AuthTokenResult::tokenType).orElse("none"));
 
 			/* then */
 			assertThat(result).isPresent();
@@ -84,10 +92,13 @@ class BrokerAuthTokenAdapterTest {
 				"Bearer",
 				LocalDateTime.now().plusHours(1)
 			);
+			log.info("Testing token cache save. broker={}, tokenType={}, expiresAt={}",
+				broker, authTokenResult.tokenType(), authTokenResult.expiresIn());
 
 			/* when */
 			AuthTokenResult result =
 				brokerAuthTokenAdapter.saveAuthToken(broker, authTokenResult);
+			log.info("Token cache save result. broker={}, tokenType={}", result.broker(), result.tokenType());
 
 			/* then */
 			assertThat(result).isEqualTo(authTokenResult);
@@ -97,6 +108,8 @@ class BrokerAuthTokenAdapterTest {
 
 			AuthTokenResult cachedResult =
 				jacksonCacheSerializer.deserialize(cachedToken, AuthTokenResult.class);
+			log.info("Cached token verification. cachedBytes={}, broker={}, tokenType={}",
+				cachedToken.length, cachedResult.broker(), cachedResult.tokenType());
 
 			assertThat(cachedResult).isEqualTo(authTokenResult);
 		}

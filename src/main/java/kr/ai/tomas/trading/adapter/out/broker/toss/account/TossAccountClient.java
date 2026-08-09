@@ -18,6 +18,13 @@ public class TossAccountClient {
 	private final RestTemplate restTemplate;
 	private final TossBrokerProperties properties;
 
+	/**
+	 * 액세스 토큰을 사용해 토스증권 계좌 목록을 조회합니다.
+	 *
+	 * @param accessToken 토스증권 API 인증에 사용할 액세스 토큰
+	 * @return 토스증권 계좌 조회 응답
+	 * @throws NullPointerException 응답 본문이 없는 경우
+	 */
 	public TossAccountsResponse findAccounts(
 		String accessToken
 	) {

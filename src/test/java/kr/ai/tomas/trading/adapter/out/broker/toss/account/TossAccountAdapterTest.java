@@ -16,9 +16,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import kr.ai.tomas.trading.adapter.out.broker.toss.auth.TossBrokerAuthTokenProvider;
 import kr.ai.tomas.trading.application.command.FindAccountsCommand;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
-import kr.ai.tomas.trading.application.result.BrokerAccountResult;
+import kr.ai.tomas.trading.application.result.BrokerAccountsResult;
 import kr.ai.tomas.trading.domain.type.Broker;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @ExtendWith(MockitoExtension.class)
 class TossAccountAdapterTest {
 
@@ -36,10 +38,11 @@ class TossAccountAdapterTest {
 	class FindAccountsTest {
 
 		@Test
-		@DisplayName("토큰을 발급받아 토스 계좌를 조회하고 BrokerAccountResult를 반환한다")
-		void shouldReturnBrokerAccountResult() {
-			/* Given */
+		@DisplayName("토큰을 발급받아 토스 계좌를 조회하고 BrokerAccountsResult를 반환한다")
+		void 브로커_계좌_조회_결과를_반환한다() {
+			/* given */
 			FindAccountsCommand command = new FindAccountsCommand(Broker.TOSS);
+			log.info("Testing account adapter. broker={}", command.broker());
 
 			AuthTokenResult authToken = new AuthTokenResult(
 				Broker.TOSS,
@@ -49,7 +52,7 @@ class TossAccountAdapterTest {
 			);
 
 			TossAccountsResponse response = mock(TossAccountsResponse.class);
-			BrokerAccountResult expectedResult = mock(BrokerAccountResult.class);
+			BrokerAccountsResult expectedResult = mock(BrokerAccountsResult.class);
 
 			when(tossBrokerAuthTokenProvider.provider())
 				.thenReturn(authToken);
@@ -60,10 +63,11 @@ class TossAccountAdapterTest {
 			when(response.toResult())
 				.thenReturn(expectedResult);
 
-			/* When */
-			BrokerAccountResult result = tossAccountAdapter.findAccounts(command);
+			/* when */
+			BrokerAccountsResult result = tossAccountAdapter.findAccounts(command);
+			log.info("Account adapter returned result. resultType={}", result.getClass().getSimpleName());
 
-			/* Then */
+			/* then */
 			assertThat(result).isEqualTo(expectedResult);
 
 			verify(tossBrokerAuthTokenProvider)
@@ -74,6 +78,7 @@ class TossAccountAdapterTest {
 
 			verify(response)
 				.toResult();
+			log.info("Verified token provider, account client, and response conversion interactions.");
 		}
 	}
 }

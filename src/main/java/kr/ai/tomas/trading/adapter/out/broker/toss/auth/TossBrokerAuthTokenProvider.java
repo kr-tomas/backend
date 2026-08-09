@@ -24,6 +24,11 @@ public class TossBrokerAuthTokenProvider {
 
 	private final TossBrokerProperties properties;
 
+	/**
+	 * 캐시된 토스증권 인증 토큰을 반환하고, 토큰이 없거나 만료된 경우 새로 발급합니다.
+	 *
+	 * @return 사용 가능한 토스증권 인증 토큰
+	 */
 	public AuthTokenResult provider() {
 		Optional<AuthTokenResult> authTokenByBroker = brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS);
 		if (authTokenByBroker.isEmpty() || authTokenByBroker.get().isExpired()) {
@@ -32,6 +37,11 @@ public class TossBrokerAuthTokenProvider {
 		return authTokenByBroker.get();
 	}
 
+	/**
+	 * 설정된 클라이언트 인증 정보로 새 토큰을 발급하고 영속화합니다.
+	 *
+	 * @return 저장된 신규 토스증권 인증 토큰
+	 */
 	private AuthTokenResult issueAuthToken() {
 		IssueAuthTokenCommand command = new IssueAuthTokenCommand(
 			properties.getClientId(),

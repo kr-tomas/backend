@@ -21,7 +21,9 @@ import kr.ai.tomas.trading.application.port.out.BrokerAuthTokenPersistencePort;
 import kr.ai.tomas.trading.application.port.out.BrokerAuthTokenPort;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.domain.type.Broker;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @ExtendWith(MockitoExtension.class)
 class TossBrokerAuthTokenProviderTest {
 
@@ -44,21 +46,25 @@ class TossBrokerAuthTokenProviderTest {
 		@Test
 		@DisplayName("캐시에 만료되지 않은 토큰이 있으면 캐시의 토큰을 반환한다")
 		void shouldReturnCachedTokenWhenValidTokenExistsInCache() {
-			/* Given */
+			/* given */
 			AuthTokenResult cachedToken = new AuthTokenResult(
 				Broker.TOSS,
 				"cached-token",
 				"Bearer",
 				LocalDateTime.now().plusHours(1)
 			);
+			log.info("Testing cached token lookup. broker={}, expired={}",
+				cachedToken.broker(), cachedToken.isExpired());
 
 			when(brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS))
 				.thenReturn(Optional.of(cachedToken));
 
-			/* When */
+			/* when */
 			AuthTokenResult result = tossBrokerAuthTokenProvider.provider();
+			log.info("Cached token lookup result. broker={}, tokenType={}, expired={}",
+				result.broker(), result.tokenType(), result.isExpired());
 
-			/* Then */
+			/* then */
 			assertThat(result).isEqualTo(cachedToken);
 
 			verify(brokerAuthTokenPersistencePort)
@@ -74,7 +80,7 @@ class TossBrokerAuthTokenProviderTest {
 		@Test
 		@DisplayName("캐시에 토큰이 없으면 토큰을 발급받아 저장한 후 반환한다")
 		void shouldIssueAndCacheTokenWhenTokenDoesNotExistInCache() {
-			/* Given */
+			/* given */
 			AuthTokenResult issuedToken = new AuthTokenResult(
 				Broker.TOSS,
 				"issued-token",
@@ -88,6 +94,8 @@ class TossBrokerAuthTokenProviderTest {
 				"Bearer",
 				LocalDateTime.now().plusHours(1)
 			);
+			log.info("Testing token issuance for cache miss. broker={}, cachePresent={}",
+				Broker.TOSS, false);
 
 			when(brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS))
 				.thenReturn(Optional.empty());
@@ -104,10 +112,12 @@ class TossBrokerAuthTokenProviderTest {
 			when(brokerAuthTokenPersistencePort.saveAuthToken(Broker.TOSS, issuedToken))
 				.thenReturn(savedToken);
 
-			/* When */
+			/* when */
 			AuthTokenResult result = tossBrokerAuthTokenProvider.provider();
+			log.info("Cache miss token result. broker={}, tokenType={}, expired={}",
+				result.broker(), result.tokenType(), result.isExpired());
 
-			/* Then */
+			/* then */
 			assertThat(result).isEqualTo(savedToken);
 
 			verifyIssueAuthTokenCommand();
@@ -122,7 +132,7 @@ class TossBrokerAuthTokenProviderTest {
 		@Test
 		@DisplayName("캐시에 만료된 토큰이 있으면 토큰을 재발급받아 저장한 후 반환한다")
 		void shouldIssueAndCacheTokenWhenCachedTokenIsExpired() {
-			/* Given */
+			/* given */
 			AuthTokenResult expiredToken = new AuthTokenResult(
 				Broker.TOSS,
 				"expired-token",
@@ -143,6 +153,8 @@ class TossBrokerAuthTokenProviderTest {
 				"Bearer",
 				LocalDateTime.now().plusHours(1)
 			);
+			log.info("Testing token reissue. broker={}, cachedTokenExpired={}",
+				expiredToken.broker(), expiredToken.isExpired());
 
 			when(brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS))
 				.thenReturn(Optional.of(expiredToken));
@@ -159,10 +171,12 @@ class TossBrokerAuthTokenProviderTest {
 			when(brokerAuthTokenPersistencePort.saveAuthToken(Broker.TOSS, issuedToken))
 				.thenReturn(savedToken);
 
-			/* When */
+			/* when */
 			AuthTokenResult result = tossBrokerAuthTokenProvider.provider();
+			log.info("Expired token replacement result. broker={}, tokenType={}, expired={}",
+				result.broker(), result.tokenType(), result.isExpired());
 
-			/* Then */
+			/* then */
 			assertThat(result).isEqualTo(savedToken);
 
 			verifyIssueAuthTokenCommand();
@@ -182,6 +196,8 @@ class TossBrokerAuthTokenProviderTest {
 				.issue(commandCaptor.capture());
 
 			IssueAuthTokenCommand command = commandCaptor.getValue();
+			log.info("Captured token issue command. grantType={}, hasClientId={}, hasClientSecret={}",
+				command.grantType(), command.clientId() != null, command.clientSecret() != null);
 
 			assertThat(command.clientId()).isEqualTo("client-id");
 			assertThat(command.clientSecret()).isEqualTo("client-secret");

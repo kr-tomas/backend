@@ -75,10 +75,10 @@ Red → Green → Refactor
 
 @Test
 void 주문_가능_잔고보다_큰_매수_금액이면_예외가_발생한다() {
-	// given
+	/* given */
 	Account account = Account.of(Money.won(10_000));
 
-	// when & then
+	/* when & then */
 	assertThatThrownBy(() -> account.withdraw(Money.won(10_001)))
 		.isInstanceOf(InsufficientBalanceException.class);
 }
@@ -130,7 +130,7 @@ void 계좌_테스트() {
 
 @Test
 void 보유_현금보다_큰_금액으로_매수를_요청하면_예외가_발생한다() {
-	// given
+	/* given */
 	BuyStockService buyStockService = new BuyStockService(
 		accountPort,
 		stockOrderPort,
@@ -146,7 +146,7 @@ void 보유_현금보다_큰_금액으로_매수를_요청하면_예외가_발�
 	given(accountPort.getAccount())
 		.willReturn(Account.of(Money.won(100_000)));
 
-	// when & then
+	/* when & then */
 	assertThatThrownBy(() -> buyStockService.buy(command))
 		.isInstanceOf(InsufficientBalanceException.class)
 		.hasMessage("주문 가능 금액이 부족합니다.");
@@ -166,11 +166,11 @@ void 보유_현금보다_큰_금액으로_매수를_요청하면_예외가_발�
 프로젝트에서는 가독성을 위해 주석을 다음 형식으로 통일한다.
 
 ```java
-// given
+/* given */
 
-// when
+/* when */
 
-// then
+/* then */
 ```
 
 `Arrange - Act - Assert`, `Given - When - Then`을 혼용하지 않는다.
@@ -238,6 +238,40 @@ void 미국_장_마감_후_일반_주문을_요청하면_예외가_발생한다(
 
 ---
 
+### 3.5 테스트 데이터와 결과를 로그로 확인한다
+
+테스트는 주요 입력, 기대값, 실제 결과와 상태 변화를 `DEBUG` 또는 `INFO` 로그로 적극적으로 기록한다. 로그는 실패 원인을 추적하는 보조 수단이며 Assertion을 대체하지 않는다.
+
+```java
+@Slf4j
+class BuyStockServiceTest {
+
+	@Test
+	void 주문_가능_잔고가_충분하면_매수_주문을_생성한다() {
+		/* given */
+		BuyStockCommand command = createCommand();
+		log.info("Testing buy order. stockCode={}, quantity={}", command.stockCode(), command.quantity());
+
+		/* when */
+		BuyStockResult result = buyStockService.buy(command);
+		log.info("Buy order result. orderId={}, status={}", result.orderId(), result.status());
+
+		/* then */
+		assertThat(result.status()).isEqualTo(OrderStatus.COMPLETED);
+	}
+}
+```
+
+다음 정보는 테스트 로그에도 기록하지 않는다.
+
+- Access Token과 API Secret
+- 전체 계좌번호
+- 비밀번호와 인증 정보
+- 개인 식별 정보
+- 외부 전송이 제한된 금융 정보
+
+---
+
 ## 4. TDD 개발 절차
 
 ### 4.1 기능 개발 전 테스트 케이스를 먼저 도출한다
@@ -281,7 +315,7 @@ void 미국_장_마감_후_일반_주문을_요청하면_예외가_발생한다(
 
 @Test
 void 주문_가능_잔고가_충분하면_매수_주문을_생성한다() {
-	// given
+	/* given */
 	BuyStockCommand command = new BuyStockCommand(
 		"AAPL",
 		10,
@@ -294,10 +328,10 @@ void 주문_가능_잔고가_충분하면_매수_주문을_생성한다() {
 	given(stockOrderPort.order(any()))
 		.willReturn(new StockOrderResult("ORDER-001", OrderStatus.COMPLETED));
 
-	// when
+	/* when */
 	BuyStockResult result = buyStockService.buy(command);
 
-	// then
+	/* then */
 	assertThat(result.orderId()).isEqualTo("ORDER-001");
 	assertThat(result.status()).isEqualTo(OrderStatus.COMPLETED);
 }
@@ -394,20 +428,20 @@ class MoneyTest {
 
 	@Test
 	void 같은_통화의_금액은_더할_수_있다() {
-		// given
+		/* given */
 		Money first = Money.won(10_000);
 		Money second = Money.won(20_000);
 
-		// when
+		/* when */
 		Money result = first.plus(second);
 
-		// then
+		/* then */
 		assertThat(result).isEqualTo(Money.won(30_000));
 	}
 
 	@Test
 	void 금액이_음수이면_예외가_발생한다() {
-		// when & then
+		/* when & then */
 		assertThatThrownBy(() -> Money.won(-1))
 			.isInstanceOf(IllegalArgumentException.class)
 			.hasMessage("금액은 0 이상이어야 합니다.");
@@ -465,7 +499,7 @@ class BuyStockServiceTest {
 
 	@Test
 	void 주문_가능_잔고가_충분하면_매수_주문을_생성하고_완료_이벤트를_발행한다() {
-		// given
+		/* given */
 		BuyStockCommand command = new BuyStockCommand(
 			"AAPL",
 			10,
@@ -478,10 +512,10 @@ class BuyStockServiceTest {
 		given(stockOrderPort.order(any()))
 			.willReturn(new StockOrderResult("ORDER-001", OrderStatus.COMPLETED));
 
-		// when
+		/* when */
 		BuyStockResult result = buyStockService.buy(command);
 
-		// then
+		/* then */
 		assertThat(result.orderId()).isEqualTo("ORDER-001");
 		assertThat(result.status()).isEqualTo(OrderStatus.COMPLETED);
 
@@ -542,7 +576,7 @@ class StockOrderControllerTest {
 
 	@Test
 	void 매수_주문을_요청하면_201_Created를_반환한다() throws Exception {
-		// given
+		/* given */
 		given(buyStockUseCase.buy(any()))
 			.willReturn(new BuyStockResponse("ORDER-001", "COMPLETED"));
 
@@ -554,7 +588,7 @@ class StockOrderControllerTest {
 			}
 			""";
 
-		// when & then
+		/* when & then */
 		mockMvc.perform(post("/api/v1/orders/buy")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(request))
@@ -565,7 +599,7 @@ class StockOrderControllerTest {
 
 	@Test
 	void 수량이_0이면_400_Bad_Request를_반환한다() throws Exception {
-		// given
+		/* given */
 		String request = """
 			{
 			  "stockCode": "AAPL",
@@ -574,7 +608,7 @@ class StockOrderControllerTest {
 			}
 			""";
 
-		// when & then
+		/* when & then */
 		mockMvc.perform(post("/api/v1/orders/buy")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(request))
@@ -628,7 +662,7 @@ class StockOrderJpaRepositoryTest {
 
 	@Test
 	void 종목코드와_주문상태로_주문을_조회한다() {
-		// given
+		/* given */
 		StockOrderEntity order = StockOrderEntity.builder()
 			.orderId("ORDER-001")
 			.stockCode("AAPL")
@@ -637,14 +671,14 @@ class StockOrderJpaRepositoryTest {
 
 		stockOrderJpaRepository.save(order);
 
-		// when
+		/* when */
 		List<StockOrderEntity> orders =
 			stockOrderJpaRepository.findByStockCodeAndStatus(
 				"AAPL",
 				OrderStatus.COMPLETED
 			);
 
-		// then
+		/* then */
 		assertThat(orders)
 			.extracting(StockOrderEntity::getOrderId)
 			.containsExactly("ORDER-001");
@@ -705,7 +739,7 @@ class TossAccountAdapterTest {
 
 	@Test
 	void 계좌_조회_API가_성공하면_도메인_계좌_객체로_변환한다() {
-		// given
+		/* given */
 		mockWebServer.enqueue(
 			new MockResponse()
 				.setResponseCode(200)
@@ -718,10 +752,10 @@ class TossAccountAdapterTest {
 				.addHeader("Content-Type", "application/json")
 		);
 
-		// when
+		/* when */
 		Account account = tossAccountAdapter.getAccount();
 
-		// then
+		/* then */
 		assertThat(account.balance()).isEqualTo(Money.won(100_000));
 	}
 }
@@ -739,19 +773,19 @@ class TossAccountAdapterTest {
 
 @Test
 void 매수_주문이_완료되면_주문_완료_이벤트를_발행한다() {
-	// given
+	/* given */
 	given(accountPort.getAccount())
 		.willReturn(Account.of(Money.won(200_000)));
 
 	given(stockOrderPort.order(any()))
 		.willReturn(new StockOrderResult("ORDER-001", OrderStatus.COMPLETED));
 
-	// when
+	/* when */
 	buyStockService.buy(
 		new BuyStockCommand("AAPL", 10, Money.won(100_000))
 	);
 
-	// then
+	/* then */
 	then(eventPublisherPort).should()
 		.publish(argThat(event ->
 			event instanceof StockOrderCompletedEvent completedEvent
@@ -766,14 +800,14 @@ void 매수_주문이_완료되면_주문_완료_이벤트를_발행한다() {
 
 @Test
 void 주문_완료_이벤트를_수신하면_거래_리포트를_생성한다() {
-	// given
+	/* given */
 	StockOrderCompletedEvent event =
 		new StockOrderCompletedEvent("ORDER-001", "AAPL", OrderType.BUY);
 
-	// when
+	/* when */
 	tradeReportEventListener.handle(event);
 
-	// then
+	/* then */
 	then(tradeReportUseCase).should()
 		.generate("ORDER-001");
 }
@@ -818,17 +852,17 @@ class TradingModuleIntegrationTest {
 
 	@Test
 	void Trading_모듈은_매수_유스케이스를_제공한다() {
-		// given
+		/* given */
 		BuyStockCommand command = new BuyStockCommand(
 			"AAPL",
 			10,
 			Money.won(100_000)
 		);
 
-		// when
+		/* when */
 		BuyStockResult result = buyStockUseCase.buy(command);
 
-		// then
+		/* then */
 		assertThat(result).isNotNull();
 	}
 }
@@ -900,19 +934,19 @@ void setUp() {
 
 @Test
 void 매수_주문이_성공하면_주문_완료_이벤트를_발행한다() {
-	// given
+	/* given */
 	given(accountPort.getAccount())
 		.willReturn(Account.of(Money.won(200_000)));
 
 	given(stockOrderPort.order(any()))
 		.willReturn(new StockOrderResult("ORDER-001", OrderStatus.COMPLETED));
 
-	// when
+	/* when */
 	buyStockService.buy(
 		new BuyStockCommand("AAPL", 10, Money.won(100_000))
 	);
 
-	// then
+	/* then */
 	then(eventPublisherPort).should()
 		.publish(any(StockOrderCompletedEvent.class));
 }
@@ -1108,10 +1142,10 @@ void 주문_수량은_1_이상이어야_한다(
 	final int quantity,
 	final boolean expected
 ) {
-	// when
+	/* when */
 	boolean result = StockQuantity.isValid(quantity);
 
-	// then
+	/* then */
 	assertThat(result).isEqualTo(expected);
 }
 ```
@@ -1125,7 +1159,7 @@ void 주문_수량은_1_이상이어야_한다(
 void 유효하지_않은_매수_명령이면_예외가_발생한다(
 	final BuyStockCommand command
 ) {
-	// when & then
+	/* when & then */
 	assertThatThrownBy(() -> buyStockService.buy(command))
 		.isInstanceOf(InvalidStockOrderException.class);
 }
@@ -1151,7 +1185,7 @@ private static Stream<BuyStockCommand> invalidCommands() {
 
 @Test
 void 매수_주문을_생성한다() {
-	// given
+	/* given */
 	BuyStockCommand command = new BuyStockCommand(
 		"AAPL",
 		10,
@@ -1260,7 +1294,7 @@ public class MarketSessionService {
 
 @Test
 void 미국_정규장_시간에는_거래_가능하다() {
-	// given
+	/* given */
 	Clock clock = Clock.fixed(
 		Instant.parse("2026-06-27T14:00:00Z"),
 		ZoneOffset.UTC
@@ -1268,10 +1302,10 @@ void 미국_정규장_시간에는_거래_가능하다() {
 
 	MarketSessionService service = new MarketSessionService(clock);
 
-	// when
+	/* when */
 	boolean result = service.isMarketOpen();
 
-	// then
+	/* then */
 	assertThat(result).isTrue();
 }
 ```
@@ -1351,13 +1385,13 @@ class StockOrderPersistenceIntegrationTest {
 
 	@Test
 	void 주문을_저장하고_조회한다() {
-		// given
+		/* given */
 		StockOrder order = StockOrderFixture.completedBuyOrder();
 
-		// when
+		/* when */
 		stockOrderRepository.save(order);
 
-		// then
+		/* then */
 		assertThat(
 			stockOrderRepository.findByOrderId(order.getOrderId())
 		).isPresent();
@@ -1474,7 +1508,7 @@ H2는 빠른 Repository 테스트에 사용할 수 있다.
 
 @Test
 void 주문_금액이_수수료를_포함한_잔고를_초과하면_주문할_수_없다() {
-	// given
+	/* given */
 	Account account = Account.of(Money.won(100_000));
 	BuyStockCommand command = new BuyStockCommand(
 		"AAPL",
@@ -1482,7 +1516,7 @@ void 주문_금액이_수수료를_포함한_잔고를_초과하면_주문할_�
 		Money.won(99_500)
 	);
 
-	// when & then
+	/* when & then */
 	assertThatThrownBy(() -> account.validateOrder(command, Money.won(1_000)))
 		.isInstanceOf(InsufficientBalanceException.class);
 }

@@ -21,7 +21,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @ExtendWith(MockitoExtension.class)
 class TossAccountClientTest {
 
@@ -34,8 +36,12 @@ class TossAccountClientTest {
 	@Mock
 	private TossBrokerProperties properties;
 
+	/**
+	 * 토스증권 계좌 Client 테스트에 사용할 API 경로를 구성합니다.
+	 */
 	@BeforeEach
-	void setUp() {
+	void 테스트_환경을_구성한다() {
+		log.info("Preparing account client test. endpoint={}", BASE_URL + PATH);
 		when(properties.getBaseUrl())
 			.thenReturn(BASE_URL);
 
@@ -49,11 +55,13 @@ class TossAccountClientTest {
 
 		@Test
 		@DisplayName("토스 계좌 조회 API를 호출하고 응답을 반환한다")
-		void shouldReturnAccountsResponse() {
-			/* Given */
+		void 토스_계좌_조회_응답을_반환한다() {
+			/* given */
 			String accessToken = "access-token";
 
 			TossAccountsResponse expectedResponse = new TossAccountsResponse(List.of());
+			log.info("Testing account lookup. endpoint={}, expectedAccountCount={}",
+				BASE_URL + PATH, expectedResponse.tossAccounts().size());
 
 			when(restTemplate.exchange(
 				eq(BASE_URL + PATH),
@@ -62,11 +70,12 @@ class TossAccountClientTest {
 				eq(TossAccountsResponse.class)
 			)).thenReturn(ResponseEntity.ok(expectedResponse));
 
-			/* When */
+			/* when */
 			TossAccountsResponse result =
 				tossAccountClient.findAccounts(accessToken);
+			log.info("Account lookup completed. actualAccountCount={}", result.tossAccounts().size());
 
-			/* Then */
+			/* then */
 			assertThat(result).isEqualTo(expectedResponse);
 
 			ArgumentCaptor<HttpEntity<Void>> entityCaptor =
@@ -83,6 +92,8 @@ class TossAccountClientTest {
 
 			assertThat(requestEntity.getHeaders().getFirst("Authorization"))
 				.isEqualTo("Bearer access-token");
+			log.info("Verified account lookup request. hasAuthorization={}",
+				requestEntity.getHeaders().getFirst("Authorization") != null);
 		}
 	}
 }
