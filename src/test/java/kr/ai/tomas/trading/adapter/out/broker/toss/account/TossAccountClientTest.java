@@ -36,8 +36,11 @@ class TossAccountClientTest {
 	@Mock
 	private TossBrokerProperties properties;
 
+	/**
+	 * 토스증권 계좌 Client 테스트에 사용할 API 경로를 구성합니다.
+	 */
 	@BeforeEach
-	void setUp() {
+	void 테스트_환경을_구성한다() {
 		log.info("Preparing account client test. endpoint={}", BASE_URL + PATH);
 		when(properties.getBaseUrl())
 			.thenReturn(BASE_URL);
@@ -52,7 +55,7 @@ class TossAccountClientTest {
 
 		@Test
 		@DisplayName("토스 계좌 조회 API를 호출하고 응답을 반환한다")
-		void shouldReturnAccountsResponse() {
+		void 토스_계좌_조회_응답을_반환한다() {
 			/* given */
 			String accessToken = "access-token";
 

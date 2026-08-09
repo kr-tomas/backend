@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import kr.ai.tomas.trading.adapter.in.api.account.BalanceController;
 import kr.ai.tomas.trading.application.command.FindBalanceCommand;
 import kr.ai.tomas.trading.application.port.in.FindBalanceUseCase;
 import kr.ai.tomas.trading.application.result.BalanceResult;
@@ -57,11 +58,11 @@ class BalanceControllerTest {
 			command.accountSequence(), command.currency());
 
 		/* when & then */
-		mockMvc.perform(get("/api/v1/trading/balance")
+		mockMvc.perform(get("/api/v1/account/balance")
 				.param("accountSequence", "1")
 				.param("currency", "KRW"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.broker").value("TOSS"))
+			.andExpect(jsonPath("$.broker.code").value("TOSS"))
 			.andExpect(jsonPath("$.currency").value("KRW"))
 			.andExpect(jsonPath("$.cashBuyingPower").value(150000.00));
 		verify(findBalanceUseCase).findBalance(command);
