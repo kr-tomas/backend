@@ -169,11 +169,11 @@ createMarketReport()
 
 ```java
 /**
- * Finds the cash buying power for the requested brokerage account and currency.
+ * 요청한 증권 계좌와 통화의 현금 기준 매수 가능 금액을 조회합니다.
  *
- * @param command balance lookup conditions
- * @return available cash buying power
- * @throws AccountNotFoundException when the brokerage account does not exist
+ * @param command 잔액 조회 조건
+ * @return 현금 기준 매수 가능 금액
+ * @throws AccountNotFoundException 증권 계좌가 존재하지 않는 경우
  */
 public BalanceResult findBalance(final FindBalanceCommand command) {
     return brokerBalancePort.findBalance(command);
@@ -455,15 +455,15 @@ public record StockOrderResponse(
 ```java
 @Test
 void 정상적인매수주문을생성한다() {
-    // given
-    // when
-    // then
+    /* given */
+    /* when */
+    /* then */
 }
 @Test
 void 잔고가부족하면매수주문생성에실패한다() {
-    // given
-    // when
-    // then
+    /* given */
+    /* when */
+    /* then */
 }
 ```
 
@@ -474,13 +474,13 @@ void 잔고가부족하면매수주문생성에실패한다() {
 ```java
 @Test
 void 정상적인주문요청이면주문을저장한다() {
-    // given
+    /* given */
     final StockOrderRequest request = createOrderRequest();
 
-    // when
+    /* when */
     final StockOrderResponse response = stockOrderService.createOrder(request);
 
-    // then
+    /* then */
     assertThat(response.orderId()).isNotNull();
 }
 ```
