@@ -238,6 +238,40 @@ void 미국_장_마감_후_일반_주문을_요청하면_예외가_발생한다(
 
 ---
 
+### 3.5 테스트 데이터와 결과를 로그로 확인한다
+
+테스트는 주요 입력, 기대값, 실제 결과와 상태 변화를 `DEBUG` 또는 `INFO` 로그로 적극적으로 기록한다. 로그는 실패 원인을 추적하는 보조 수단이며 Assertion을 대체하지 않는다.
+
+```java
+@Slf4j
+class BuyStockServiceTest {
+
+	@Test
+	void 주문_가능_잔고가_충분하면_매수_주문을_생성한다() {
+		// given
+		BuyStockCommand command = createCommand();
+		log.info("Testing buy order. stockCode={}, quantity={}", command.stockCode(), command.quantity());
+
+		// when
+		BuyStockResult result = buyStockService.buy(command);
+		log.info("Buy order result. orderId={}, status={}", result.orderId(), result.status());
+
+		// then
+		assertThat(result.status()).isEqualTo(OrderStatus.COMPLETED);
+	}
+}
+```
+
+다음 정보는 테스트 로그에도 기록하지 않는다.
+
+- Access Token과 API Secret
+- 전체 계좌번호
+- 비밀번호와 인증 정보
+- 개인 식별 정보
+- 외부 전송이 제한된 금융 정보
+
+---
+
 ## 4. TDD 개발 절차
 
 ### 4.1 기능 개발 전 테스트 케이스를 먼저 도출한다

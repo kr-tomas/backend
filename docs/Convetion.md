@@ -100,7 +100,7 @@ com.tomas.project
 
 ## **4.1 기본 원칙**
 
-함수명은 **한글로 작성**한다.
+함수명은 **영어로 작성**하고 Java 표준인 lowerCamelCase를 사용한다.
 
 함수명만 읽어도 다음 내용을 알 수 있어야 한다.
 
@@ -109,36 +109,36 @@ com.tomas.project
 - 결과가 무엇인가
 
 ```java
-public StockOrderResponse 주식매수한다(...)
-public StockOrderResponse 주식매도한다(...)
-public MarketReportResponse 시장리포트를생성한다(...)
-public HoldingResponse 보유종목을조회한다(...)
+public StockOrderResponse buyStock(...)
+public StockOrderResponse sellStock(...)
+public MarketReportResponse createMarketReport(...)
+public HoldingResponse findHoldings(...)
 ```
 
 ## **4.2 함수명 작성 규칙**
 
-함수명은 동사로 시작한다.
+함수명은 행위를 나타내는 영어 동사로 시작한다.
 
-| **목적**  | **권장 표현**    |
-| --------- | ---------------- |
-| 단건 조회 | `조회한다`       |
-| 목록 조회 | `목록을조회한다` |
-| 생성      | `생성한다`       |
-| 저장      | `저장한다`       |
-| 수정      | `수정한다`       |
-| 삭제      | `삭제한다`       |
-| 검증      | `검증한다`       |
-| 확인      | `확인한다`       |
-| 변환      | `변환한다`       |
-| 계산      | `계산한다`       |
-| 발행      | `발행한다`       |
-| 전송      | `전송한다`       |
+| **목적**  | **권장 표현**                  |
+| --------- | ------------------------------ |
+| 단건 조회 | `find`, `get`                  |
+| 목록 조회 | `findAll`, `find...List`       |
+| 생성      | `create`                       |
+| 저장      | `save`                         |
+| 수정      | `update`                       |
+| 삭제      | `delete`                       |
+| 검증      | `validate`                     |
+| 확인      | `check`, `is`, `has`, `can`    |
+| 변환      | `convert`, `to`, `from`        |
+| 계산      | `calculate`                    |
+| 발행      | `publish`                      |
+| 전송      | `send`                         |
 
 ```java
-public OrderResponse 주문을생성한다(...)
-public void 주문가능여부를검증한다(...)
-private BigDecimal 주문금액을계산한다(...)
-private ReportResponse 리포트응답으로변환한다(...)
+public OrderResponse createOrder(...)
+public void validateOrderAvailability(...)
+private BigDecimal calculateOrderAmount(...)
+private ReportResponse convertToReportResponse(...)
 ```
 
 ## **4.3 피해야 하는 함수명**
@@ -157,11 +157,30 @@ data()
 test()
 
 // 권장 예시
-주문을처리한다()
-매수가능금액을검증한다()
-AI투자의견을조회한다()
-시장리포트를생성한다()
+processOrder()
+validateBuyingPower()
+findAiInvestmentOpinion()
+createMarketReport()
 ```
+
+## **4.4 JavaDoc 작성 규칙**
+
+직접 선언하는 모든 함수에는 JavaDoc을 작성한다. JavaDoc에는 함수의 책임을 명확히 설명하고, 입력과 반환값 및 발생 가능한 예외가 있으면 함께 기록한다.
+
+```java
+/**
+ * Finds the cash buying power for the requested brokerage account and currency.
+ *
+ * @param command balance lookup conditions
+ * @return available cash buying power
+ * @throws AccountNotFoundException when the brokerage account does not exist
+ */
+public BalanceResult findBalance(final FindBalanceCommand command) {
+    return brokerBalancePort.findBalance(command);
+}
+```
+
+`@Override` 함수도 상위 계약만으로 구체적인 동작을 충분히 알 수 없다면 구현체의 책임을 설명하는 JavaDoc을 작성한다.
 
 ------
 
@@ -171,21 +190,21 @@ AI투자의견을조회한다()
 
 ```java
 // 권장
-public void 주문을처리한다(final OrderRequest request) {
-    주문요청을검증한다(request);
+public void processOrder(final OrderRequest request) {
+    validateOrderRequest(request);
 
-    if (주문불가능상태이다(request)) {
+    if (isOrderUnavailable(request)) {
         throw new OrderNotAvailableException();
     }
 
-    주문을저장한다(request);
+    saveOrder(request);
 }
 // 금지
-public void 주문을처리한다(final OrderRequest request) {
+public void processOrder(final OrderRequest request) {
     if (request != null) {
         if (request.isBuy()) {
-            if (잔고가충분하다(request)) {
-                주문을저장한다(request);
+            if (hasSufficientBalance(request)) {
+                saveOrder(request);
             }
         }
     }
@@ -201,15 +220,15 @@ public void 주문을처리한다(final OrderRequest request) {
 - 반복문 내부 조건을 별도 함수로 분리한다.
 
 ```java
-public void 주문을처리한다(final OrderRequest request) {
-    주문요청을검증한다(request);
+public void processOrder(final OrderRequest request) {
+    validateOrderRequest(request);
 
-    if (매수주문이다(request)) {
-        매수주문을처리한다(request);
+    if (isBuyOrder(request)) {
+        processBuyOrder(request);
         return;
     }
 
-    매도주문을처리한다(request);
+    processSellOrder(request);
 }
 ```
 
@@ -235,15 +254,15 @@ public void 주문을처리한다(final OrderRequest request) {
 
 ```java
 // 권장
-public OrderResponse 주문을생성한다(final OrderRequest request) {
-    주문요청을검증한다(request);
+public OrderResponse createOrder(final OrderRequest request) {
+    validateOrderRequest(request);
 
-    final Stock stock = 종목을조회한다(request.stockCode());
-    final Order order = 주문을생성한다(request, stock);
+    final Stock stock = findStock(request.stockCode());
+    final Order order = createOrder(request, stock);
 
-    주문을저장한다(order);
+    saveOrder(order);
 
-    return 주문응답으로변환한다(order);
+    return convertToOrderResponse(order);
 }
 ```
 
@@ -273,10 +292,10 @@ public class StockOrderController {
     private final StockOrderService stockOrderService;
 
     @PostMapping
-    public ResponseEntity<StockOrderResponse> 주문을생성한다(
+    public ResponseEntity<StockOrderResponse> createOrder(
         @Valid @RequestBody final StockOrderRequest request
     ) {
-        final StockOrderResponse response = stockOrderService.주문을생성한다(request);
+        final StockOrderResponse response = stockOrderService.createOrder(request);
 
         return ResponseEntity.ok(response);
     }
@@ -309,10 +328,10 @@ public class StockOrderService {
     private final StockOrderRepository stockOrderRepository;
 
     @Transactional
-    public StockOrderResponse 주문을생성한다(final StockOrderRequest request) {
-        주문요청을검증한다(request);
+    public StockOrderResponse createOrder(final StockOrderRequest request) {
+        validateOrderRequest(request);
 
-        final StockOrder order = StockOrder.생성한다(request);
+        final StockOrder order = StockOrder.create(request);
         final StockOrder savedOrder = stockOrderRepository.save(order);
 
         return StockOrderResponse.from(savedOrder);
@@ -429,7 +448,7 @@ public record StockOrderResponse(
 
 ## **11.1 테스트 함수명**
 
-테스트 함수명은 **무조건 한글로 작성한다.**
+테스트 함수명은 **한글로 작성**한다.
 
 `@DisplayName`은 함수명으로 의미 전달이 어려운 경우에만 최소한으로 사용한다.
 
@@ -456,10 +475,10 @@ void 잔고가부족하면매수주문생성에실패한다() {
 @Test
 void 정상적인주문요청이면주문을저장한다() {
     // given
-    final StockOrderRequest request = 주문요청을생성한다();
+    final StockOrderRequest request = createOrderRequest();
 
     // when
-    final StockOrderResponse response = stockOrderService.주문을생성한다(request);
+    final StockOrderResponse response = stockOrderService.createOrder(request);
 
     // then
     assertThat(response.orderId()).isNotNull();
@@ -518,7 +537,7 @@ throw new StockNotFoundException("존재하지 않는 종목입니다. stockCode
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(StockNotFoundException.class)
-    public ResponseEntity<ErrorResponse> 종목조회예외를처리한다(
+    public ResponseEntity<ErrorResponse> handleStockNotFoundException(
         final StockNotFoundException exception
     ) {
         return ResponseEntity
@@ -656,6 +675,13 @@ log.warn("증권사 API 응답이 지연됩니다. stockCode={}", stockCode);
 log.error("주문 생성에 실패했습니다. userId={}, stockCode={}", userId, stockCode, exception);
 ```
 
+테스트에서는 입력, 기대값, 실제 결과와 주요 상태를 `DEBUG` 또는 `INFO` 로그로 적극적으로 남겨 실패 원인을 쉽게 추적한다. 단, Assertion을 로그로 대체하지 않으며 액세스 토큰, Secret, 전체 계좌번호 등 민감정보는 테스트 로그에도 남기지 않는다.
+
+```java
+log.info("Testing balance lookup. broker={}, currency={}", broker, currency);
+log.info("Balance lookup completed. expected={}, actual={}", expected, actual);
+```
+
 ------
 
 # **18. 외부 API 호출 규칙**
@@ -712,8 +738,8 @@ Client
 3. DB 접근 클래스는 Repository로 끝낸다.
 4. 요청 DTO는 Request로 끝낸다.
 5. 응답 DTO는 Response로 끝낸다.
-6. 함수명은 무조건 한글로 작성한다.
-7. 테스트 함수명은 무조건 한글로 작성한다.
+6. 함수명은 영어 lowerCamelCase로 작성한다.
+7. 테스트 함수명은 한글로 작성한다.
 8. @DisplayName 사용은 최소화한다.
 9. 조건문과 반복문의 깊이는 1 depth 이하로 제한한다.
 10. 함수는 주석 및 빈 줄 제외 최대 30줄로 제한한다.
@@ -724,6 +750,8 @@ Client
 15. 의존성 주입은 생성자 주입만 사용한다.
 16. 민감정보는 로그에 남기지 않는다.
 17. 모든 핵심 비즈니스 로직은 테스트 코드로 검증한다.
+18. 직접 선언하는 모든 함수에 JavaDoc을 작성한다.
+19. 테스트의 주요 입력과 결과를 안전한 로그로 확인할 수 있게 한다.
 ```
 
 # **21. 전략 패턴 규칙**
@@ -845,3 +873,15 @@ flowchart TD
     Client --> ExternalApi
 ```
 
+# **22. 파일 마지막 공백 규칙**
+
+코드 파일의 마지막 문장 또는 닫는 중괄호 뒤에는 빈 줄이나 공백을 추가하지 않는다.
+
+파일은 마지막 코드 줄 직후 하나의 EOF 개행으로 종료하고, 그 이후에 추가 개행을 두지 않는다. 각 줄 끝에도 불필요한 공백이나 탭을 남기지 않는다.
+
+```java
+class Any {
+}
+```
+
+다음과 같이 마지막 닫는 중괄호 뒤에 빈 줄이 존재하는 형식은 사용하지 않는다.
