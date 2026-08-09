@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 @Component
 public @interface Client {
 	/**
-	 * Alias for {@link Component#value}.
+	 * {@link Component#value} 속성의 별칭입니다.
 	 */
 	@AliasFor(annotation = Component.class)
 	String value() default "";
