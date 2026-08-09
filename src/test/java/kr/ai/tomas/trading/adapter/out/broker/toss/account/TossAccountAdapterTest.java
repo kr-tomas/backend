@@ -18,7 +18,9 @@ import kr.ai.tomas.trading.application.command.FindAccountsCommand;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.application.result.BrokerAccountResult;
 import kr.ai.tomas.trading.domain.type.Broker;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @ExtendWith(MockitoExtension.class)
 class TossAccountAdapterTest {
 
@@ -38,8 +40,9 @@ class TossAccountAdapterTest {
 		@Test
 		@DisplayName("토큰을 발급받아 토스 계좌를 조회하고 BrokerAccountResult를 반환한다")
 		void shouldReturnBrokerAccountResult() {
-			/* Given */
+			/* given */
 			FindAccountsCommand command = new FindAccountsCommand(Broker.TOSS);
+			log.info("Testing account adapter. broker={}", command.broker());
 
 			AuthTokenResult authToken = new AuthTokenResult(
 				Broker.TOSS,
@@ -60,10 +63,11 @@ class TossAccountAdapterTest {
 			when(response.toResult())
 				.thenReturn(expectedResult);
 
-			/* When */
+			/* when */
 			BrokerAccountResult result = tossAccountAdapter.findAccounts(command);
+			log.info("Account adapter returned result. resultType={}", result.getClass().getSimpleName());
 
-			/* Then */
+			/* then */
 			assertThat(result).isEqualTo(expectedResult);
 
 			verify(tossBrokerAuthTokenProvider)
@@ -74,6 +78,7 @@ class TossAccountAdapterTest {
 
 			verify(response)
 				.toResult();
+			log.info("Verified token provider, account client, and response conversion interactions.");
 		}
 	}
 }

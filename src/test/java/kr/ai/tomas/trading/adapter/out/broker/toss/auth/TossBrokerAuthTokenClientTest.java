@@ -15,7 +15,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @ExtendWith(MockitoExtension.class)
 class TossBrokerAuthTokenClientTest {
 
@@ -35,11 +37,13 @@ class TossBrokerAuthTokenClientTest {
 		@Test
 		@DisplayName("토스 인증 토큰 발급 API를 호출하고 응답을 반환한다")
 		void shouldCallTossAuthTokenApiAndReturnResponse() {
-			/* Given */
+			/* given */
 			String clientId = "client-id";
 			String clientSecret = "client-secret";
 			String baseUrl = "https://openapi.tossinvest.com";
 			String issueTokenPath = "/oauth2/token";
+			log.info("Testing auth token client. endpoint={}, grantType={}",
+				baseUrl + issueTokenPath, "client_credentials");
 
 			TossIssueAuthTokenResponse expectedResponse =
 				new TossIssueAuthTokenResponse("access-token", "token-type", 3600);
@@ -56,11 +60,13 @@ class TossBrokerAuthTokenClientTest {
 				org.mockito.ArgumentMatchers.eq(TossIssueAuthTokenResponse.class)
 			)).thenReturn(ResponseEntity.ok(expectedResponse));
 
-			/* When */
+			/* when */
 			TossIssueAuthTokenResponse result =
 				tossBrokerAuthTokenClient.issue(clientId, clientSecret);
+			log.info("Auth token client response. tokenType={}, expiresIn={}",
+				result.tokenType(), result.expiresIn());
 
-			/* Then */
+			/* then */
 			assertThat(result).isEqualTo(expectedResponse);
 
 			verify(restTemplate).postForEntity(
@@ -68,6 +74,7 @@ class TossBrokerAuthTokenClientTest {
 				org.mockito.ArgumentMatchers.any(HttpEntity.class),
 				org.mockito.ArgumentMatchers.eq(TossIssueAuthTokenResponse.class)
 			);
+			log.info("Verified auth token API invocation without logging credentials or tokens.");
 		}
 	}
 }

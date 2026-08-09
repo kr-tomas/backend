@@ -16,7 +16,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import kr.ai.tomas.trading.application.command.IssueAuthTokenCommand;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.domain.type.Broker;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @ExtendWith(MockitoExtension.class)
 class TossBrokerAuthAdapterTest {
 
@@ -33,12 +35,13 @@ class TossBrokerAuthAdapterTest {
 		@Test
 		@DisplayName("토스 인증 토큰을 발급받아 AuthTokenResult로 변환한다")
 		void shouldIssueAuthTokenAndConvertToResult() {
-			/* Given */
+			/* given */
 			IssueAuthTokenCommand command = new IssueAuthTokenCommand(
 				"client-id",
 				"client-secret",
 				"client_credentials"
 			);
+			log.info("Testing auth adapter. grantType={}", command.grantType());
 
 			TossIssueAuthTokenResponse response = new TossIssueAuthTokenResponse(
 				"access-token",
@@ -49,10 +52,12 @@ class TossBrokerAuthAdapterTest {
 			when(authTokenClient.issue(command.clientId(), command.clientSecret()))
 				.thenReturn(response);
 
-			/* When */
+			/* when */
 			AuthTokenResult result = tossBrokerAuthAdapter.issue(command);
+			log.info("Auth adapter result. broker={}, tokenType={}, expiresAt={}",
+				result.broker(), result.tokenType(), result.expiresIn());
 
-			/* Then */
+			/* then */
 			assertThat(result).isNotNull();
 			assertThat(result.broker()).isEqualTo(Broker.TOSS);
 			assertThat(result.accessToken()).isEqualTo("access-token");
@@ -61,6 +66,7 @@ class TossBrokerAuthAdapterTest {
 
 			verify(authTokenClient)
 				.issue(command.clientId(), command.clientSecret());
+			log.info("Verified auth client invocation without logging credentials.");
 		}
 	}
 }
