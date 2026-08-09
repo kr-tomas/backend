@@ -1,4 +1,4 @@
-package kr.ai.tomas.trading.adapter.in.api;
+package kr.ai.tomas.trading.adapter.in.api.account;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -15,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import kr.ai.tomas.trading.adapter.in.api.account.BalanceController;
 import kr.ai.tomas.trading.application.command.FindBalanceCommand;
 import kr.ai.tomas.trading.application.port.in.FindBalanceUseCase;
 import kr.ai.tomas.trading.application.result.BalanceResult;
@@ -59,6 +58,7 @@ class BalanceControllerTest {
 
 		/* when & then */
 		mockMvc.perform(get("/api/v1/account/balance")
+				.param("broker", "toss")
 				.param("accountSequence", "1")
 				.param("currency", "KRW"))
 			.andExpect(status().isOk())

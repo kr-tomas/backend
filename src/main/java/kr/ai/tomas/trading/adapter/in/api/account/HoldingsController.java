@@ -28,20 +28,22 @@ public class HoldingsController {
 	private final FindHoldingsUseCase findHoldingsUseCase;
 
 	/**
-	 * 토스증권 계좌의 보유 주식과 합산 평가 정보를 조회합니다.
+	 * 브로커 계좌의 보유 주식과 합산 평가 정보를 조회합니다.
 	 *
+	 * @param broker 조회할 브로커
 	 * @param accountSequence 조회할 계좌 순번
 	 * @param symbol 선택적으로 조회할 종목 심볼
 	 * @return 보유 주식과 합산 평가 정보
 	 */
 	@GetMapping("/holdings")
 	public ResponseEntity<HoldingsResponse> findHoldings(
+		@RequestParam final String broker,
 		@RequestParam @Positive final int accountSequence,
 		@RequestParam(required = false)
 		@Pattern(regexp = "^[A-Za-z0-9.\\-]+$") final String symbol
 	) {
 		FindHoldingAssetsCommand command = new FindHoldingAssetsCommand(
-			Broker.TOSS,
+			Broker.from(broker),
 			accountSequence,
 			symbol
 		);

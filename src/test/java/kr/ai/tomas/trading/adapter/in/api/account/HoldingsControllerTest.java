@@ -59,6 +59,7 @@ class HoldingsControllerTest {
 
 		/* when & then */
 		mockMvc.perform(get("/api/v1/account/holdings")
+				.param("broker", "toss")
 				.param("accountSequence", "1")
 				.param("symbol", "005930"))
 			.andExpect(status().isOk())

@@ -28,19 +28,21 @@ public class BalanceController {
 	private final FindBalanceUseCase findBalanceUseCase;
 
 	/**
-	 * 토스증권 계좌의 통화별 매수 가능 금액을 조회합니다.
+	 * 브로커 계좌의 통화별 매수 가능 금액을 조회합니다.
 	 *
+	 * @param broker 조회할 브로커
 	 * @param accountSequence 조회할 계좌 순번
 	 * @param currency 조회할 통화
 	 * @return 브로커와 통화 및 매수 가능 금액
 	 */
 	@GetMapping("/balance")
 	public ResponseEntity<BalanceResponse> findBalance(
+		@RequestParam final String broker,
 		@RequestParam @Positive final int accountSequence,
 		@RequestParam final Currency currency
 	) {
 		FindBalanceCommand command = new FindBalanceCommand(
-			Broker.TOSS,
+			Broker.from(broker),
 			accountSequence,
 			currency
 		);
