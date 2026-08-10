@@ -14,7 +14,8 @@ import lombok.Getter;
 public enum EventServiceCode {
 	TRADING("TRAD"),
 	REPORTING("REPT"),
-	ANALYSIS("ANLY");
+	ANALYSIS("ANLY"),
+	EVENT_LOG("EVLG");
 
 	private final String code;
 

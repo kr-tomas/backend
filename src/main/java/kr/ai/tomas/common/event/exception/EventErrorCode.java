@@ -15,7 +15,8 @@ public enum EventErrorCode implements GlobalErrorCode {
 	ORIGINAL_EVENT_ID_INVALID("EVNT00006", "원본 이벤트 ID의 추적 순번은 00이어야 합니다."),
 	EVENT_TRACE_MISMATCH("EVNT00007", "이벤트 ID와 trzId는 동일한 이벤트 체인이어야 합니다."),
 	EVENT_TRACE_CONTEXT_NOT_FOUND("EVNT00008", "현재 이벤트 추적 컨텍스트를 찾을 수 없습니다."),
-	EVENT_TRACE_SOURCE_NOT_FOUND("EVNT00009", "이벤트 추적 어노테이션을 적용할 이벤트 인자를 찾을 수 없습니다.");
+	EVENT_TRACE_SOURCE_NOT_FOUND("EVNT00009", "이벤트 추적 어노테이션을 적용할 이벤트 인자를 찾을 수 없습니다."),
+	TRANSACTION_EVENT_ID_INVALID("EVNT00010", "트랜잭션 이벤트 ID의 추적 순번은 01부터 시작해야 합니다.");
 
 	private final String code;
 	private final String message;

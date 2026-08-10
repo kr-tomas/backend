@@ -21,7 +21,7 @@ public class EventIdGenerator {
 	private final Clock clock;
 
 	/**
-	 * 시간열, 서비스 코드, UUID 랜덤값과 00 순번으로 최초 이벤트 추적 ID를 생성합니다.
+	 * 시간열, 서비스 코드, UUID 랜덤값으로 00 원거래 ID와 01 최초 트랜잭션 ID를 생성합니다.
 	 *
 	 * @param serviceCode 이벤트 최초 발행 서비스 코드
 	 * @return 최초 이벤트 추적 정보

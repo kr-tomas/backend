@@ -20,6 +20,9 @@ public record EventTrace(EventId orgEventId, EventId trzEventId) {
 		if (!orgEventId.isOriginal()) {
 			throw new EventException(ORIGINAL_EVENT_ID_INVALID);
 		}
+		if (trzEventId.isOriginal()) {
+			throw new EventException(TRANSACTION_EVENT_ID_INVALID);
+		}
 		final String eventPrefix = orgEventId.value().substring(0, orgEventId.value().length() - SEQUENCE_LENGTH);
 		final String tracePrefix = trzEventId.value().substring(0, trzEventId.value().length() - SEQUENCE_LENGTH);
 		if (!eventPrefix.equals(tracePrefix)) {
@@ -28,13 +31,13 @@ public record EventTrace(EventId orgEventId, EventId trzEventId) {
 	}
 
 	/**
-	 * 최초 이벤트 ID로 추적 정보를 생성합니다.
+	 * 00 원거래 ID와 01 최초 트랜잭션 ID로 추적 정보를 생성합니다.
 	 *
 	 * @param eventId 마지막 두 자리가 00인 최초 이벤트 ID
 	 * @return 최초 이벤트 추적 정보
 	 */
 	public static EventTrace original(final EventId eventId) {
-		return new EventTrace(eventId, eventId);
+		return new EventTrace(eventId, eventId.next());
 	}
 
 	/**
