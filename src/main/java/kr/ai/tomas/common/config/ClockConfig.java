@@ -8,12 +8,12 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class ClockConfig {
 	/**
-	 * 애플리케이션 표준 UTC 시계를 제공합니다.
+	 * 서버 시스템 타임존을 기준으로 현재 날짜와 시각을 제공하는 Clock을 생성합니다.
 	 *
-	 * @return UTC 시스템 시계
+	 * @return 시스템 기본 타임존을 사용하는 Clock
 	 */
 	@Bean
 	Clock clock() {
-		return Clock.systemUTC();
+		return Clock.systemDefaultZone();
 	}
 }
