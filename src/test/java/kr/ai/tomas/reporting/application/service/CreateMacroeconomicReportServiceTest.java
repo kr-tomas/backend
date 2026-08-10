@@ -47,7 +47,7 @@ class CreateMacroeconomicReportServiceTest {
 		assertThat(result.pdfFileName()).isEqualTo("macro.pdf");
 		assertThat(result.reportId()).isEqualTo("20260810-macroeconomic-report");
 		assertThat(result.orgEventId()).endsWith("00");
-		assertThat(result.trzEventId()).endsWith("00");
+		assertThat(result.trzEventId()).endsWith("01");
 		assertThat(result.pdfSizeInBytes()).isEqualTo(8192L);
 		assertThat(registry.find(result.reportId())).contains(result);
 		verify(publisher).publishEvent(isA(MacroeconomicDataRequestedEvent.class));

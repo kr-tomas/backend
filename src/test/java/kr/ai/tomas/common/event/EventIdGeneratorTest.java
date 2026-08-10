@@ -16,7 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 class EventIdGeneratorTest {
 	/** 요청 형식의 최초 이벤트 ID를 생성하고 UUID 랜덤값으로 중복을 방지하는지 검증합니다. */
 	@Test
-	void 시간열_서비스코드_UUID와_00으로_최초_이벤트_ID를_생성한다() {
+	void 원거래는_00_트랜잭션은_01로_최초_이벤트_ID를_생성한다() {
 		/* given */
 		final Clock clock = Clock.fixed(Instant.parse("2026-08-10T03:00:00.120Z"), ZoneOffset.UTC);
 		final EventIdGenerator generator = new EventIdGenerator(clock);
@@ -28,7 +28,8 @@ class EventIdGeneratorTest {
 
 		/* then */
 		assertThat(first.orgEventId().value()).matches("2026081003000012REPT[0-9a-f]{32}00");
-		assertThat(first.trzEventId()).isEqualTo(first.orgEventId());
+		assertThat(first.trzEventId().value()).matches("2026081003000012REPT[0-9a-f]{32}01");
+		assertThat(first.trzEventId().sequence()).isEqualTo(1);
 		assertThat(first.orgEventId().sequence()).isZero();
 		assertThat(first.orgEventId().isOriginal()).isTrue();
 		assertThat(second.orgEventId()).isNotEqualTo(first.orgEventId());
@@ -47,9 +48,10 @@ class EventIdGeneratorTest {
 
 		/* then */
 		assertThat(firstTrace.orgEventId()).isEqualTo(original.orgEventId());
-		assertThat(firstTrace.trzEventId().value()).endsWith("01");
-		assertThat(secondTrace.trzEventId().value()).endsWith("02");
-		assertThat(secondTrace.trzEventId().sequence()).isEqualTo(2);
+		assertThat(original.trzEventId().value()).endsWith("01");
+		assertThat(firstTrace.trzEventId().value()).endsWith("02");
+		assertThat(secondTrace.trzEventId().value()).endsWith("03");
+		assertThat(secondTrace.trzEventId().sequence()).isEqualTo(3);
 	}
 
 	/** 잘못된 이벤트 ID와 서비스 코드를 거부하는지 검증합니다. */
@@ -68,7 +70,10 @@ class EventIdGeneratorTest {
 		assertThat(EventServiceCode.from(" rept ")).isEqualTo(EventServiceCode.REPORTING);
 		assertThat(EventServiceCode.TRADING.getCode()).isEqualTo("TRAD");
 		assertThat(EventServiceCode.ANALYSIS.getCode()).isEqualTo("ANLY");
+		assertThat(EventServiceCode.EVENT_LOG.getCode()).isEqualTo("EVLG");
+		assertThat(EventServiceCode.from(" evlg ")).isEqualTo(EventServiceCode.EVENT_LOG);
 		assertEventError(() -> EventTrace.original(eventId("01")), "EVNT00006");
+		assertEventError(() -> new EventTrace(eventId("00"), eventId("00")), "EVNT00010");
 		assertEventError(() -> new EventTrace(null, eventId("00")), "EVNT00005");
 		assertEventError(() -> new EventTrace(eventId("00"), null), "EVNT00005");
 		assertThatThrownBy(() -> new EventTrace(eventId("01"), eventId("01")))

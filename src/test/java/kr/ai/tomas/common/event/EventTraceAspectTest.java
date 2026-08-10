@@ -30,7 +30,7 @@ class EventTraceAspectTest {
 
 		/* then */
 		assertThat(result.orgEventId().value()).contains("REPT").endsWith("00");
-		assertThat(result.trzEventId()).isEqualTo(result.orgEventId());
+		assertThat(result.trzEventId().value()).contains("REPT").endsWith("01");
 		assertContextEmpty(context);
 	}
 
@@ -48,7 +48,7 @@ class EventTraceAspectTest {
 
 		/* then */
 		assertThat(next.orgEventId()).isEqualTo(original.trace().orgEventId());
-		assertThat(next.trzEventId().value()).endsWith("01");
+		assertThat(next.trzEventId().value()).endsWith("02");
 		assertThat(current).isEqualTo(next);
 		assertContextEmpty(context);
 	}
