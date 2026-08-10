@@ -23,8 +23,8 @@ class EventIdGeneratorTest {
 		log.info("Testing original event ID generation. serviceCode={}", "rept");
 
 		/* when */
-		final EventTrace first = generator.generate(" rept ");
-		final EventTrace second = generator.generate("REPT");
+		final EventTrace first = generator.generate(EventServiceCode.REPORTING);
+		final EventTrace second = generator.generate(EventServiceCode.REPORTING);
 
 		/* then */
 		assertThat(first.orgEventId().value()).matches("2026081003000012REPT[0-9a-f]{32}00");
@@ -62,7 +62,12 @@ class EventIdGeneratorTest {
 		assertEventError(() -> new EventId(null), "EVNT00001");
 		assertEventError(() -> new EventId("invalid"), "EVNT00001");
 		assertEventError(() -> generator.generate(null), "EVNT00003");
-		assertEventError(() -> generator.generate("REPORT"), "EVNT00004");
+		assertEventError(() -> EventServiceCode.from(null), "EVNT00003");
+		assertEventError(() -> EventServiceCode.from(" "), "EVNT00003");
+		assertEventError(() -> EventServiceCode.from("REPORT"), "EVNT00004");
+		assertThat(EventServiceCode.from(" rept ")).isEqualTo(EventServiceCode.REPORTING);
+		assertThat(EventServiceCode.TRADING.getCode()).isEqualTo("TRAD");
+		assertThat(EventServiceCode.ANALYSIS.getCode()).isEqualTo("ANLY");
 		assertEventError(() -> EventTrace.original(eventId("01")), "EVNT00006");
 		assertEventError(() -> new EventTrace(null, eventId("00")), "EVNT00005");
 		assertEventError(() -> new EventTrace(eventId("00"), null), "EVNT00005");
