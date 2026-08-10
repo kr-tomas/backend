@@ -4,8 +4,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import kr.ai.tomas.analysis.domain.FearAndGreedIndex;
-import kr.ai.tomas.analysis.domain.FearAndGreedIndicatorType;
-import kr.ai.tomas.analysis.domain.MarketSentiment;
+import kr.ai.tomas.analysis.domain.type.FearAndGreedIndicatorType;
+import kr.ai.tomas.analysis.domain.type.MarketSentiment;
+import lombok.Builder;
 
 public record FearAndGreedIndexResult(
 	BigDecimal score,
@@ -43,6 +44,7 @@ public record FearAndGreedIndexResult(
 		);
 	}
 
+	@Builder
 	public record IndicatorResult(
 		FearAndGreedIndicatorType type,
 		BigDecimal score,
@@ -55,9 +57,11 @@ public record FearAndGreedIndexResult(
 		 * @return 세부 지표 조회 결과
 		 */
 		private static IndicatorResult from(final FearAndGreedIndex.Indicator indicator) {
-			return new IndicatorResult(indicator.type()
-				, indicator.score()
-				, indicator.sentiment());
+			return IndicatorResult.builder()
+				.type(indicator.type())
+				.score(indicator.score())
+				.sentiment(indicator.sentiment())
+				.build();
 		}
 	}
 }

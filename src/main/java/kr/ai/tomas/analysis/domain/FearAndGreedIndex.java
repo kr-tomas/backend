@@ -3,6 +3,9 @@ package kr.ai.tomas.analysis.domain;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
+import kr.ai.tomas.analysis.domain.type.FearAndGreedIndicatorType;
+import kr.ai.tomas.analysis.domain.type.MarketSentiment;
+
 public record FearAndGreedIndex(
 	BigDecimal score,
 	MarketSentiment sentiment,
