@@ -8,9 +8,9 @@ import java.time.OffsetDateTime;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import kr.ai.tomas.analysis.domain.FearAndGreedIndicatorType;
+import kr.ai.tomas.analysis.domain.type.FearAndGreedIndicatorType;
 import kr.ai.tomas.analysis.domain.FearAndGreedIndex;
-import kr.ai.tomas.analysis.domain.MarketSentiment;
+import kr.ai.tomas.analysis.domain.type.MarketSentiment;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.ObjectMapper;
 
