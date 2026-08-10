@@ -1,4 +1,4 @@
-package kr.ai.tomas.analysis.domain;
+package kr.ai.tomas.analysis.domain.type;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -1,6 +1,6 @@
 package kr.ai.tomas.analysis.adapter.out.fearandgreedindex;
 
-import static kr.ai.tomas.analysis.domain.FearAndGreedIndicatorType.*;
+import static kr.ai.tomas.analysis.domain.type.FearAndGreedIndicatorType.*;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -9,8 +9,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import kr.ai.tomas.analysis.domain.FearAndGreedIndex;
-import kr.ai.tomas.analysis.domain.FearAndGreedIndicatorType;
-import kr.ai.tomas.analysis.domain.MarketSentiment;
+import kr.ai.tomas.analysis.domain.type.FearAndGreedIndicatorType;
+import kr.ai.tomas.analysis.domain.type.MarketSentiment;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record CnnFearAndGreedIndexResponse(

@@ -1,4 +1,4 @@
-package kr.ai.tomas.analysis.domain;
+package kr.ai.tomas.analysis.domain.type;
 
 import static org.assertj.core.api.Assertions.*;
 
