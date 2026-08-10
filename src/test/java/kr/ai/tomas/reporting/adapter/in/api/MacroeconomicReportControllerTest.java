@@ -33,7 +33,7 @@ class MacroeconomicReportControllerTest {
 			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.orgEventId").value("original-event-id"))
 			.andExpect(jsonPath("$.trzEventId").value("transaction-id"))
-			.andExpect(jsonPath("$.reportId").value(reportId.toString()))
+			.andExpect(jsonPath("$.reportId").value(reportId))
 			.andExpect(jsonPath("$.markdownFileName").value("macro.md"))
 			.andExpect(jsonPath("$.pdfFileName").value("macro.pdf"))
 			.andExpect(jsonPath("$.pdfSizeInBytes").value(8192));
