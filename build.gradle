@@ -25,19 +25,22 @@ ext {
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-
     implementation 'org.springframework.boot:spring-boot-starter-validation'
-    testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
 
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    /* AOP */
+    implementation 'org.aspectj:aspectjweaver'
+
+    /* Caffeine */
+    implementation 'com.github.ben-manes.caffeine:caffeine'
 
     /* Lombok */
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
     testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
+
+    /* Logging */
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
     /* Modulith */
     implementation 'org.springframework.modulith:spring-modulith-observability-api'
@@ -46,15 +49,17 @@ dependencies {
     runtimeOnly 'org.springframework.modulith:spring-modulith-observability-core'
     testImplementation 'org.springframework.modulith:spring-modulith-starter-test'
 
-    /* Caffeine */
-    implementation 'com.github.ben-manes.caffeine:caffeine'
-
     /* Markdown & PDF */
     implementation 'org.commonmark:commonmark:0.29.0'
     implementation 'org.commonmark:commonmark-ext-gfm-tables:0.29.0'
     implementation 'io.github.openhtmltopdf:openhtmltopdf-pdfbox:1.1.40'
     implementation 'org.apache.pdfbox:pdfbox:3.0.6'
     implementation 'org.apache.pdfbox:xmpbox:3.0.6'
+
+    /* Test */
+    testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 dependencyManagement {
