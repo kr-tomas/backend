@@ -1,6 +1,9 @@
 package kr.ai.tomas.trading.application.service;
 
 import kr.ai.tomas.common.annotation.UseCase;
+import kr.ai.tomas.common.annotation.EventTracePropagation;
+import kr.ai.tomas.common.annotation.EventTracked;
+import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.trading.application.command.FindBalanceCommand;
 import kr.ai.tomas.trading.application.port.in.FindBalanceUseCase;
 import kr.ai.tomas.trading.application.port.out.BrokerBalancePort;
@@ -19,6 +22,7 @@ public class FindBalanceService implements FindBalanceUseCase {
 	 * @return 조회된 매수 가능 금액
 	 */
 	@Override
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.REQUIRED)
 	public BalanceResult findBalance(
 		final FindBalanceCommand command
 	) {

@@ -16,7 +16,8 @@ public enum ReportingErrorCode implements GlobalErrorCode {
 	MARKDOWN_CONTENT_REQUIRED("REPT00007", "Markdown 문서 내용은 필수입니다."),
 	MARKDOWN_CONTENT_EMPTY("REPT00008", "Markdown 문서 내용은 비어 있을 수 없습니다."),
 	PDF_CONFIGURATION_INVALID("REPT00009", "PDF 저장 경로 설정이 올바르지 않습니다."),
-	MARKDOWN_STORAGE_CONFIGURATION_INVALID("REPT00010", "Markdown 저장 경로 설정이 올바르지 않습니다.");
+	MARKDOWN_STORAGE_CONFIGURATION_INVALID("REPT00010", "Markdown 저장 경로 설정이 올바르지 않습니다."),
+	MACROECONOMIC_REPORT_NOT_COMPLETED("REPT00011", "거시경제 리포트 생성 이벤트가 완료되지 않았습니다.");
 
 	private final String code;
 	private final String message;

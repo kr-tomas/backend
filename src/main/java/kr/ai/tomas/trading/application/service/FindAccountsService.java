@@ -1,6 +1,9 @@
 package kr.ai.tomas.trading.application.service;
 
 import kr.ai.tomas.common.annotation.UseCase;
+import kr.ai.tomas.common.annotation.EventTracePropagation;
+import kr.ai.tomas.common.annotation.EventTracked;
+import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.trading.application.command.FindAccountsCommand;
 import kr.ai.tomas.trading.application.port.in.FindAccountsUseCase;
 import kr.ai.tomas.trading.application.port.out.BrokerAccountPort;
@@ -19,6 +22,7 @@ public class FindAccountsService implements FindAccountsUseCase {
 	 * @return 조회된 브로커 계좌 목록
 	 */
 	@Override
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.REQUIRED)
 	public BrokerAccountsResult findAccounts(
 		final FindAccountsCommand command
 	) {

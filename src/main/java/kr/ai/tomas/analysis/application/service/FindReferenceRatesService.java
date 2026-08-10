@@ -5,6 +5,9 @@ import kr.ai.tomas.analysis.application.port.out.ReferenceRatesPort;
 import kr.ai.tomas.analysis.application.result.ReferenceRatesResult;
 import kr.ai.tomas.analysis.domain.ReferenceRates;
 import kr.ai.tomas.common.annotation.UseCase;
+import kr.ai.tomas.common.annotation.EventTracePropagation;
+import kr.ai.tomas.common.annotation.EventTracked;
+import kr.ai.tomas.common.event.EventServiceCode;
 import lombok.RequiredArgsConstructor;
 
 @UseCase
@@ -18,6 +21,7 @@ public class FindReferenceRatesService implements FindReferenceRatesUseCase {
 	 * @return 최신 기준금리 조회 결과
 	 */
 	@Override
+	@EventTracked(serviceCode = EventServiceCode.ANALYSIS, propagation = EventTracePropagation.REQUIRED)
 	public ReferenceRatesResult findReferenceRates() {
 		final ReferenceRates referenceRates = referenceRatesPort.findReferenceRates();
 		return ReferenceRatesResult.from(referenceRates);

@@ -1,6 +1,9 @@
 package kr.ai.tomas.reporting.application.service;
 
 import kr.ai.tomas.common.annotation.UseCase;
+import kr.ai.tomas.common.annotation.EventTracePropagation;
+import kr.ai.tomas.common.annotation.EventTracked;
+import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.reporting.application.command.ConvertMarkdownToPdfCommand;
 import kr.ai.tomas.reporting.application.port.in.ConvertMarkdownToPdfUseCase;
 import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
@@ -21,6 +24,7 @@ public class ConvertMarkdownToPdfService implements ConvertMarkdownToPdfUseCase 
 	 * @return PDF 문서 변환 결과
 	 */
 	@Override
+	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.REQUIRED)
 	public PdfDocumentResult convertMarkdownToPdf(final ConvertMarkdownToPdfCommand command) {
 		final MarkdownFileName fileName = command.toMarkdownFileName();
 		final SavedPdfDocument savedDocument = markdownToPdfPort.convert(fileName);

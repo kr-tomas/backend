@@ -1,6 +1,9 @@
 package kr.ai.tomas.reporting.application.service;
 
 import kr.ai.tomas.common.annotation.UseCase;
+import kr.ai.tomas.common.annotation.EventTracePropagation;
+import kr.ai.tomas.common.annotation.EventTracked;
+import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.reporting.application.command.CreateMarkdownDocumentCommand;
 import kr.ai.tomas.reporting.application.port.in.CreateMarkdownDocumentUseCase;
 import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
@@ -21,6 +24,7 @@ public class CreateMarkdownDocumentService implements CreateMarkdownDocumentUseC
 	 * @return Markdown 문서 저장 결과
 	 */
 	@Override
+	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.REQUIRED)
 	public MarkdownDocumentResult createMarkdownDocument(final CreateMarkdownDocumentCommand command) {
 		final MarkdownDocument document = command.toDomain();
 		final SavedMarkdownDocument savedDocument = markdownDocumentPort.save(document);

@@ -8,10 +8,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
-import org.springframework.beans.factory.annotation.Value;
-
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.reporting.adapter.out.file.config.MarkdownConfig;
 import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
 import kr.ai.tomas.reporting.domain.SavedMarkdownDocument;
@@ -26,17 +25,10 @@ public class LocalMarkdownDocumentAdapter implements MarkdownDocumentPort {
 	/**
 	 * 설정된 로컬 Markdown 저장 경로로 어댑터를 생성합니다.
 	 *
-	 * @param storagePath Markdown 문서 저장 경로
-	 * @throws ReportingException 저장 경로 설정이 올바르지 않은 경우
+	 * @param markdownConfig Markdown 문서 저장 설정
 	 */
-	public LocalMarkdownDocumentAdapter(
-		@Value("${reporting.markdown.storage-path:reports/markdown}") final String storagePath
-	) {
-		try {
-			this.storageDirectory = Path.of(storagePath).toAbsolutePath().normalize();
-		} catch (final RuntimeException exception) {
-			throw new ReportingException(MARKDOWN_STORAGE_CONFIGURATION_INVALID, exception);
-		}
+	public LocalMarkdownDocumentAdapter(final MarkdownConfig markdownConfig) {
+		this.storageDirectory = markdownConfig.getStorageDirectory();
 	}
 
 	/**

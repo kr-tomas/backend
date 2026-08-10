@@ -54,7 +54,8 @@ public class PdfConfig {
 		code { font-family: monospace; background: #f1f5f9; padding: 2px 4px; }
 		pre { background: #0f172a; color: #e2e8f0; padding: 14px; white-space: pre-wrap; }
 		pre code { background: transparent; padding: 0; }
-		table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+		table { width: 100%; border-collapse: collapse; margin: 16px 0; -fs-table-paginate: paginate; }
+		tr { page-break-inside: avoid; }
 		th { background: #e2e8f0; color: #0f172a; }
 		th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
 		ul, ol { margin: 8px 0 14px; padding-left: 24px; }
