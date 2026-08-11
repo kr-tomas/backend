@@ -5,9 +5,11 @@
 ## 패키지 구조
 
     email
-    ├── adapter/out/smtp
-    │   ├── config
-    │   └── SmtpEmailAdapter.java
+    ├── adapter
+    │   ├── in/api
+    │   └── out/smtp
+    │       ├── config
+    │       └── SmtpEmailAdapter.java
     ├── application
     │   ├── command
     │   ├── port/in
@@ -24,6 +26,23 @@
         → SendEmailPort
         → SmtpEmailAdapter
         → SMTP Server
+
+## 이메일 발송 API
+
+local 프로필에서 POST /api/v1/emails로 이메일을 발송할 수 있습니다. 첨부파일의 content는 Base64 문자열로 전달하며, SMTP 전송이 완료되면 201 Created와 발송 결과를 반환합니다.
+
+    {
+      "recipients": ["customer@example.com"],
+      "subject": "TOMAS 리포트",
+      "body": "요청하신 리포트를 전달합니다.",
+      "attachments": [
+        {
+          "fileName": "report.pdf",
+          "contentType": "application/pdf",
+          "content": "JVBERi0xLjQK"
+        }
+      ]
+    }
 
 ## 설정
 
