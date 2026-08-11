@@ -1,4 +1,4 @@
-package kr.ai.tomas.common.execption;
+package kr.ai.tomas.common.exception;
 
 public interface GlobalErrorCode {
 	String getCode();

@@ -1,4 +1,4 @@
-package kr.ai.tomas.common.execption;
+package kr.ai.tomas.common.exception;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

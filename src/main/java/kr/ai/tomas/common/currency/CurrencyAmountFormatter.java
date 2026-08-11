@@ -1,4 +1,4 @@
-package kr.ai.tomas.common.format;
+package kr.ai.tomas.common.currency;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;

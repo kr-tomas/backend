@@ -1,4 +1,4 @@
-package kr.ai.tomas.common.config;
+package kr.ai.tomas.common.time;
 
 import java.time.Clock;
 
