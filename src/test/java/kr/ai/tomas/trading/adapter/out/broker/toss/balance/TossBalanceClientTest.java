@@ -19,7 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
-import kr.ai.tomas.trading.domain.type.Currency;
+import kr.ai.tomas.common.format.Currency;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

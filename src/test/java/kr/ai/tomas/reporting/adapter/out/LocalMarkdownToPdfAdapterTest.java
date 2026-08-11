@@ -1,7 +1,7 @@
-package kr.ai.tomas.reporting.adapter.out.pdf;
+package kr.ai.tomas.reporting.adapter.out;
 
-import static org.assertj.core.api.Assertions.*;
 import static kr.ai.tomas.reporting.domain.exception.ReportingErrorCode.*;
+import static org.assertj.core.api.Assertions.*;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.ClassPathResource;
 
-import kr.ai.tomas.reporting.adapter.out.pdf.config.PdfConfig;
+import kr.ai.tomas.reporting.adapter.out.config.PdfConfig;
 import kr.ai.tomas.reporting.domain.MarkdownFileName;
 import kr.ai.tomas.reporting.domain.SavedPdfDocument;
 import kr.ai.tomas.reporting.domain.exception.ReportingException;
@@ -25,9 +25,30 @@ import lombok.extern.slf4j.Slf4j;
 class LocalMarkdownToPdfAdapterTest {
 	private static final ClassPathResource FONT_RESOURCE =
 		new ClassPathResource("fonts/Pretendard-Regular.ttf");
+	private static final ClassPathResource KR_LOGO_RESOURCE =
+		new ClassPathResource("img/logo-kr-toss-securities.png");
+	private static final ClassPathResource EN_LOGO_RESOURCE =
+		new ClassPathResource("img/logo-en-toss-securities.png");
 
 	@TempDir
 	Path tempDirectory;
+
+	/**
+	 * 테스트용 Markdown-PDF 변환 어댑터를 생성합니다.
+	 *
+	 * @param markdownDirectory Markdown 저장 경로
+	 * @param pdfDirectory PDF 저장 경로
+	 * @return 로컬 Markdown-PDF 변환 어댑터
+	 */
+	private static LocalMarkdownToPdfAdapter createAdapter(
+		final Path markdownDirectory,
+		final Path pdfDirectory
+	) {
+		final PdfConfig config = new PdfConfig(
+			markdownDirectory.toString(), pdfDirectory.toString(), FONT_RESOURCE,
+			KR_LOGO_RESOURCE, EN_LOGO_RESOURCE);
+		return new LocalMarkdownToPdfAdapter(config);
+	}
 
 	/**
 	 * 저장된 Markdown 문서를 한글과 표가 포함된 PDF로 변환하는지 검증합니다.
@@ -41,15 +62,17 @@ class LocalMarkdownToPdfAdapterTest {
 		final Path pdfDirectory = tempDirectory.resolve("pdf");
 		final String markdown = """
 			# 시장 분석 리포트
-
+			
 			오늘의 시장 상태를 정리합니다.
-
+			
 			| 지표 | 값 |
 			| --- | ---: |
 			| 기준금리 | 3.63% |
-
+			
 			> 외부 이미지 요청은 차단됩니다.
-
+			
+			![토스증권](logo-en-toss-securities.png)
+			
 			![외부 이미지](https://example.com/chart.png)
 			""";
 		Files.writeString(markdownDirectory.resolve("market-report.md"), markdown,
@@ -69,6 +92,7 @@ class LocalMarkdownToPdfAdapterTest {
 			final String text = new PDFTextStripper().getText(document);
 			assertThat(document.getNumberOfPages()).isPositive();
 			assertThat(text).contains("시장 분석 리포트", "기준금리", "3.63%");
+			assertThat(document.getPage(0).getResources().getXObjectNames()).isNotEmpty();
 		}
 		log.info("Local PDF conversion result. pdfFileName={}, sizeInBytes={}",
 			result.fileName(), result.sizeInBytes());
@@ -112,21 +136,5 @@ class LocalMarkdownToPdfAdapterTest {
 			.hasMessage(PDF_CONVERSION_FAILED.getMessage())
 			.hasFieldOrPropertyWithValue("code", PDF_CONVERSION_FAILED.getCode())
 			.hasCauseInstanceOf(IOException.class);
-	}
-
-	/**
-	 * 테스트용 Markdown-PDF 변환 어댑터를 생성합니다.
-	 *
-	 * @param markdownDirectory Markdown 저장 경로
-	 * @param pdfDirectory PDF 저장 경로
-	 * @return 로컬 Markdown-PDF 변환 어댑터
-	 */
-	private static LocalMarkdownToPdfAdapter createAdapter(
-		final Path markdownDirectory,
-		final Path pdfDirectory
-	) {
-		final PdfConfig config = new PdfConfig(
-			markdownDirectory.toString(), pdfDirectory.toString(), FONT_RESOURCE);
-		return new LocalMarkdownToPdfAdapter(config);
 	}
 }

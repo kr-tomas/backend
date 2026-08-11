@@ -1,4 +1,4 @@
-package kr.ai.tomas.reporting.adapter.out.file;
+package kr.ai.tomas.reporting.adapter.out;
 
 import static org.assertj.core.api.Assertions.*;
 import static kr.ai.tomas.reporting.domain.exception.ReportingErrorCode.MARKDOWN_DOCUMENT_STORAGE_FAILED;
@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import kr.ai.tomas.reporting.adapter.out.file.config.MarkdownConfig;
+import kr.ai.tomas.reporting.adapter.out.config.FileIOConfig;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
 import kr.ai.tomas.reporting.domain.SavedMarkdownDocument;
 import kr.ai.tomas.reporting.domain.exception.ReportingException;
@@ -32,7 +32,7 @@ class LocalMarkdownDocumentAdapterTest {
 		/* given */
 		final Path storageDirectory = tempDirectory.resolve("markdown");
 		final LocalMarkdownDocumentAdapter adapter =
-			new LocalMarkdownDocumentAdapter(new MarkdownConfig(storageDirectory.toString()));
+			new LocalMarkdownDocumentAdapter(new FileIOConfig(storageDirectory.toString()));
 		final MarkdownDocument initialDocument =
 			new MarkdownDocument("market-report.md", "# 이전 리포트");
 		final MarkdownDocument document =
@@ -64,7 +64,7 @@ class LocalMarkdownDocumentAdapterTest {
 		/* given */
 		final Path fileStoragePath = Files.writeString(tempDirectory.resolve("not-directory"), "file");
 		final LocalMarkdownDocumentAdapter adapter =
-			new LocalMarkdownDocumentAdapter(new MarkdownConfig(fileStoragePath.toString()));
+			new LocalMarkdownDocumentAdapter(new FileIOConfig(fileStoragePath.toString()));
 		final MarkdownDocument document = new MarkdownDocument("market-report.md", "# 리포트");
 		log.info("Testing local Markdown storage failure. fileName={}", document.fileName());
 

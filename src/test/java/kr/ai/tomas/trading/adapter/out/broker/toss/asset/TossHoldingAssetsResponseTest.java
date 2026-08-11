@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import kr.ai.tomas.trading.application.result.HoldingAssetsResult;
 import kr.ai.tomas.trading.domain.type.Broker;
-import kr.ai.tomas.trading.domain.type.Currency;
+import kr.ai.tomas.common.format.Currency;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.ObjectMapper;
 
@@ -35,7 +35,7 @@ class TossHoldingAssetsResponseTest {
 			    "rate":"0.1077","rateAfterCost":"0.0846"
 			  },
 			  "dailyProfitLoss":{
-			    "amount":{"krw":"100000","usd":"0"},"rate":"0.0141"
+			    "amount":{"krw":"100000","usd":"0"},"rate":"0.0059"
 			  },
 			  "items":[{
 			    "symbol":"005930","name":"삼성전자","marketCountry":"KR","currency":"KRW",
@@ -65,11 +65,14 @@ class TossHoldingAssetsResponseTest {
 		assertThat(actual.broker()).isEqualTo(Broker.TOSS);
 		assertThat(actual.totalPurchaseAmount().krw()).isEqualByComparingTo("6500000");
 		assertThat(actual.marketValue().amountAfterCost().krw()).isEqualByComparingTo("7050000");
-		assertThat(actual.profitLoss().rate()).isEqualByComparingTo("0.1077");
-		assertThat(actual.dailyProfitLoss().rate()).isEqualByComparingTo("0.0141");
+		assertThat(actual.profitLoss().rate()).isEqualByComparingTo("10.7");
+		assertThat(actual.profitLoss().rateAfterCost()).isEqualByComparingTo("8.4");
+		assertThat(actual.dailyProfitLoss().rate()).isEqualByComparingTo("0.5");
 		assertThat(actual.items()).hasSize(1);
 		assertThat(actual.items().getFirst().symbol()).isEqualTo("005930");
 		assertThat(actual.items().getFirst().currency()).isEqualTo(Currency.KRW);
+		assertThat(actual.items().getFirst().profitLoss().rate()).isEqualByComparingTo("10.7");
+		assertThat(actual.items().getFirst().dailyProfitLoss().rate()).isEqualByComparingTo("1.4");
 		assertThat(actual.items().getFirst().cost().tax()).isEqualByComparingTo("135600");
 	}
 }
