@@ -16,8 +16,15 @@ class EmailAddressTest {
 	void 이메일_주소가_없거나_형식이_잘못되면_예외가_발생한다() {
 		assertThatThrownBy(() -> new EmailAddress(null))
 			.isInstanceOf(EmailException.class)
-			.hasFieldOrPropertyWithValue("code", "EMAL00001");
+			.hasFieldOrPropertyWithValue("code", "EMAL00005");
+		assertThatThrownBy(() -> new EmailAddress(" "))
+			.isInstanceOf(EmailException.class)
+			.hasFieldOrPropertyWithValue("code", "EMAL00005");
 		assertThatThrownBy(() -> new EmailAddress("invalid-address"))
-			.isInstanceOf(EmailException.class);
+			.isInstanceOf(EmailException.class)
+			.hasFieldOrPropertyWithValue("code", "EMAL00001");
+		assertThatThrownBy(() -> new EmailAddress("a".repeat(245) + "@example.com"))
+			.isInstanceOf(EmailException.class)
+			.hasFieldOrPropertyWithValue("code", "EMAL00001");
 	}
 }

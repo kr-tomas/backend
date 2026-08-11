@@ -3,6 +3,7 @@ package kr.ai.tomas.email.domain;
 import static kr.ai.tomas.email.domain.exception.EmailErrorCode.*;
 
 import java.util.List;
+import java.util.Objects;
 
 import kr.ai.tomas.email.domain.exception.EmailException;
 import lombok.Builder;
@@ -22,6 +23,13 @@ public record EmailMessage(
 	String body,
 	List<EmailAttachment> attachments
 ) {
+	/** 한 메시지에서 허용하는 최대 수신자 수입니다. */
+	public static final int MAX_RECIPIENT_COUNT = 50;
+	/** 이메일 제목 최대 길이입니다. */
+	public static final int MAX_SUBJECT_LENGTH = 200;
+	/** 이메일 본문 최대 길이입니다. */
+	public static final int MAX_BODY_LENGTH = 100_000;
+
 	/**
 	 * 메시지 필수값을 검증하고 수신자와 첨부파일 목록을 불변 목록으로 복사합니다.
 	 *
@@ -34,6 +42,7 @@ public record EmailMessage(
 	public EmailMessage {
 		if (recipients == null
 			|| recipients.isEmpty()
+			|| recipients.stream().anyMatch(Objects::isNull)
 			|| subject == null
 			|| subject.isBlank()
 			|| body == null
@@ -41,7 +50,20 @@ public record EmailMessage(
 		) {
 			throw new EmailException(EMAIL_MESSAGE_INVALID);
 		}
-		recipients = List.copyOf(recipients);
+		if (attachments != null && attachments.stream().anyMatch(Objects::isNull)) {
+			throw new EmailException(EMAIL_ATTACHMENT_INVALID);
+		}
+		recipients = recipients.stream().distinct().toList();
+		if (recipients.size() > MAX_RECIPIENT_COUNT) {
+			throw new EmailException(EMAIL_RECIPIENT_LIMIT_EXCEEDED);
+		}
+		if (subject.strip().length() > MAX_SUBJECT_LENGTH) {
+			throw new EmailException(EMAIL_SUBJECT_TOO_LONG);
+		}
+		if (body.length() > MAX_BODY_LENGTH) {
+			throw new EmailException(EMAIL_BODY_TOO_LONG);
+		}
+		subject = subject.strip();
 		attachments = attachments == null ? List.of() : List.copyOf(attachments);
 	}
 }

@@ -16,6 +16,7 @@ class EmailAttachmentTest {
 		returned[1] = 9;
 
 		assertThat(attachment.content()).containsExactly(1, 2, 3);
+		assertThat(attachment.contentType()).isEqualTo("application/pdf");
 	}
 
 	@Test
@@ -29,5 +30,25 @@ class EmailAttachmentTest {
 		assertThatThrownBy(() -> new EmailAttachment("report.pdf", "application/pdf", new byte[0]))
 			.isInstanceOf(EmailException.class)
 			.hasFieldOrPropertyWithValue("code", "EMAL00003");
+		assertThatThrownBy(() -> new EmailAttachment("../report.pdf", "application/pdf", new byte[] {1}))
+			.isInstanceOf(EmailException.class);
+		assertThatThrownBy(() -> new EmailAttachment("report\\file.pdf", "application/pdf", new byte[] {1}))
+			.isInstanceOf(EmailException.class);
+		assertThatThrownBy(() -> new EmailAttachment(".", "application/pdf", new byte[] {1}))
+			.isInstanceOf(EmailException.class);
+		assertThatThrownBy(() -> new EmailAttachment("..", "application/pdf", new byte[] {1}))
+			.isInstanceOf(EmailException.class);
+		assertThatThrownBy(() -> new EmailAttachment("a".repeat(256), "application/pdf", new byte[] {1}))
+			.isInstanceOf(EmailException.class);
+		assertThatThrownBy(() -> new EmailAttachment("report.pdf", "invalid", new byte[] {1}))
+			.isInstanceOf(EmailException.class);
+		assertThatThrownBy(() -> new EmailAttachment("report.pdf", "*/*", new byte[] {1}))
+			.isInstanceOf(EmailException.class);
+		assertThatThrownBy(() -> new EmailAttachment("report.pdf", "application/*", new byte[] {1}))
+			.isInstanceOf(EmailException.class);
+		assertThatThrownBy(() -> new EmailAttachment(
+			"report.pdf", "application/pdf", new byte[EmailAttachment.MAX_CONTENT_SIZE_BYTES + 1]))
+			.isInstanceOf(EmailException.class)
+			.hasFieldOrPropertyWithValue("code", "EMAL00009");
 	}
 }
