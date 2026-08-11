@@ -21,7 +21,8 @@ MarkdownContent document = MarkdownContent.create()
 		.text("자세한 내용은 ")
 		.link("공식 사이트", "https://example.com/report")
 		.text("에서 확인하세요."))
-	.quote(MarkdownText.create().text("누적 수익률: ").bold("+10%"))
+	.quote(MarkdownText.create().text("누적 수익률: ")
+		.append(MarkdownText.create().boldColor("+10%", MarkdownTextColor.RED)))
 	.add(MarkdownList.unordered().item("국내주식").item("해외주식"))
 	.add(MarkdownHorizontalRule.INSTANCE);
 
@@ -35,6 +36,7 @@ String markdown = document.toMarkdown();
 - `MarkdownList.unordered()`는 `-` 목록을 생성합니다.
 - `MarkdownList.ordered()`는 항목 순서대로 `1.`, `2.` 번호를 생성합니다.
 - `MarkdownText.bold`와 `italic`은 굵게 및 기울임 문자를 생성합니다.
+- `MarkdownText.color`와 `boldColor`는 임의의 문자에 `RED`, `BLUE` 색상을 적용합니다.
 - `MarkdownText.link`는 `http`, `https` 절대 URL만 허용하며 라벨과 URL을 안전하게 변환합니다.
 - `MarkdownHorizontalRule.INSTANCE`는 블록 사이에 `---` 수평선을 생성합니다.
 - 문자열 안의 역슬래시, 대괄호, 꺾쇠괄호와 백틱은 일반 텍스트로 표시되도록 이스케이프합니다.
@@ -46,7 +48,9 @@ MarkdownTable table = MarkdownTable.of(
 	Column.left("종목"),
 	Column.right("평가 금액"),
 	Column.center("상태"))
-	.row(Cell.text("삼성전자"), Cell.text("100,000 원"), Cell.code("ACTIVE"));
+	.row(Cell.text("삼성전자"),
+		Cell.inline(MarkdownText.create().color("+100,000 원", MarkdownTextColor.RED)),
+		Cell.code("ACTIVE"));
 
 document.add(table);
 ```
@@ -54,6 +58,7 @@ document.add(table);
 - `Column.left`, `center`, `right`가 각각 `:---`, `:---:`, `---:`을 생성합니다.
 - 모든 행은 헤더와 같은 수의 셀을 가져야 합니다.
 - 일반 셀과 코드 셀을 구분하며 `|`, 역슬래시, 개행을 안전하게 변환합니다.
+- `Cell.inline`은 색상, 강조, 링크가 조합된 `MarkdownInline` 객체를 셀에 직접 추가합니다.
 - 값 객체는 `Cell.text(Object)`에서 문자열로 변환되므로 숫자와 날짜도 직접 전달할 수 있습니다.
 
 ## 이미지와 빈 줄

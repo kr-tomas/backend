@@ -22,6 +22,7 @@ import kr.ai.tomas.reporting.markdown.MarkdownTable;
 import kr.ai.tomas.reporting.markdown.MarkdownTable.Cell;
 import kr.ai.tomas.reporting.markdown.MarkdownTable.Column;
 import kr.ai.tomas.reporting.markdown.MarkdownText;
+import kr.ai.tomas.reporting.markdown.MarkdownTextColor;
 import kr.ai.tomas.trading.event.PortfolioDataCollectedEvent;
 import kr.ai.tomas.trading.event.PortfolioDataCollectedEvent.HoldingSnapshot;
 
@@ -54,12 +55,12 @@ public abstract class AbstractPortfolioReportStrategy implements PortfolioReport
 				Cell.text(formatDollar(summary.totalPurchaseAmount().usd())), Cell.text("-"))
 			.row(Cell.text("현재 평가 금액"), Cell.text(formatWon(summary.marketValue().krw())),
 				Cell.text(formatDollar(summary.marketValue().usd())), Cell.text("-"))
-			.row(Cell.text("누적 손익"), Cell.text(formatWonChange(summary.profitLoss().krw())),
-				Cell.text(formatDollarChange(summary.profitLoss().usd())),
-				Cell.text(formatPercentage(summary.profitRate())))
-			.row(Cell.text("당일 손익"), Cell.text(formatWonChange(summary.dailyProfitLoss().krw())),
-				Cell.text(formatDollarChange(summary.dailyProfitLoss().usd())),
-				Cell.text(formatPercentage(summary.dailyProfitRate())));
+			.row(Cell.text("누적 손익"), signedCell(formatWonChange(summary.profitLoss().krw())),
+				signedCell(formatDollarChange(summary.profitLoss().usd())),
+				signedCell(formatPercentage(summary.profitRate())))
+			.row(Cell.text("당일 손익"), signedCell(formatWonChange(summary.dailyProfitLoss().krw())),
+				signedCell(formatDollarChange(summary.dailyProfitLoss().usd())),
+				signedCell(formatPercentage(summary.dailyProfitRate())));
 		final MarkdownContent markdown = MarkdownContent.create()
 			.heading(1, "TOMAS " + brokerName() + " 포트폴리오 리포트")
 			.add(brokerLogo())
@@ -71,13 +72,20 @@ public abstract class AbstractPortfolioReportStrategy implements PortfolioReport
 			.add(MarkdownList.unordered()
 				.item("현재 평가 금액은 원화 자산 " + formatWon(summary.marketValue().krw())
 					+ ", 해외 자산 " + formatDollar(summary.marketValue().usd()) + "입니다.")
-				.item("투자 원금 대비 누적 손익은 " + formatWonChange(summary.profitLoss().krw())
-					+ " / " + formatDollarChange(summary.profitLoss().usd()) + "입니다."))
-			.quote(MarkdownText.create().text("누적 수익률: ").bold(formatPercentage(summary.profitRate())))
-			.add(MarkdownList.unordered().item("당일 손익은 "
-				+ formatWonChange(summary.dailyProfitLoss().krw())
-				+ " / " + formatDollarChange(summary.dailyProfitLoss().usd()) + "입니다."))
-			.quote(MarkdownText.create().text("당일 수익률: ").bold(formatPercentage(summary.dailyProfitRate())))
+				.item(MarkdownText.create().text("투자 원금 대비 누적 손익은 ")
+					.append(signedText(formatWonChange(summary.profitLoss().krw())))
+					.text(" / ")
+					.append(signedText(formatDollarChange(summary.profitLoss().usd())))
+					.text("입니다.")))
+			.quote(MarkdownText.create().text("누적 수익률: ")
+				.append(boldSignedText(formatPercentage(summary.profitRate()))))
+			.add(MarkdownList.unordered().item(MarkdownText.create().text("당일 손익은 ")
+				.append(signedText(formatWonChange(summary.dailyProfitLoss().krw())))
+				.text(" / ")
+				.append(signedText(formatDollarChange(summary.dailyProfitLoss().usd())))
+				.text("입니다.")))
+			.quote(MarkdownText.create().text("당일 수익률: ")
+				.append(boldSignedText(formatPercentage(summary.dailyProfitRate()))))
 			.add(MarkdownBlankLine.one())
 			.heading(2, "보유 종목");
 		appendMarketSections(markdown, event.holdings());
@@ -116,14 +124,14 @@ public abstract class AbstractPortfolioReportStrategy implements PortfolioReport
 		for (HoldingSnapshot holding : holdings) {
 			table.row(Cell.text(displayName(holding.name())), Cell.text(formatQuantity(holding.quantity())),
 				Cell.text(format(holding.marketValue(), holding.currency())),
-				Cell.text(formatChange(holding.profitLoss(), holding.currency())),
-				Cell.text(formatPercentage(holding.profitRate())),
-				Cell.text(formatPercentage(holding.dailyProfitRate())));
+				signedCell(formatChange(holding.profitLoss(), holding.currency())),
+				signedCell(formatPercentage(holding.profitRate())),
+				signedCell(formatPercentage(holding.dailyProfitRate())));
 		}
 		table.row(Cell.text("합계"), Cell.text("-"), Cell.text(format(marketValue, currency)),
-			Cell.text(formatChange(profitLoss, currency)),
-			Cell.text(formatPercentage(calculateRate(profitLoss, purchaseAmount))),
-			Cell.text(formatPercentage(calculateRate(dailyProfitLoss, marketValue.subtract(dailyProfitLoss)))));
+			signedCell(formatChange(profitLoss, currency)),
+			signedCell(formatPercentage(calculateRate(profitLoss, purchaseAmount))),
+			signedCell(formatPercentage(calculateRate(dailyProfitLoss, marketValue.subtract(dailyProfitLoss)))));
 		section.markdown().heading(3, marketName(section.marketCountry())).add(table);
 	}
 
@@ -147,6 +155,25 @@ public abstract class AbstractPortfolioReportStrategy implements PortfolioReport
 
 	private String displayName(final String name) {
 		return name.replaceAll("(.{12})", "$1\u200B");
+	}
+
+	/** 부호가 있는 임의 문자열에 국내 증권 리포트 색상 규칙을 적용합니다. */
+	private Cell signedCell(final String value) {
+		return Cell.inline(signedText(value));
+	}
+
+	private MarkdownText signedText(final String value) {
+		if (value.startsWith("+")) {
+			return MarkdownText.create().color(value, MarkdownTextColor.RED);
+		}
+		if (value.startsWith("-")) {
+			return MarkdownText.create().color(value, MarkdownTextColor.BLUE);
+		}
+		return MarkdownText.plain(value);
+	}
+
+	private MarkdownText boldSignedText(final String value) {
+		return MarkdownText.create().bold(signedText(value));
 	}
 
 	/** 단일 시장 리포트 섹션에 필요한 Markdown 대상과 보유 종목을 묶습니다. */

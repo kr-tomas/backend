@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 import org.commonmark.Extension;
 import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.Image;
+import org.commonmark.node.Link;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +32,7 @@ import com.openhtmltopdf.outputdevice.helper.ExternalResourceType;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 
 import kr.ai.tomas.reporting.domain.exception.ReportingException;
+import kr.ai.tomas.reporting.markdown.MarkdownTextColor;
 import lombok.Getter;
 
 @Getter
@@ -67,6 +69,8 @@ public class PdfConfig {
 		h3 { color: #334155; font-size: 14pt; margin: 22px 0 10px; }
 		p { margin: 0 0 12px; }
 		a { color: #2563eb; text-decoration: none; }
+		.markdown-text-red { color: #dc2626; }
+		.markdown-text-blue { color: #2563eb; }
 		blockquote { margin: 16px 0; padding: 10px 16px; color: #475569;
 		  background: #f8fafc; border-left: 4px solid #60a5fa; }
 		code { font-family: monospace; background: #f1f5f9; padding: 2px 4px; }
@@ -171,6 +175,9 @@ public class PdfConfig {
 			.escapeHtml(true)
 			.sanitizeUrls(true)
 			.attributeProviderFactory(context -> (node, tagName, attributes) -> {
+				if (node instanceof Link link && applyTextColor(link, attributes)) {
+					return;
+				}
 				if (!(node instanceof Image image)) {
 					return;
 				}
@@ -203,6 +210,19 @@ public class PdfConfig {
 				}
 			})
 			.build();
+	}
+
+	/** 색상용 Markdown 인라인을 링크가 아닌 CSS 문자 스타일로 변환합니다. */
+	private static boolean applyTextColor(final Link link, final Map<String, String> attributes) {
+		for (MarkdownTextColor color : MarkdownTextColor.values()) {
+			if (color.destination().equals(link.getDestination())) {
+				attributes.remove("href");
+				attributes.remove("rel");
+				attributes.put("class", color.cssClass());
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Markdown 이미지 title에 선언된 크기와 여백 옵션을 CSS 스타일로 변환합니다. */

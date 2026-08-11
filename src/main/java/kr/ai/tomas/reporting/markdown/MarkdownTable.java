@@ -69,7 +69,11 @@ public final class MarkdownTable implements MarkdownElement {
 		}
 	}
 
-	public record Cell(String value, boolean code) {
+	public record Cell(String value, boolean code, boolean inline) {
+		public Cell(final String value, final boolean code) {
+			this(value, code, false);
+		}
+
 		public Cell {
 			if (value == null) {
 				throw new ReportingException(INVALID_MARKDOWN_TABLE);
@@ -84,8 +88,17 @@ public final class MarkdownTable implements MarkdownElement {
 			return new Cell(String.valueOf(value), true);
 		}
 
+		/** 이스케이프가 완료된 Markdown 인라인 객체를 표 셀에 추가합니다. */
+		public static Cell inline(final MarkdownInline value) {
+			if (value == null) {
+				throw new ReportingException(INVALID_MARKDOWN_TABLE);
+			}
+			return new Cell(value.toMarkdown(), false, true);
+		}
+
 		private String toMarkdown() {
-			final String escaped = value.replace("\\", "\\\\").replace("|", "\\|").replace("\n", "<br />");
+			final String escaped = (inline ? value : value.replace("\\", "\\\\"))
+				.replace("|", "\\|").replace("\n", "<br />");
 			return code ? '`' + escaped.replace("`", "\\`") + '`' : escaped;
 		}
 	}

@@ -35,9 +35,47 @@ public final class MarkdownText implements MarkdownInline {
 		return this;
 	}
 
+	/** 색상이나 링크가 적용된 인라인 객체 전체를 굵게 강조합니다. */
+	public MarkdownText bold(final MarkdownInline inline) {
+		if (inline == null) {
+			throw new ReportingException(INVALID_MARKDOWN_INLINE);
+		}
+		fragments.add(() -> "**" + inline.toMarkdown() + "**");
+		return this;
+	}
+
 	public MarkdownText italic(final Object value) {
 		final String content = escape(requireText(value)).replace("*", "\\*");
 		fragments.add(() -> "*" + content + "*");
+		return this;
+	}
+
+	/** 이미 검증된 다른 인라인 객체를 현재 문자 조합에 이어 붙입니다. */
+	public MarkdownText append(final MarkdownInline inline) {
+		if (inline == null) {
+			throw new ReportingException(INVALID_MARKDOWN_INLINE);
+		}
+		fragments.add(inline);
+		return this;
+	}
+
+	/** 지정한 색상을 일반 문자에 적용합니다. */
+	public MarkdownText color(final Object value, final MarkdownTextColor color) {
+		if (color == null) {
+			throw new ReportingException(INVALID_MARKDOWN_INLINE);
+		}
+		final String content = escape(requireText(value));
+		fragments.add(() -> '[' + content + "](" + color.destination() + ')');
+		return this;
+	}
+
+	/** 지정한 색상과 굵은 강조를 문자에 함께 적용합니다. */
+	public MarkdownText boldColor(final Object value, final MarkdownTextColor color) {
+		if (color == null) {
+			throw new ReportingException(INVALID_MARKDOWN_INLINE);
+		}
+		final String content = escape(requireText(value)).replace("**", "\\*\\*");
+		fragments.add(() -> "[**" + content + "**](" + color.destination() + ')');
 		return this;
 	}
 
