@@ -23,7 +23,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @Entity
-@Table(name = "trz_method_log")
+@Table(name = "trz_method_log", schema = "EVLG")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TrzMethodLogEntity {
 	@EmbeddedId

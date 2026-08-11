@@ -16,6 +16,7 @@ public enum EventServiceCode {
 	REPORTING("REPT"),
 	ANALYSIS("ANLY"),
 	EXCHANGE("EXCH"),
+	EMAIL("EMAL"),
 	EVENT_PUBLISHER("EVPB"),
 	EVENT_LOG("EVLG");
 

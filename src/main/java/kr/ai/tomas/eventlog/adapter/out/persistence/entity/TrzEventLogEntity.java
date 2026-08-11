@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @Entity
-@Table(name = "trz_event_log")
+@Table(name = "trz_event_log", schema = "EVLG")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TrzEventLogEntity {
 	@OneToMany(mappedBy = "transaction", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

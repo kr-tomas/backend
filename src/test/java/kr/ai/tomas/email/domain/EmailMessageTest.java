@@ -23,16 +23,16 @@ class EmailMessageTest {
 	}
 
 	@Test
-	void 다수_수신자를_지원하고_중복_주소를_제거한다() {
+	void 동일한_수신자_중복은_한_건으로_제거한다() {
 		final EmailAddress recipient = new EmailAddress("user@example.com");
 		final EmailMessage message = EmailMessage.builder()
-			.recipients(List.of(recipient, recipient, new EmailAddress("other@example.com")))
+			.recipients(List.of(recipient, recipient))
 			.subject("  리포트  ")
 			.body("본문")
 			.attachments(List.of(new EmailAttachment("report.pdf", "application/pdf", new byte[] {1})))
 			.build();
 
-		assertThat(message.recipients()).containsExactly(recipient, new EmailAddress("other@example.com"));
+		assertThat(message.recipients()).containsExactly(recipient);
 		assertThat(message.subject()).isEqualTo("리포트");
 		assertThat(message.attachments()).hasSize(1);
 	}

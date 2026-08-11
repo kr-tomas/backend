@@ -1219,6 +1219,30 @@ final Optional<SavedPdfDocument> existing = markdownToPdfPort.find(markdownFileN
 
 ------
 
+# **26. 서비스 스키마와 감사 컬럼 규칙**
+
+업무 이력 테이블은 발행 또는 소유 서비스의 4자리 서비스 코드를 스키마명으로 사용한다.
+
+- 이벤트 로그는 `EVLG` 스키마에서 관리한다.
+- 이메일 발송 이력은 `EMAL` 스키마에서 관리한다.
+- JPA Entity는 `@Table(schema = "서비스코드")`로 소유 스키마를 명시한다.
+- SQL의 테이블, 외래키와 인덱스에도 스키마를 명시한다.
+
+상태가 변경되는 업무 이력 테이블에는 다음 감사 컬럼을 필수로 둔다.
+
+| 컬럼 | 타입 | 규칙 |
+| --- | --- | --- |
+| `created_at` | `TIMESTAMP WITH TIME ZONE` | 최초 INSERT 시각, 이후 변경 금지 |
+| `updated_at` | `TIMESTAMP WITH TIME ZONE` | INSERT 및 UPDATE 시 최종 변경 시각 |
+
+공통 JPA 감사 컬럼은 `AuditableEntity`를 상속하여 관리한다. 이벤트 로그처럼 발생·시작·완료
+시각을 자체 컬럼으로 기록하고 INSERT 위주로 관리하는 테이블은 상속 대상에서 제외한다.
+상태 기반 비동기 업무는
+요청 진입 시 준비 상태를 INSERT하고, 완료 또는 실패 시 동일 키의 행을 UPDATE한다.
+이메일 발송은 `PREPARING → SUCCESS` 또는 `PREPARING → FAILED` 전이만 사용한다.
+
+------
+
 # **26. 이벤트 JavaDoc 규칙**
 
 모듈 사이에 전달되는 이벤트 클래스에는 이벤트의 업무 목적과 송신·수신 서비스를 클래스 JavaDoc으로 명시한다. 코드를 처음 확인하는 개발자가 발행 지점과 소비 지점을 별도 검색 없이 파악할 수 있어야 한다.

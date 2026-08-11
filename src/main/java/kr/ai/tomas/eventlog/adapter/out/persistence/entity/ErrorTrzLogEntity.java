@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @Entity
-@Table(name = "error_trz_log")
+@Table(name = "error_trz_log", schema = "EVLG")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ErrorTrzLogEntity {
 	@EmbeddedId

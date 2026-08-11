@@ -3,6 +3,7 @@ package kr.ai.tomas.common.event;
 import static kr.ai.tomas.common.event.exception.EventErrorCode.*;
 
 import java.util.regex.Pattern;
+import java.util.UUID;
 
 import kr.ai.tomas.common.event.exception.EventException;
 
@@ -52,5 +53,24 @@ public record EventId(String value) {
 	 */
 	public boolean isOriginal() {
 		return sequence() == 0;
+	}
+
+	/** 이벤트 ID에 포함된 UUID를 DB 식별자로 반환합니다. */
+	public UUID uuid() {
+		final String compactUuid = value.substring(20, 52);
+		return UUID.fromString("%s-%s-%s-%s-%s".formatted(
+			compactUuid.substring(0, 8), compactUuid.substring(8, 12),
+			compactUuid.substring(12, 16), compactUuid.substring(16, 20),
+			compactUuid.substring(20)));
+	}
+
+	/** 이벤트 ID에 포함된 yyyyMMdd 거래일자를 반환합니다. */
+	public String transactionDate() {
+		return value.substring(0, 8);
+	}
+
+	/** 이벤트 ID에 포함된 HHmmssSS 거래시간을 반환합니다. */
+	public String transactionTime() {
+		return value.substring(8, 16);
 	}
 }

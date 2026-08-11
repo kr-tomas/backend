@@ -24,7 +24,7 @@ public record EmailMessage(
 	List<EmailAttachment> attachments
 ) {
 	/** 한 메시지에서 허용하는 최대 수신자 수입니다. */
-	public static final int MAX_RECIPIENT_COUNT = 50;
+	public static final int MAX_RECIPIENT_COUNT = 1;
 	/** 이메일 제목 최대 길이입니다. */
 	public static final int MAX_SUBJECT_LENGTH = 200;
 	/** 이메일 본문 최대 길이입니다. */

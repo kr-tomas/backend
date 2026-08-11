@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @Entity
-@Table(name = "org_event_log")
+@Table(name = "org_event_log", schema = "EVLG")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OrgEventLogEntity {
 	@OneToMany(mappedBy = "originalEvent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

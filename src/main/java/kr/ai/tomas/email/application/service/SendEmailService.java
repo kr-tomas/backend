@@ -1,6 +1,10 @@
 package kr.ai.tomas.email.application.service;
 
 import kr.ai.tomas.common.annotation.UseCase;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
+import kr.ai.tomas.email.adapter.in.aop.EmailDeliveryTracked;
 import kr.ai.tomas.email.application.command.SendEmailCommand;
 import kr.ai.tomas.email.application.port.in.SendEmailUseCase;
 import kr.ai.tomas.email.application.port.out.SendEmailPort;
@@ -20,6 +24,8 @@ public class SendEmailService implements SendEmailUseCase {
 	 * @return 이메일 발송 결과
 	 */
 	@Override
+	@EmailDeliveryTracked
+	@EventTracked(serviceCode = EventServiceCode.EMAIL, propagation = EventTracePropagation.REQUIRED)
 	public EmailDeliveryResult send(final SendEmailCommand command) {
 		return sendEmailPort.send(command.message());
 	}

@@ -34,7 +34,7 @@ class SendEmailControllerTest {
 			.thenReturn(new EmailDeliveryResult(deliveryId, sentAt));
 		final String requestBody = """
 			{
-			  "recipients": ["customer@example.com", "manager@example.com"],
+			  "recipients": ["customer@example.com"],
 			  "subject": "TOMAS 리포트",
 			  "body": "요청하신 리포트를 전달합니다.",
 			  "attachments": [{
@@ -44,7 +44,7 @@ class SendEmailControllerTest {
 			  }]
 			}
 			""";
-		log.info("Testing email send API. recipientCount={}, attachmentCount={}", 2, 1);
+		log.info("Testing email send API. recipientCount={}, attachmentCount={}", 1, 1);
 
 		/* when & then */
 		MockMvcBuilders.standaloneSetup(new SendEmailController(useCase)).build()
@@ -85,7 +85,7 @@ class SendEmailControllerTest {
 	private boolean validCommand(final SendEmailCommand command) {
 		assertThat(command.message().recipients())
 			.extracting(recipient -> recipient.value())
-			.containsExactly("customer@example.com", "manager@example.com");
+			.containsExactly("customer@example.com");
 		assertThat(command.message().subject()).isEqualTo("TOMAS 리포트");
 		assertThat(command.message().body()).isEqualTo("요청하신 리포트를 전달합니다.");
 		assertThat(command.message().attachments()).singleElement().satisfies(attachment -> {
