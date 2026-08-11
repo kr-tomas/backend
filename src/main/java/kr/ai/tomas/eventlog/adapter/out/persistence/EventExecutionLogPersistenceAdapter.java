@@ -12,6 +12,7 @@ import kr.ai.tomas.eventlog.adapter.out.persistence.entity.OrgEventLogId;
 import kr.ai.tomas.eventlog.adapter.out.persistence.entity.TrzEventLogEntity;
 import kr.ai.tomas.eventlog.adapter.out.persistence.entity.TrzEventLogId;
 import kr.ai.tomas.eventlog.adapter.out.persistence.repository.OrgEventLogJpaRepository;
+import kr.ai.tomas.eventlog.adapter.out.persistence.repository.TrzEventLogLookupKey;
 import kr.ai.tomas.eventlog.adapter.out.persistence.repository.TrzEventLogJpaRepository;
 import kr.ai.tomas.eventlog.application.port.out.EventExecutionLogPort;
 import kr.ai.tomas.eventlog.domain.EventExecutionLog;
@@ -110,7 +111,8 @@ public class EventExecutionLogPersistenceAdapter implements EventExecutionLogPor
 	/** 동일한 트랜잭션 안에서 메서드 호출 순번을 01부터 99까지 증가시킵니다. */
 	private String nextMethodSequenceNumber(final EventIdentifierParts parts) {
 		final int currentSequence = trzEventLogRepository.findMaxMethodSequenceNumber(
-			parts.id(), parts.transactionDate(), parts.transactionTime(), parts.sequenceNumber())
+			new TrzEventLogLookupKey(
+				parts.id(), parts.transactionDate(), parts.transactionTime(), parts.sequenceNumber()))
 			.map(Integer::parseInt)
 			.orElse(0);
 		final int nextSequence = currentSequence + 1;

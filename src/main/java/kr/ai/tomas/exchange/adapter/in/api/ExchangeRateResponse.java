@@ -3,7 +3,7 @@ package kr.ai.tomas.exchange.adapter.in.api;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.domain.ExchangeRate;
 
 public record ExchangeRateResponse(

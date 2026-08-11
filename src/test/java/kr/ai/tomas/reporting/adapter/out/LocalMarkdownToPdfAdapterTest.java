@@ -88,6 +88,8 @@ class LocalMarkdownToPdfAdapterTest {
 		assertThat(pdfFile).exists();
 		assertThat(result.fileName()).isEqualTo("market-report.pdf");
 		assertThat(result.sizeInBytes()).isEqualTo(Files.size(pdfFile)).isPositive();
+		assertThat(adapter.find(new MarkdownFileName("market-report.md"))).contains(result);
+		assertThat(adapter.find(new MarkdownFileName("missing.md"))).isEmpty();
 		try (PDDocument document = Loader.loadPDF(pdfFile.toFile())) {
 			final String text = new PDFTextStripper().getText(document);
 			assertThat(document.getNumberOfPages()).isPositive();

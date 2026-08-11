@@ -1,6 +1,6 @@
 package kr.ai.tomas.eventlog.domain.exception;
 
-import kr.ai.tomas.common.execption.GlobalErrorCode;
+import kr.ai.tomas.common.exception.GlobalErrorCode;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

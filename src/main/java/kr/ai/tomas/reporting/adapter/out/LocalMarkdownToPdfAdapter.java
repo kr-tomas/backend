@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.Optional;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
@@ -17,9 +18,7 @@ import kr.ai.tomas.reporting.domain.MarkdownFileName;
 import kr.ai.tomas.reporting.domain.SavedPdfDocument;
 import kr.ai.tomas.reporting.domain.exception.ReportingException;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @Adapter(type = AdapterType.OUT)
 @RequiredArgsConstructor
 public class LocalMarkdownToPdfAdapter implements MarkdownToPdfPort {
@@ -47,12 +46,20 @@ public class LocalMarkdownToPdfAdapter implements MarkdownToPdfPort {
 			Files.createDirectories(pdfConfig.getPdfStorageDirectory());
 			renderPdf(pdfConfig.toHtml(markdown), pdfFile);
 			final long sizeInBytes = Files.size(pdfFile);
-			log.info("Markdown converted to PDF. markdownFileName={}, pdfFileName={}, sizeInBytes={}",
-				markdownFileName.value(), pdfFileName, sizeInBytes);
 			return new SavedPdfDocument(pdfFileName, sizeInBytes);
 		} catch (final IOException exception) {
 			throw new ReportingException(PDF_CONVERSION_FAILED, exception);
 		}
+	}
+
+	@Override
+	public Optional<SavedPdfDocument> find(final MarkdownFileName markdownFileName) {
+		final String pdfFileName = markdownFileName.toPdfFileName();
+		final Path pdfFile = pdfConfig.getPdfStorageDirectory().resolve(pdfFileName);
+		if (!Files.isRegularFile(pdfFile)) {
+			return Optional.empty();
+		}
+		return Optional.of(new SavedPdfDocument(pdfFileName, pdfFile.toFile().length()));
 	}
 
 	/**

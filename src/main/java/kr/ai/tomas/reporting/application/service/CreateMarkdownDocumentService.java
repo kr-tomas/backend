@@ -1,8 +1,8 @@
 package kr.ai.tomas.reporting.application.service;
 
 import kr.ai.tomas.common.annotation.UseCase;
-import kr.ai.tomas.common.annotation.EventTracePropagation;
-import kr.ai.tomas.common.annotation.EventTracked;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.reporting.application.command.CreateMarkdownDocumentCommand;
 import kr.ai.tomas.reporting.application.port.in.CreateMarkdownDocumentUseCase;

@@ -1,6 +1,6 @@
 package kr.ai.tomas.exchange.domain.exception;
 
-import kr.ai.tomas.common.execption.GlobalException;
+import kr.ai.tomas.common.exception.GlobalException;
 
 public class ExchangeException extends GlobalException {
 	public ExchangeException(final ExchangeErrorCode errorCode) {

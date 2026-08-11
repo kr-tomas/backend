@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.application.command.FindExchangeRateCommand;
 import kr.ai.tomas.exchange.application.service.FindExchangeRateServiceTest;
 import kr.ai.tomas.exchange.domain.ExchangeRate;

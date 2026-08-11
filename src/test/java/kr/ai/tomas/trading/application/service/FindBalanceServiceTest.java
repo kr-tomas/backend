@@ -16,7 +16,7 @@ import kr.ai.tomas.trading.application.command.FindBalanceCommand;
 import kr.ai.tomas.trading.application.port.out.BrokerBalancePort;
 import kr.ai.tomas.trading.application.result.BalanceResult;
 import kr.ai.tomas.trading.domain.type.Broker;
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

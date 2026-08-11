@@ -46,6 +46,7 @@ class TossAssetClientTest {
 		/* given */
 		String uri = BASE_URL + PATH + "?symbol=005930";
 		TossHoldingAssetsResponse expected = 응답을_생성한다();
+		TossHoldingAssetsRequest request = new TossHoldingAssetsRequest("access-token", 1, "005930");
 		when(properties.getBaseUrl()).thenReturn(BASE_URL);
 		when(properties.getFindAssetPath()).thenReturn(PATH);
 		when(restTemplate.exchange(
@@ -57,7 +58,7 @@ class TossAssetClientTest {
 		log.info("토스증권 보유 주식 API 호출을 테스트합니다. uri={}, symbol={}", uri, "005930");
 
 		/* when */
-		TossHoldingAssetsResponse actual = tossAssetClient.findHoldingAssets("access-token", 1, "005930");
+		TossHoldingAssetsResponse actual = tossAssetClient.findHoldingAssets(request);
 		log.info("토스증권 보유 주식 API 응답입니다. assetCount={}", actual.assets().items().size());
 
 		/* then */

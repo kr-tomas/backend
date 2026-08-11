@@ -11,11 +11,11 @@ import org.springframework.context.event.EventListener;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
-import kr.ai.tomas.common.annotation.EventTracePropagation;
-import kr.ai.tomas.common.annotation.EventTracked;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTraceContext;
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.trading.application.command.FindAccountsCommand;
 import kr.ai.tomas.trading.application.command.FindBalanceCommand;
 import kr.ai.tomas.trading.application.command.FindHoldingAssetsCommand;
@@ -36,9 +36,7 @@ import kr.ai.tomas.trading.event.PortfolioDataCollectedEvent.MoneySnapshot;
 import kr.ai.tomas.trading.event.PortfolioDataCollectedEvent.PortfolioSummarySnapshot;
 import kr.ai.tomas.trading.event.PortfolioDataRequestedEvent;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @RequiredArgsConstructor
 @Adapter(type = AdapterType.IN)
 public class CollectPortfolioDataEventListener {
@@ -57,9 +55,6 @@ public class CollectPortfolioDataEventListener {
 	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.NEXT)
 	public PortfolioDataCollectedEvent collect(final PortfolioDataRequestedEvent event) {
 		final Broker broker = Broker.from(event.broker().code());
-		log.info("Collecting portfolio data. orgEventId={}, trzEventId={}, requestId={}, broker={}, accountSequence={}",
-			event.traceOrgEventId(), event.traceTrzEventId(), event.requestId(), broker.code(),
-			event.accountSequence());
 		final BrokerAccount account = findAccountsUseCase.findAccounts(new FindAccountsCommand(broker))
 			.account().stream()
 			.filter(candidate -> candidate.accountSequence() == event.accountSequence())
@@ -75,7 +70,7 @@ public class CollectPortfolioDataEventListener {
 		final Instant collectedAt = Instant.now(clock);
 		final String reportId = REPORT_ID_FORMAT.format(collectedAt) + '-' + broker.code() + '-'
 			+ account.accountNumber();
-		final PortfolioDataCollectedEvent result = PortfolioDataCollectedEvent.builder()
+		return PortfolioDataCollectedEvent.builder()
 			.trace(eventTraceContext.current())
 			.requestId(event.requestId())
 			.reportId(reportId)
@@ -86,10 +81,6 @@ public class CollectPortfolioDataEventListener {
 			.summary(toSummary(holdings))
 			.holdings(holdings.items().stream().map(this::toSnapshot).toList())
 			.build();
-		log.info("Portfolio data collected. orgEventId={}, trzEventId={}, reportId={}, broker={}, holdingCount={}",
-			result.traceOrgEventId(), result.traceTrzEventId(), result.reportId(), result.broker().code(),
-			result.holdings().size());
-		return result;
 	}
 
 	/** 계좌 합계 데이터를 이벤트 스냅샷으로 변환합니다. */

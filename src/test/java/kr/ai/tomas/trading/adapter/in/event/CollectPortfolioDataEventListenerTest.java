@@ -33,7 +33,7 @@ import kr.ai.tomas.trading.application.result.HoldingAssetsResult.MoneyByCurrenc
 import kr.ai.tomas.trading.application.result.HoldingAssetsResult.ProfitLoss;
 import kr.ai.tomas.trading.domain.exception.TradingException;
 import kr.ai.tomas.trading.domain.type.Broker;
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.trading.event.BrokerSnapshot;
 import kr.ai.tomas.trading.event.PortfolioDataCollectedEvent;
 import kr.ai.tomas.trading.event.PortfolioDataRequestedEvent;

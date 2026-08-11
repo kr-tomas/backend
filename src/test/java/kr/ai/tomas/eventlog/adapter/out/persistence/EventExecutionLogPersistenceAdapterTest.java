@@ -62,10 +62,10 @@ class EventExecutionLogPersistenceAdapterTest {
 	@Test
 	void 동일한_원본의_모든_이벤트를_일대다로_저장한다() {
 		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
-		adapter.save(eventLog(TRANSACTION_EVENT_ID, EventServiceCode.ANALYSIS, "collect"));
+		adapter.save(eventLog("collect"));
 
-		assertThat(count("org_event_log", "org_event_id", ORIGINAL_ID)).isEqualTo(1L);
-		assertThat(count("trz_event_log", "org_event_id", ORIGINAL_ID)).isEqualTo(1L);
+		assertThat(countByOriginalEventId("org_event_log")).isEqualTo(1L);
+		assertThat(countByOriginalEventId("trz_event_log")).isEqualTo(1L);
 		final Map<String, Object> transaction = jdbcTemplate.queryForMap(
 			"SELECT * FROM trz_event_log WHERE org_event_id = ?", ORIGINAL_ID);
 		assertThat(transaction)
@@ -80,8 +80,8 @@ class EventExecutionLogPersistenceAdapterTest {
 	@Test
 	void 동일한_트랜잭션의_메서드_호출_순번을_1씩_증가시킨다() {
 		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
-		adapter.save(eventLog(TRANSACTION_EVENT_ID, EventServiceCode.ANALYSIS, "first"));
-		adapter.save(eventLog(TRANSACTION_EVENT_ID, EventServiceCode.ANALYSIS, "second"));
+		adapter.save(eventLog("first"));
+		adapter.save(eventLog("second"));
 
 		final var transactions = jdbcTemplate.queryForList("""
 			SELECT * FROM trz_event_log
@@ -139,8 +139,7 @@ class EventExecutionLogPersistenceAdapterTest {
 
 	@Test
 	void 후속_거래는_원거래가_없으면_저장하지_않는다() {
-		final EventExecutionLog transaction = eventLog(
-			TRANSACTION_EVENT_ID, EventServiceCode.ANALYSIS, "collect");
+		final EventExecutionLog transaction = eventLog("collect");
 
 		assertThatThrownBy(() -> adapter.save(transaction))
 			.isInstanceOf(EventLogException.class)
@@ -154,11 +153,11 @@ class EventExecutionLogPersistenceAdapterTest {
 	void 한_트랜잭션의_메서드_호출은_최대_99개까지_저장한다() {
 		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
 		for (int sequence = 1; sequence <= 99; sequence++) {
-			adapter.save(eventLog(TRANSACTION_EVENT_ID, EventServiceCode.ANALYSIS, "method" + sequence));
+			adapter.save(eventLog("method" + sequence));
 		}
 
 		assertThatThrownBy(() -> adapter.save(
-			eventLog(TRANSACTION_EVENT_ID, EventServiceCode.ANALYSIS, "method100")))
+			eventLog("method100")))
 			.isInstanceOf(EventLogException.class)
 			.hasFieldOrPropertyWithValue("code", "EVLG00002");
 		assertThat(jdbcTemplate.queryForObject(
@@ -174,15 +173,11 @@ class EventExecutionLogPersistenceAdapterTest {
 				""", ORIGINAL_ID, "20260810", "12000012", "01", "01");
 	}
 
-	private EventExecutionLog eventLog(
-		final String transactionEventId,
-		final EventServiceCode serviceCode,
-		final String eventName
-	) {
+	private EventExecutionLog eventLog(final String eventName) {
 		return EventExecutionLog.builder()
 			.orgEventId(ORIGINAL_EVENT_ID)
-			.trzEventId(transactionEventId)
-			.serviceCode(serviceCode)
+			.trzEventId(TRANSACTION_EVENT_ID)
+			.serviceCode(EventServiceCode.ANALYSIS)
 			.eventName(eventName)
 			.methodSignature(eventName + "()")
 			.status(EventExecutionStatus.SUCCESS)
@@ -192,8 +187,8 @@ class EventExecutionLogPersistenceAdapterTest {
 			.build();
 	}
 
-	private long count(final String tableName, final String columnName, final UUID id) {
+	private long countByOriginalEventId(final String tableName) {
 		return jdbcTemplate.queryForObject(
-			"SELECT COUNT(*) FROM " + tableName + " WHERE " + columnName + " = ?", Long.class, id);
+			"SELECT COUNT(*) FROM " + tableName + " WHERE org_event_id = ?", Long.class, ORIGINAL_ID);
 	}
 }

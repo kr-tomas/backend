@@ -8,9 +8,7 @@ import kr.ai.tomas.trading.application.port.out.BrokerAccountPort;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.application.result.BrokerAccountsResult;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @RequiredArgsConstructor
 @Adapter(type = AdapterType.OUT)
 public class TossAccountAdapter implements BrokerAccountPort {

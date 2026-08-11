@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import kr.ai.tomas.trading.application.result.HoldingAssetsResult;
 import kr.ai.tomas.trading.domain.type.Broker;
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 
 public record TossHoldingAssetsResponse(
 	@JsonProperty("result")

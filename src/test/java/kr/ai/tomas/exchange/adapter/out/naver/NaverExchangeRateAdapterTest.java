@@ -11,7 +11,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.adapter.out.naver.NaverExchangeRateResponse.Country;
 import kr.ai.tomas.exchange.application.command.FindExchangeRateCommand;
 import kr.ai.tomas.exchange.domain.ExchangeRate;

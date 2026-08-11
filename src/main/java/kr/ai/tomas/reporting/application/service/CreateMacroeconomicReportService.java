@@ -1,35 +1,32 @@
 package kr.ai.tomas.reporting.application.service;
 
-import static kr.ai.tomas.reporting.domain.exception.ReportingErrorCode.*;
-
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-import org.springframework.context.ApplicationEventPublisher;
-
 import kr.ai.tomas.analysis.event.MacroeconomicDataRequestedEvent;
-import kr.ai.tomas.common.annotation.EventTracePropagation;
-import kr.ai.tomas.common.annotation.EventTracked;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.annotation.UseCase;
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.event.EventTraceContext;
+import kr.ai.tomas.common.event.ReliableEventPublisher;
 import kr.ai.tomas.reporting.application.port.in.CreateMacroeconomicReportUseCase;
-import kr.ai.tomas.reporting.application.result.MacroeconomicReportResult;
-import kr.ai.tomas.reporting.domain.exception.ReportingException;
+import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
+import kr.ai.tomas.reporting.application.result.MacroeconomicReportRequestResult;
+import kr.ai.tomas.reporting.application.result.ReportRequestStatus;
+import kr.ai.tomas.reporting.domain.MarkdownFileName;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @UseCase
 @RequiredArgsConstructor
 public class CreateMacroeconomicReportService implements CreateMacroeconomicReportUseCase {
 	private static final DateTimeFormatter REPORT_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
-	private final ApplicationEventPublisher eventPublisher;
-	private final MacroeconomicReportCompletionRegistry completionRegistry;
+	private final ReliableEventPublisher eventPublisher;
+	private final MarkdownToPdfPort markdownToPdfPort;
 	private final EventTraceContext eventTraceContext;
 	private final Clock clock;
 
@@ -40,25 +37,35 @@ public class CreateMacroeconomicReportService implements CreateMacroeconomicRepo
 	 */
 	@Override
 	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.ORIGINAL)
-	public synchronized MacroeconomicReportResult createMacroeconomicReport() {
+	public MacroeconomicReportRequestResult createMacroeconomicReport() {
 		final String reportId = REPORT_DATE_FORMAT.format(LocalDate.now(clock)) + "-macroeconomic-report";
-		final var completedReport = completionRegistry.find(reportId);
-		if (completedReport.isPresent()) {
-			log.info("Returning existing macroeconomic report. reportId={}, pdfFileName={}",
-				reportId, completedReport.get().pdfFileName());
-			return completedReport.get();
-		}
 		final EventTrace trace = eventTraceContext.current();
-		final MacroeconomicDataRequestedEvent event =
-			new MacroeconomicDataRequestedEvent(trace, reportId, Instant.now(clock));
-		log.info("Publishing macroeconomic report request. orgEventId={}, trzEventId={}, reportId={}",
-			trace.orgEventId(), trace.trzEventId(), reportId);
-		eventPublisher.publishEvent(event);
-		final MacroeconomicReportResult result = completionRegistry.find(reportId)
-			.orElseThrow(() -> new ReportingException(MACROECONOMIC_REPORT_NOT_COMPLETED));
-		log.info(
-			"Macroeconomic report completed. orgEventId={}, trzEventId={}, reportId={}, pdfFileName={}, pdfSizeInBytes={}",
-			result.orgEventId(), result.trzEventId(), result.reportId(), result.pdfFileName(), result.pdfSizeInBytes());
-		return result;
+		final Instant requestedAt = Instant.now(clock);
+		final ReportRequestContext request = new ReportRequestContext(trace, reportId, requestedAt);
+		final var completedReport = markdownToPdfPort.find(new MarkdownFileName(reportId + ".md"));
+		if (completedReport.isPresent()) {
+			return requestResult(request, ReportRequestStatus.COMPLETED);
+		}
+		final MacroeconomicDataRequestedEvent event = new MacroeconomicDataRequestedEvent(trace, reportId, requestedAt);
+		eventPublisher.publishAsyncUnlimited(event);
+		return requestResult(request, ReportRequestStatus.ACCEPTED);
+	}
+
+	/** 이벤트 추적 정보와 접수 상태를 비동기 생성 요청 결과로 변환합니다. */
+	private MacroeconomicReportRequestResult requestResult(
+		final ReportRequestContext request,
+		final ReportRequestStatus status
+	) {
+		return MacroeconomicReportRequestResult.builder()
+			.orgEventId(request.trace().orgEventIdValue())
+			.trzEventId(request.trace().trzEventIdValue())
+			.reportId(request.reportId())
+			.status(status)
+			.requestedAt(request.requestedAt())
+			.build();
+	}
+
+	/** 거시경제 리포트 요청 처리 중 공유되는 추적 정보와 식별자를 묶습니다. */
+	private record ReportRequestContext(EventTrace trace, String reportId, Instant requestedAt) {
 	}
 }

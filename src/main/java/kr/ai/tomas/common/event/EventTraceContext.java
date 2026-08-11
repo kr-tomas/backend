@@ -9,9 +9,10 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 import kr.ai.tomas.common.event.exception.EventException;
+import kr.ai.tomas.common.retry.RetryContextPropagator;
 
 @Component
-public class EventTraceContext {
+public class EventTraceContext implements RetryContextPropagator {
 	private final ThreadLocal<Deque<EventTrace>> traces = ThreadLocal.withInitial(ArrayDeque::new);
 
 	/**
@@ -43,6 +44,26 @@ public class EventTraceContext {
 		stack.pop();
 		if (stack.isEmpty()) {
 			traces.remove();
+		}
+	}
+
+	/** 비동기 재시도에 전달할 현재 이벤트 추적 정보를 캡처합니다. */
+	@Override
+	public Object capture() {
+		return find().orElse(null);
+	}
+
+	/** 캡처한 이벤트 추적 정보를 현재 스레드에 적용하고 재시도 대상을 실행합니다. */
+	@Override
+	public Object proceed(final Object snapshot, final RetryInvocation invocation) throws Throwable {
+		if (!(snapshot instanceof EventTrace trace)) {
+			return invocation.proceed();
+		}
+		push(trace);
+		try {
+			return invocation.proceed();
+		} finally {
+			pop();
 		}
 	}
 }

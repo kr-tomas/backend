@@ -8,91 +8,70 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.context.ApplicationEventPublisher;
 
-import kr.ai.tomas.analysis.event.MacroeconomicDataRequestedEvent;
 import kr.ai.tomas.common.event.EventId;
+import kr.ai.tomas.common.event.ReliableEventPublisher;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.event.EventTraceContext;
-import kr.ai.tomas.reporting.application.result.MacroeconomicReportResult;
-import kr.ai.tomas.reporting.domain.exception.ReportingException;
+import kr.ai.tomas.reporting.application.result.MacroeconomicReportRequestResult;
+import kr.ai.tomas.reporting.application.result.ReportRequestStatus;
+import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
+import kr.ai.tomas.reporting.domain.SavedPdfDocument;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 class CreateMacroeconomicReportServiceTest {
-	/** 이벤트 처리 완료 결과를 API용 결과로 반환하는지 검증합니다. */
+	/** 이벤트를 비동기로 발행하고 완료를 기다리지 않은 접수 결과를 반환하는지 검증합니다. */
 	@Test
-	void 이벤트를_발행하고_완료된_리포트를_반환한다() {
+	void 이벤트를_비동기로_발행하고_접수_결과를_반환한다() {
 		/* given */
-		final ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
-		final MacroeconomicReportCompletionRegistry registry = new MacroeconomicReportCompletionRegistry();
+		final ReliableEventPublisher publisher = mock(ReliableEventPublisher.class);
+		final MarkdownToPdfPort pdfPort = mock(MarkdownToPdfPort.class);
 		final EventTraceContext traceContext = new EventTraceContext();
 		final Instant now = Instant.parse("2026-08-10T03:00:00Z");
 		traceContext.push(trace());
-		doAnswer(invocation -> {
-			final MacroeconomicDataRequestedEvent event = invocation.getArgument(0);
-			registry.complete(new MacroeconomicReportResult(event.traceOrgEventIdValue(),
-				event.traceTrzEventIdValue(), event.reportId(), "macro.md", "macro.pdf", 8192L, now));
-			return null;
-		}).when(publisher).publishEvent(any(Object.class));
 		final var service = new CreateMacroeconomicReportService(
-			publisher, registry, traceContext, Clock.fixed(now, ZoneOffset.UTC));
+			publisher, pdfPort, traceContext, Clock.fixed(now, ZoneOffset.UTC));
 		log.info("Testing macroeconomic report use case success.");
 
 		/* when */
-		final MacroeconomicReportResult result = service.createMacroeconomicReport();
+		final MacroeconomicReportRequestResult result = service.createMacroeconomicReport();
 		traceContext.pop();
 
 		/* then */
-		assertThat(result.pdfFileName()).isEqualTo("macro.pdf");
 		assertThat(result.reportId()).isEqualTo("20260810-macroeconomic-report");
 		assertThat(result.orgEventId()).endsWith("00");
 		assertThat(result.trzEventId()).endsWith("01");
-		assertThat(result.pdfSizeInBytes()).isEqualTo(8192L);
-		assertThat(registry.find(result.reportId())).contains(result);
-		verify(publisher).publishEvent(isA(MacroeconomicDataRequestedEvent.class));
+		assertThat(result.status()).isEqualTo(ReportRequestStatus.ACCEPTED);
+		assertThat(result.requestedAt()).isEqualTo(now);
+		verify(pdfPort).find(argThat(fileName -> fileName.value().equals(result.reportId() + ".md")));
+		verify(publisher).publishAsyncUnlimited(any());
 	}
 
 	/** 같은 일자의 리포트가 이미 완료되었으면 이벤트를 다시 발행하지 않는지 검증합니다. */
 	@Test
 	void 동일한_일자의_리포트가_있으면_기존_결과를_반환한다() {
 		/* given */
-		final ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
-		final MacroeconomicReportCompletionRegistry registry = new MacroeconomicReportCompletionRegistry();
+		final ReliableEventPublisher publisher = mock(ReliableEventPublisher.class);
+		final MarkdownToPdfPort pdfPort = mock(MarkdownToPdfPort.class);
 		final EventTraceContext traceContext = new EventTraceContext();
 		final Instant now = Instant.parse("2026-08-10T03:00:00Z");
-		final MacroeconomicReportResult existing = new MacroeconomicReportResult(
-			"org-event-id", "trz-event-id", "20260810-macroeconomic-report",
-			"20260810-macroeconomic-report.md", "20260810-macroeconomic-report.pdf", 8192L, now);
-		registry.complete(existing);
+		when(pdfPort.find(any())).thenReturn(java.util.Optional.of(
+			new SavedPdfDocument("20260810-macroeconomic-report.pdf", 8192L)));
+		traceContext.push(trace());
 		final var service = new CreateMacroeconomicReportService(
-			publisher, registry, traceContext, Clock.fixed(now, ZoneOffset.UTC));
-		log.info("Testing existing daily macroeconomic report. reportId={}", existing.reportId());
+			publisher, pdfPort, traceContext, Clock.fixed(now, ZoneOffset.UTC));
+		log.info("Testing existing daily macroeconomic report.");
 
 		/* when */
-		final MacroeconomicReportResult result = service.createMacroeconomicReport();
+		final MacroeconomicReportRequestResult result = service.createMacroeconomicReport();
 
 		/* then */
-		assertThat(result).isSameAs(existing);
-		verifyNoInteractions(publisher);
-	}
-
-	/** 이벤트가 완료 결과를 만들지 않으면 ReportingException을 반환하는지 검증합니다. */
-	@Test
-	void 이벤트_처리가_완료되지_않으면_ReportingException을_발생시킨다() {
-		/* given */
-		final ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
-		final EventTraceContext traceContext = new EventTraceContext();
-		traceContext.push(trace());
-		final var service = new CreateMacroeconomicReportService(publisher,
-			new MacroeconomicReportCompletionRegistry(), traceContext, Clock.systemUTC());
-		log.info("Testing incomplete macroeconomic report event.");
-
-		/* when & then */
-		assertThatThrownBy(service::createMacroeconomicReport)
-			.isInstanceOf(ReportingException.class)
-			.hasFieldOrPropertyWithValue("code", "REPT00011");
 		traceContext.pop();
+		assertThat(result.reportId()).isEqualTo("20260810-macroeconomic-report");
+		assertThat(result.status()).isEqualTo(ReportRequestStatus.COMPLETED);
+		assertThat(result.requestedAt()).isEqualTo(now);
+		verifyNoInteractions(publisher);
 	}
 
 	/** 테스트용 원본 이벤트 추적 정보를 생성합니다. */

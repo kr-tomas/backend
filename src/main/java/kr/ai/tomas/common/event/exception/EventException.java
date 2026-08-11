@@ -1,6 +1,6 @@
 package kr.ai.tomas.common.event.exception;
 
-import kr.ai.tomas.common.execption.GlobalException;
+import kr.ai.tomas.common.exception.GlobalException;
 import lombok.Getter;
 
 @Getter

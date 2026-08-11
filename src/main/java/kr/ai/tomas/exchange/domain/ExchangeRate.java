@@ -3,7 +3,7 @@ package kr.ai.tomas.exchange.domain;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import lombok.Builder;
 
 /** 두 통화 사이의 환율 조회 결과입니다. */

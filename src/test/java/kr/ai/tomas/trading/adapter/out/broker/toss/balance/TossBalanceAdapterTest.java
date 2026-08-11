@@ -18,7 +18,7 @@ import kr.ai.tomas.trading.application.command.FindBalanceCommand;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.application.result.BalanceResult;
 import kr.ai.tomas.trading.domain.type.Broker;
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -48,9 +48,10 @@ class TossBalanceAdapterTest {
 			LocalDateTime.now().plusHours(1)
 		);
 		TossBalanceResponse response = mock(TossBalanceResponse.class);
+		TossBalanceRequest request = new TossBalanceRequest(authToken.accessToken(), 1, Currency.KRW);
 		BalanceResult expected = new BalanceResult(Broker.TOSS, Currency.KRW, new BigDecimal("150000.00"));
 		when(tossBrokerAuthTokenProvider.provider()).thenReturn(authToken);
-		when(tossBalanceClient.findBalance(authToken.accessToken(), 1, Currency.KRW)).thenReturn(response);
+		when(tossBalanceClient.findBalance(request)).thenReturn(response);
 		when(response.toResult()).thenReturn(expected);
 		log.info("토스증권 잔액 어댑터를 테스트합니다. accountSequence={}, currency={}",
 			command.accountSequence(), command.currency());
@@ -63,7 +64,7 @@ class TossBalanceAdapterTest {
 		/* then */
 		assertThat(actual).isEqualTo(expected);
 		verify(tossBrokerAuthTokenProvider).provider();
-		verify(tossBalanceClient).findBalance(authToken.accessToken(), 1, Currency.KRW);
+		verify(tossBalanceClient).findBalance(request);
 		verify(response).toResult();
 	}
 }

@@ -1,9 +1,8 @@
 package kr.ai.tomas.reporting.adapter.in.api;
 
 import java.time.Instant;
-import java.util.UUID;
-
-import kr.ai.tomas.reporting.application.result.MacroeconomicReportResult;
+import kr.ai.tomas.reporting.application.result.MacroeconomicReportRequestResult;
+import kr.ai.tomas.reporting.application.result.ReportRequestStatus;
 import lombok.Builder;
 
 @Builder
@@ -11,21 +10,17 @@ public record MacroeconomicReportResponse(
 	String orgEventId,
 	String trzEventId,
 	String reportId,
-	String markdownFileName,
-	String pdfFileName,
-	long pdfSizeInBytes,
-	Instant createdAt
+	ReportRequestStatus status,
+	Instant requestedAt
 ) {
 	/** 애플리케이션 결과를 API 응답으로 변환합니다. */
-	public static MacroeconomicReportResponse from(final MacroeconomicReportResult result) {
+	public static MacroeconomicReportResponse from(final MacroeconomicReportRequestResult result) {
 		return MacroeconomicReportResponse.builder()
 			.orgEventId(result.orgEventId())
 			.trzEventId(result.trzEventId())
 			.reportId(result.reportId())
-			.createdAt(result.createdAt())
-			.markdownFileName(result.markdownFileName())
-			.pdfFileName(result.pdfFileName())
-			.pdfSizeInBytes(result.pdfSizeInBytes())
+			.status(result.status())
+			.requestedAt(result.requestedAt())
 			.build();
 	}
 }

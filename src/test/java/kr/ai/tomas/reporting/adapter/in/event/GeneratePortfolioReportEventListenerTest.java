@@ -13,12 +13,11 @@ import org.mockito.ArgumentCaptor;
 
 import kr.ai.tomas.common.event.EventId;
 import kr.ai.tomas.common.event.EventTrace;
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.event.ExchangeRateCollectedEvent;
 import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
 import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
-import kr.ai.tomas.reporting.application.service.PortfolioReportCompletionRegistry;
-import kr.ai.tomas.reporting.application.service.PortfolioDataSnapshotRegistry;
+import kr.ai.tomas.reporting.application.port.out.PortfolioDataSnapshotPort;
 import kr.ai.tomas.reporting.application.strategy.PortfolioReportStrategyRegistry;
 import kr.ai.tomas.reporting.application.strategy.TossPortfolioReportStrategy;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
@@ -73,7 +72,7 @@ class GeneratePortfolioReportEventListenerTest {
 		/* given */
 		final GeneratePortfolioReportEventListener listener = new GeneratePortfolioReportEventListener(
 			mock(MarkdownDocumentPort.class), mock(MarkdownToPdfPort.class),
-			new PortfolioReportCompletionRegistry(), new PortfolioDataSnapshotRegistry(),
+			mock(PortfolioDataSnapshotPort.class),
 			new PortfolioReportStrategyRegistry(Map.of("tossStrategy", new TossPortfolioReportStrategy())));
 
 		/* when & then */
@@ -93,16 +92,14 @@ class GeneratePortfolioReportEventListenerTest {
 		/* given */
 		final MarkdownDocumentPort markdownPort = mock(MarkdownDocumentPort.class);
 		final MarkdownToPdfPort pdfPort = mock(MarkdownToPdfPort.class);
-		final PortfolioReportCompletionRegistry registry = new PortfolioReportCompletionRegistry();
 		when(markdownPort.save(any())).thenReturn(new SavedMarkdownDocument("portfolio.md", 1024L));
 		when(pdfPort.convert(any())).thenReturn(new SavedPdfDocument("portfolio.pdf", 4096L));
 		final EventTrace trace = EventTrace.original(
 			new EventId("2026081003000000REPT" + "a".repeat(32) + "00")).next();
 		final PortfolioDataCollectedEvent event = event(trace);
-		final PortfolioDataSnapshotRegistry snapshotRegistry = new PortfolioDataSnapshotRegistry();
-		snapshotRegistry.save(event);
-		final var listener = new GeneratePortfolioReportEventListener(markdownPort, pdfPort, registry,
-			snapshotRegistry,
+		final PortfolioDataSnapshotPort snapshotPort = mock(PortfolioDataSnapshotPort.class);
+		when(snapshotPort.take("portfolio-request")).thenReturn(java.util.Optional.of(event));
+		final var listener = new GeneratePortfolioReportEventListener(markdownPort, pdfPort, snapshotPort,
 			new PortfolioReportStrategyRegistry(Map.of("tossStrategy", new TossPortfolioReportStrategy())));
 		log.info("Testing portfolio report document generation.");
 
@@ -136,10 +133,7 @@ class GeneratePortfolioReportEventListenerTest {
 		assertThat(captor.getValue().content()).doesNotContain("| 심볼 |", "| 시장 |", "| 현재가 |", "005930",
 			"- 리포트 ID:", "- 생성 시각:", "- 계좌번호:", "- 매수 가능 금액:");
 		verify(pdfPort).convert(argThat(fileName -> fileName.value().equals("portfolio.md")));
-		assertThat(registry.find(event.requestId())).get()
-			.extracting("orgEventId", "trzEventId", "pdfFileName", "pdfSizeInBytes")
-			.containsExactly(exchangeRate.traceOrgEventIdValue(), exchangeRate.traceTrzEventIdValue(),
-				"portfolio.pdf", 4096L);
+		verify(snapshotPort).take(event.requestId());
 	}
 
 	private static ExchangeRateCollectedEvent exchangeRate(final EventTrace trace) {

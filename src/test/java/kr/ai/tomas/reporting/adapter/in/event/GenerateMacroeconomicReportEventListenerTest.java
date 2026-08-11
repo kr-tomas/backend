@@ -20,7 +20,6 @@ import kr.ai.tomas.common.event.EventId;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
 import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
-import kr.ai.tomas.reporting.application.service.MacroeconomicReportCompletionRegistry;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
 import kr.ai.tomas.reporting.domain.MarkdownFileName;
 import kr.ai.tomas.reporting.domain.SavedMarkdownDocument;
@@ -35,7 +34,6 @@ class GenerateMacroeconomicReportEventListenerTest {
 		/* given */
 		final MarkdownDocumentPort markdownPort = mock(MarkdownDocumentPort.class);
 		final MarkdownToPdfPort pdfPort = mock(MarkdownToPdfPort.class);
-		final MacroeconomicReportCompletionRegistry registry = new MacroeconomicReportCompletionRegistry();
 		final String reportId = "20260810-macroeconomic-report";
 		final String markdownName = reportId + ".md";
 		when(markdownPort.save(any())).thenReturn(new SavedMarkdownDocument(markdownName, 1024L));
@@ -48,7 +46,7 @@ class GenerateMacroeconomicReportEventListenerTest {
 			new FearAndGreedSnapshot(new BigDecimal("67.50"), "GREED", new BigDecimal("65"),
 				new BigDecimal("60"), new BigDecimal("55"), new BigDecimal("40")),
 			List.of(new ReferenceRateSnapshot("SOFR", LocalDate.parse("2026-08-07"), metrics)));
-		final var listener = new GenerateMacroeconomicReportEventListener(markdownPort, pdfPort, registry);
+		final var listener = new GenerateMacroeconomicReportEventListener(markdownPort, pdfPort);
 		log.info("Testing macroeconomic report generation event. reportId={}", reportId);
 
 		/* when */
@@ -61,9 +59,6 @@ class GenerateMacroeconomicReportEventListenerTest {
                 .contains("# TOMAS 거시경제 리포트", "2026-08-10 12:00:00 KST", "ORG 이벤트 ID", "TRZ 이벤트 ID",
                         "| SOFR | 2026-08-07 | 금리 | 3.65 |", "GREED");
 		verify(pdfPort).convert(argThat((MarkdownFileName name) -> name.value().equals(markdownName)));
-		assertThat(registry.find(reportId)).get()
-			.extracting("orgEventId", "trzEventId", "pdfSizeInBytes")
-			.containsExactly(trace.orgEventIdValue(), trace.trzEventIdValue(), 4096L);
 		log.info("Generated report documents verified. markdownFileName={}", markdownName);
 	}
 }

@@ -15,9 +15,7 @@ import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
 import kr.ai.tomas.reporting.domain.SavedMarkdownDocument;
 import kr.ai.tomas.reporting.domain.exception.ReportingException;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @Adapter(type = AdapterType.OUT)
 public class LocalMarkdownDocumentAdapter implements MarkdownDocumentPort {
 	private final Path storageDirectory;
@@ -50,7 +48,6 @@ public class LocalMarkdownDocumentAdapter implements MarkdownDocumentPort {
 				, StandardOpenOption.CREATE
 				, StandardOpenOption.TRUNCATE_EXISTING);
 			final long sizeInBytes = Files.size(target);
-			log.info("Markdown document saved. fileName={}, sizeInBytes={}", document.fileName(), sizeInBytes);
 			return new SavedMarkdownDocument(document.fileName(), sizeInBytes);
 		} catch (final IOException exception) {
 			throw new ReportingException(MARKDOWN_DOCUMENT_STORAGE_FAILED, exception);

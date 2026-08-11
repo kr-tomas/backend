@@ -31,19 +31,22 @@ public final class MarkdownImage implements MarkdownElement {
 	@Override
 	public String toMarkdown() {
 		final List<String> options = new ArrayList<>();
-		addOption(options, "width", width == null ? null : width.value());
-		addOption(options, "height", height == null ? null : height.value());
-		addOption(options, "margin", margin == null ? null : margin.value());
-		addOption(options, "padding", padding == null ? null : padding.value());
-		addOption(options, "align", alignment == null ? null : alignment.value);
+		addOption(options, new ImageOption("width", width == null ? null : width.value()));
+		addOption(options, new ImageOption("height", height == null ? null : height.value()));
+		addOption(options, new ImageOption("margin", margin == null ? null : margin.value()));
+		addOption(options, new ImageOption("padding", padding == null ? null : padding.value()));
+		addOption(options, new ImageOption("align", alignment == null ? null : alignment.value));
 		final String title = options.isEmpty() ? "" : " \"" + String.join(";", options) + "\"";
 		return "![" + alternativeText + "](" + source + title + ')';
 	}
 
-	private static void addOption(final List<String> options, final String name, final String value) {
-		if (value != null) {
-			options.add(name + '=' + value);
+	private static void addOption(final List<String> options, final ImageOption option) {
+		if (option.value() != null) {
+			options.add(option.name() + '=' + option.value());
 		}
+	}
+
+	private record ImageOption(String name, String value) {
 	}
 
 	private static String requireText(final String value) {

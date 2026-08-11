@@ -8,9 +8,12 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 
 @Configuration
 public class CaffeineConfig {
+	private static final long MAXIMUM_AUTH_TOKEN_CACHE_SIZE = 100;
+
 	@Bean
 	public Cache<String, byte[]> caffeine() {
 		return Caffeine.newBuilder()
+			.maximumSize(MAXIMUM_AUTH_TOKEN_CACHE_SIZE)
 			.build();
 	}
 }

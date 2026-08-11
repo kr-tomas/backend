@@ -3,16 +3,12 @@ package kr.ai.tomas.eventlog.config;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadPoolExecutor;
 
-import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 @EnableAsync
 @Configuration
 public class EventLogAsyncConfig implements AsyncConfigurer {
@@ -33,10 +29,4 @@ public class EventLogAsyncConfig implements AsyncConfigurer {
 		return executor;
 	}
 
-	/** 비동기 저장 중 발생한 예외를 애플리케이션 로그로 남깁니다. */
-	@Override
-	public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
-		return (throwable, method, parameters) ->
-			log.error("Asynchronous event log storage failed. method={}", method.toGenericString(), throwable);
-	}
 }

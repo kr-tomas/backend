@@ -8,22 +8,20 @@ import org.springframework.context.event.EventListener;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
-import kr.ai.tomas.common.annotation.EventTracePropagation;
-import kr.ai.tomas.common.annotation.EventTracked;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTraceContext;
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.event.ExchangeRateRequestedEvent;
-import kr.ai.tomas.reporting.application.service.PortfolioDataSnapshotRegistry;
+import kr.ai.tomas.reporting.application.port.out.PortfolioDataSnapshotPort;
 import kr.ai.tomas.trading.event.PortfolioDataCollectedEvent;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @RequiredArgsConstructor
 @Adapter(type = AdapterType.IN)
 public class RequestPortfolioExchangeRateEventListener {
-	private final PortfolioDataSnapshotRegistry snapshotRegistry;
+	private final PortfolioDataSnapshotPort snapshotPort;
 	private final EventTraceContext eventTraceContext;
 	private final Clock clock;
 
@@ -31,8 +29,7 @@ public class RequestPortfolioExchangeRateEventListener {
 	@EventListener
 	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.NEXT)
 	public ExchangeRateRequestedEvent request(final PortfolioDataCollectedEvent event) {
-		snapshotRegistry.save(event);
-		log.info("Requesting portfolio exchange rate. requestId={}, reportId={}", event.requestId(), event.reportId());
+		snapshotPort.save(event);
 		return ExchangeRateRequestedEvent.builder()
 			.trace(eventTraceContext.current())
 			.requestId(event.requestId())

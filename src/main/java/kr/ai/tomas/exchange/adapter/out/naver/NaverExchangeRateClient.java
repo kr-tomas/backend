@@ -9,6 +9,10 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import kr.ai.tomas.common.annotation.Client;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
+import kr.ai.tomas.common.retry.annotation.RetryableOperation;
+import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.exchange.adapter.out.naver.config.NaverExchangeRateProperties;
 import kr.ai.tomas.exchange.application.command.FindExchangeRateCommand;
 import kr.ai.tomas.exchange.domain.exception.ExchangeException;
@@ -21,6 +25,8 @@ public class NaverExchangeRateClient {
 	private final NaverExchangeRateProperties properties;
 
 	/** 네이버 환율 계산기 API에서 환산 결과를 조회합니다. */
+	@RetryableOperation(retryableExceptions = RestClientException.class)
+	@EventTracked(serviceCode = EventServiceCode.EXCHANGE, propagation = EventTracePropagation.REQUIRED)
 	public NaverExchangeRateResponse findExchangeRate(final FindExchangeRateCommand command) {
 		final URI uri = UriComponentsBuilder.fromUriString(properties.getBaseUrl() + properties.getPath())
 			.queryParam("key", "calculator")

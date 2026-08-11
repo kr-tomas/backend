@@ -13,7 +13,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.adapter.out.naver.NaverExchangeRateResponse.Country;
 import kr.ai.tomas.exchange.adapter.out.naver.config.NaverExchangeRateProperties;
 import kr.ai.tomas.exchange.application.command.FindExchangeRateCommand;

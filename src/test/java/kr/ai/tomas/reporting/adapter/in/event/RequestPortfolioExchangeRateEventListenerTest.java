@@ -12,9 +12,9 @@ import org.junit.jupiter.api.Test;
 import kr.ai.tomas.common.event.EventId;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.event.EventTraceContext;
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.event.ExchangeRateRequestedEvent;
-import kr.ai.tomas.reporting.application.service.PortfolioDataSnapshotRegistry;
+import kr.ai.tomas.reporting.application.port.out.PortfolioDataSnapshotPort;
 import kr.ai.tomas.trading.event.PortfolioDataCollectedEvent;
 
 class RequestPortfolioExchangeRateEventListenerTest {
@@ -28,11 +28,11 @@ class RequestPortfolioExchangeRateEventListenerTest {
 		when(portfolio.trace()).thenReturn(trace);
 		when(portfolio.requestId()).thenReturn("request-id");
 		when(portfolio.reportId()).thenReturn("portfolio-report");
-		final PortfolioDataSnapshotRegistry registry = new PortfolioDataSnapshotRegistry();
+		final PortfolioDataSnapshotPort snapshotPort = mock(PortfolioDataSnapshotPort.class);
 		final EventTraceContext context = new EventTraceContext();
 		context.push(trace.next());
 		final RequestPortfolioExchangeRateEventListener listener = new RequestPortfolioExchangeRateEventListener(
-			registry, context, Clock.fixed(now, ZoneOffset.UTC));
+			snapshotPort, context, Clock.fixed(now, ZoneOffset.UTC));
 
 		/* when */
 		final ExchangeRateRequestedEvent request = listener.request(portfolio);
@@ -44,6 +44,6 @@ class RequestPortfolioExchangeRateEventListenerTest {
 		assertThat(request.quoteCurrency()).isEqualTo(Currency.KRW);
 		assertThat(request.amount()).isOne();
 		assertThat(request.requestedAt()).isEqualTo(now);
-		assertThat(registry.take("request-id")).contains(portfolio);
+		verify(snapshotPort).save(portfolio);
 	}
 }

@@ -47,10 +47,11 @@ class TossAssetAdapterTest {
 			LocalDateTime.now().plusHours(1)
 		);
 		TossHoldingAssetsResponse response = mock(TossHoldingAssetsResponse.class);
+		TossHoldingAssetsRequest request = new TossHoldingAssetsRequest(authToken.accessToken(), 1, "005930");
 		HoldingAssetsResult expected = mock(HoldingAssetsResult.class);
 		when(expected.items()).thenReturn(List.of());
 		when(tossBrokerAuthTokenProvider.provider()).thenReturn(authToken);
-		when(tossAssetClient.findHoldingAssets(authToken.accessToken(), 1, "005930"))
+		when(tossAssetClient.findHoldingAssets(request))
 			.thenReturn(response);
 		when(response.toResult()).thenReturn(expected);
 		log.info("토스증권 보유 주식 어댑터를 테스트합니다. symbol={}", command.symbol());
@@ -62,7 +63,7 @@ class TossAssetAdapterTest {
 		/* then */
 		assertThat(actual).isEqualTo(expected);
 		verify(tossBrokerAuthTokenProvider).provider();
-		verify(tossAssetClient).findHoldingAssets(authToken.accessToken(), 1, "005930");
+		verify(tossAssetClient).findHoldingAssets(request);
 		verify(response).toResult();
 	}
 }

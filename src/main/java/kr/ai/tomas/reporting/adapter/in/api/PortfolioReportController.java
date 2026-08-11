@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.reporting.application.port.in.CreatePortfolioReportUseCase;
-import kr.ai.tomas.reporting.application.result.PortfolioReportResult;
+import kr.ai.tomas.reporting.application.result.PortfolioReportRequestResult;
 import lombok.RequiredArgsConstructor;
 
 @Profile("local")
@@ -29,7 +29,8 @@ public class PortfolioReportController {
 		@RequestParam(defaultValue = "TOSS") final String broker,
 		@RequestParam final int accountSequence
 	) {
-		final PortfolioReportResult result = createPortfolioReportUseCase.createPortfolioReport(broker, accountSequence);
-		return ResponseEntity.status(CREATED).body(PortfolioReportResponse.from(result));
+		final PortfolioReportRequestResult result =
+			createPortfolioReportUseCase.createPortfolioReport(broker, accountSequence);
+		return ResponseEntity.status(ACCEPTED).body(PortfolioReportResponse.from(result));
 	}
 }

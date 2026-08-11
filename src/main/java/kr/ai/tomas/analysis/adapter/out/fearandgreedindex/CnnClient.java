@@ -7,10 +7,15 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import kr.ai.tomas.analysis.adapter.out.fearandgreedindex.config.CnnProperties;
 import kr.ai.tomas.common.annotation.Client;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
+import kr.ai.tomas.common.retry.annotation.RetryableOperation;
+import kr.ai.tomas.common.event.EventServiceCode;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -32,6 +37,8 @@ public class CnnClient {
 	 * @return CNN 공포·탐욕 지수 응답
 	 * @throws NullPointerException 응답 본문이 없는 경우
 	 */
+	@RetryableOperation(retryableExceptions = RestClientException.class)
+	@EventTracked(serviceCode = EventServiceCode.ANALYSIS, propagation = EventTracePropagation.REQUIRED)
 	public CnnFearAndGreedIndexResponse findFearAndGreedIndex() {
 		HttpHeaders headers = new HttpHeaders();
 		headers.set(HttpHeaders.ACCEPT_LANGUAGE, ACCEPT_LANGUAGE);

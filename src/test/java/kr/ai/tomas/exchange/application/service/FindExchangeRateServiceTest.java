@@ -9,7 +9,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.application.command.FindExchangeRateCommand;
 import kr.ai.tomas.exchange.application.port.out.ExchangeRatePort;
 import kr.ai.tomas.exchange.application.port.out.ExchangeRateCachePort;

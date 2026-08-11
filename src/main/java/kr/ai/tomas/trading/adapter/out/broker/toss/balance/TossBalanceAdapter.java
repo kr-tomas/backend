@@ -26,11 +26,8 @@ public class TossBalanceAdapter implements BrokerBalancePort {
 		final FindBalanceCommand command
 	) {
 		AuthTokenResult authToken = tossBrokerAuthTokenProvider.provider();
-		TossBalanceResponse response = tossBalanceClient.findBalance(
-			authToken.accessToken(),
-			command.accountSequence(),
-			command.currency()
-		);
+		TossBalanceResponse response = tossBalanceClient.findBalance(new TossBalanceRequest(
+			authToken.accessToken(), command.accountSequence(), command.currency()));
 		return response.toResult();
 	}
 }

@@ -11,7 +11,7 @@ import org.mockito.ArgumentCaptor;
 import kr.ai.tomas.common.event.EventId;
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTrace;
-import kr.ai.tomas.common.execption.GlobalException;
+import kr.ai.tomas.common.exception.GlobalException;
 import kr.ai.tomas.eventlog.application.command.RecordEventExecutionCommand;
 import kr.ai.tomas.eventlog.application.port.out.EventExecutionLogPort;
 import kr.ai.tomas.eventlog.domain.EventExecutionLog;

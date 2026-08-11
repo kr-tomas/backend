@@ -12,26 +12,21 @@ import kr.ai.tomas.analysis.event.MacroeconomicDataCollectedEvent.FearAndGreedSn
 import kr.ai.tomas.analysis.event.MacroeconomicDataCollectedEvent.ReferenceRateSnapshot;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
-import kr.ai.tomas.common.annotation.EventTracePropagation;
-import kr.ai.tomas.common.annotation.EventTracked;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
 import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
-import kr.ai.tomas.reporting.application.result.MacroeconomicReportResult;
-import kr.ai.tomas.reporting.application.service.MacroeconomicReportCompletionRegistry;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
 import kr.ai.tomas.reporting.domain.MarkdownFileName;
 import kr.ai.tomas.reporting.domain.SavedMarkdownDocument;
-import kr.ai.tomas.reporting.domain.SavedPdfDocument;
 import kr.ai.tomas.reporting.markdown.MarkdownContent;
 import kr.ai.tomas.reporting.markdown.MarkdownHorizontalRule;
 import kr.ai.tomas.reporting.markdown.MarkdownTable;
 import kr.ai.tomas.reporting.markdown.MarkdownTable.Cell;
 import kr.ai.tomas.reporting.markdown.MarkdownTable.Column;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @RequiredArgsConstructor
 @Adapter(type = AdapterType.IN)
 public class GenerateMacroeconomicReportEventListener {
@@ -40,7 +35,6 @@ public class GenerateMacroeconomicReportEventListener {
 
 	private final MarkdownDocumentPort markdownDocumentPort;
 	private final MarkdownToPdfPort markdownToPdfPort;
-	private final MacroeconomicReportCompletionRegistry completionRegistry;
 
 	/**
 	 * 수집된 거시경제 데이터로 Markdown과 PDF 리포트를 생성합니다.
@@ -52,28 +46,9 @@ public class GenerateMacroeconomicReportEventListener {
 	public void generate(final MacroeconomicDataCollectedEvent event) {
 		final String baseName = event.reportId();
 		final String markdownFileName = baseName + ".md";
-		log.info(
-			"Generating macroeconomic report documents. orgEventId={}, trzEventId={}, reportId={}, referenceRateCount={}",
-			event.traceOrgEventId(), event.traceTrzEventId(), event.reportId(), event.referenceRates().size());
 		final SavedMarkdownDocument markdown = markdownDocumentPort.save(
 			new MarkdownDocument(markdownFileName, renderMarkdown(event)));
-		final SavedPdfDocument pdf = markdownToPdfPort.convert(new MarkdownFileName(markdown.fileName()));
-		completionRegistry.complete(MacroeconomicReportResult.builder()
-			.orgEventId(event.traceOrgEventIdValue())
-			.trzEventId(event.traceTrzEventIdValue())
-			.reportId(event.reportId())
-			.markdownFileName(markdown.fileName())
-			.pdfFileName(pdf.fileName())
-			.pdfSizeInBytes(pdf.sizeInBytes())
-			.createdAt(event.collectedAt())
-			.build());
-		log.info(
-			"Macroeconomic report documents generated. orgEventId={}, trzEventId={}, reportId={}, markdownFileName={}, pdfFileName={}"
-			, event.traceOrgEventId()
-			, event.traceTrzEventId()
-			, event.reportId()
-			, markdown.fileName()
-			, pdf.fileName());
+		markdownToPdfPort.convert(new MarkdownFileName(markdown.fileName()));
 	}
 
 	/** 수집된 거시경제 데이터를 Markdown 문서로 렌더링합니다. */

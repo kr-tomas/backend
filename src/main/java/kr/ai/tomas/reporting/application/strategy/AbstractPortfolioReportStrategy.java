@@ -1,6 +1,6 @@
 package kr.ai.tomas.reporting.application.strategy;
 
-import static kr.ai.tomas.common.format.CurrencyAmountFormatter.*;
+import static kr.ai.tomas.common.currency.CurrencyAmountFormatter.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.event.ExchangeRateCollectedEvent;
 import kr.ai.tomas.reporting.markdown.MarkdownBlankLine;
 import kr.ai.tomas.reporting.markdown.MarkdownContent;
@@ -98,14 +98,11 @@ public abstract class AbstractPortfolioReportStrategy implements PortfolioReport
 			.collect(Collectors.groupingBy(HoldingSnapshot::marketCountry));
 		holdingsByMarket.entrySet().stream()
 			.sorted(Comparator.comparingInt(entry -> MARKET_ORDER.getOrDefault(entry.getKey(), 2)))
-			.forEach(entry -> appendMarketSection(markdown, entry.getKey(), entry.getValue()));
+			.forEach(entry -> appendMarketSection(new MarketSection(markdown, entry.getKey(), entry.getValue())));
 	}
 
-	private void appendMarketSection(
-		final MarkdownContent markdown,
-		final String marketCountry,
-		final List<HoldingSnapshot> holdings
-	) {
+	private void appendMarketSection(final MarketSection section) {
+		final List<HoldingSnapshot> holdings = section.holdings();
 		final Currency currency = holdings.getFirst().currency();
 		final BigDecimal purchaseAmount = holdings.stream()
 			.map(holding -> holding.averagePurchasePrice().multiply(holding.quantity()))
@@ -127,7 +124,7 @@ public abstract class AbstractPortfolioReportStrategy implements PortfolioReport
 			Cell.text(formatChange(profitLoss, currency)),
 			Cell.text(formatPercentage(calculateRate(profitLoss, purchaseAmount))),
 			Cell.text(formatPercentage(calculateRate(dailyProfitLoss, marketValue.subtract(dailyProfitLoss)))));
-		markdown.heading(3, marketName(marketCountry)).add(table);
+		section.markdown().heading(3, marketName(section.marketCountry())).add(table);
 	}
 
 	private String marketName(final String marketCountry) {
@@ -150,5 +147,13 @@ public abstract class AbstractPortfolioReportStrategy implements PortfolioReport
 
 	private String displayName(final String name) {
 		return name.replaceAll("(.{12})", "$1\u200B");
+	}
+
+	/** 단일 시장 리포트 섹션에 필요한 Markdown 대상과 보유 종목을 묶습니다. */
+	private record MarketSection(
+		MarkdownContent markdown,
+		String marketCountry,
+		List<HoldingSnapshot> holdings
+	) {
 	}
 }

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import kr.ai.tomas.common.event.EventId;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.event.EventTraceContext;
-import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.application.port.in.FindExchangeRateUseCase;
 import kr.ai.tomas.exchange.application.service.FindExchangeRateServiceTest;
 import kr.ai.tomas.exchange.event.ExchangeRateCollectedEvent;
