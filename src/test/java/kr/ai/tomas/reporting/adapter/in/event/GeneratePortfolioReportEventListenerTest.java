@@ -14,14 +14,17 @@ import org.mockito.ArgumentCaptor;
 import kr.ai.tomas.common.event.EventId;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.exchange.event.ExchangeRateCollectedEvent;
 import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
 import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
 import kr.ai.tomas.reporting.application.service.PortfolioReportCompletionRegistry;
+import kr.ai.tomas.reporting.application.service.PortfolioDataSnapshotRegistry;
 import kr.ai.tomas.reporting.application.strategy.PortfolioReportStrategyRegistry;
 import kr.ai.tomas.reporting.application.strategy.TossPortfolioReportStrategy;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
 import kr.ai.tomas.reporting.domain.SavedMarkdownDocument;
 import kr.ai.tomas.reporting.domain.SavedPdfDocument;
+import kr.ai.tomas.reporting.domain.exception.ReportingException;
 import kr.ai.tomas.trading.event.BrokerSnapshot;
 import kr.ai.tomas.trading.event.PortfolioDataCollectedEvent;
 import kr.ai.tomas.trading.event.PortfolioDataCollectedEvent.AccountSnapshot;
@@ -65,6 +68,21 @@ class GeneratePortfolioReportEventListenerTest {
 			.build();
 	}
 
+	@Test
+	void 환율과_연결된_포트폴리오가_없으면_ReportingException이_발생한다() {
+		/* given */
+		final GeneratePortfolioReportEventListener listener = new GeneratePortfolioReportEventListener(
+			mock(MarkdownDocumentPort.class), mock(MarkdownToPdfPort.class),
+			new PortfolioReportCompletionRegistry(), new PortfolioDataSnapshotRegistry(),
+			new PortfolioReportStrategyRegistry(Map.of("tossStrategy", new TossPortfolioReportStrategy())));
+
+		/* when & then */
+		assertThatThrownBy(() -> listener.generate(exchangeRate(EventTrace.original(
+			new EventId("2026081003000000REPT" + "a".repeat(32) + "00")))))
+			.isInstanceOf(ReportingException.class)
+			.hasFieldOrPropertyWithValue("code", "REPT00022");
+	}
+
 	private static BigDecimal bd(final String value) {
 		return new BigDecimal(value);
 	}
@@ -81,12 +99,16 @@ class GeneratePortfolioReportEventListenerTest {
 		final EventTrace trace = EventTrace.original(
 			new EventId("2026081003000000REPT" + "a".repeat(32) + "00")).next();
 		final PortfolioDataCollectedEvent event = event(trace);
+		final PortfolioDataSnapshotRegistry snapshotRegistry = new PortfolioDataSnapshotRegistry();
+		snapshotRegistry.save(event);
 		final var listener = new GeneratePortfolioReportEventListener(markdownPort, pdfPort, registry,
+			snapshotRegistry,
 			new PortfolioReportStrategyRegistry(Map.of("tossStrategy", new TossPortfolioReportStrategy())));
 		log.info("Testing portfolio report document generation.");
 
 		/* when */
-		listener.generate(event);
+		final ExchangeRateCollectedEvent exchangeRate = exchangeRate(trace.next());
+		listener.generate(exchangeRate);
 
 		/* then */
 		final ArgumentCaptor<MarkdownDocument> captor = ArgumentCaptor.forClass(MarkdownDocument.class);
@@ -95,7 +117,8 @@ class GeneratePortfolioReportEventListenerTest {
 			TossPortfolioReportStrategy.IMAGE_PATH,
 			"# TOMAS 토스증권 포트폴리오 리포트", "`1234567890`",
 			"| 항목 | 내용 |", "| 리포트 ID | `20260810-120000-TOSS-1234567890` |",
-			"| 생성 시각 | 2026-08-10 12:00:00 KST |", "| 증권사 | TOSS |", "| 계좌번호 | `1234567890` |",
+			"| 생성 시각 | 2026.08.10 12:00 KST |", "| 증권사 | TOSS |", "| 계좌번호 | `1234567890` |",
+			"###### 환율정보 $1 = 1,417 원 · 기준시간 2026.08.10 12:01 KST",
 			"> 당일 수익률: **+1%**\n\n&nbsp;\n\n## 보유 종목",
 			"| 매수 가능 금액 | 50,000,000 원 / $25,000.5 |",
 			"| 투자 원금 | 100,000,000 원 | $10,000 | - |",
@@ -109,11 +132,21 @@ class GeneratePortfolioReportEventListenerTest {
 		assertThat(captor.getValue().content().indexOf("### 해외주식"))
 			.isLessThan(captor.getValue().content().indexOf("### JP 시장"));
 		assertThat(captor.getValue().content()).doesNotContain("| 구분 | 합계 | 수익률 |");
+		assertThat(captor.getValue().content()).doesNotContain("| 적용 환율 |", "| 환율 제공처 |", "| 환율 조회 시각 |");
 		assertThat(captor.getValue().content()).doesNotContain("| 심볼 |", "| 시장 |", "| 현재가 |", "005930",
 			"- 리포트 ID:", "- 생성 시각:", "- 계좌번호:", "- 매수 가능 금액:");
 		verify(pdfPort).convert(argThat(fileName -> fileName.value().equals("portfolio.md")));
 		assertThat(registry.find(event.requestId())).get()
 			.extracting("orgEventId", "trzEventId", "pdfFileName", "pdfSizeInBytes")
-			.containsExactly(trace.orgEventId().value(), trace.trzEventId().value(), "portfolio.pdf", 4096L);
+			.containsExactly(exchangeRate.trace().orgEventId().value(), exchangeRate.trace().trzEventId().value(),
+				"portfolio.pdf", 4096L);
+	}
+
+	private static ExchangeRateCollectedEvent exchangeRate(final EventTrace trace) {
+		return ExchangeRateCollectedEvent.builder()
+			.trace(trace).requestId("portfolio-request")
+			.baseCurrency(Currency.USD).quoteCurrency(Currency.KRW)
+			.baseAmount(BigDecimal.ONE).convertedAmount(bd("1417.40")).rate(bd("1417.40"))
+			.quotedAt(Instant.parse("2026-08-10T03:01:00Z")).provider("NAVER").build();
 	}
 }

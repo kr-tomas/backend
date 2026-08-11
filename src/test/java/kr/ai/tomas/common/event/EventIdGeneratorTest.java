@@ -70,6 +70,7 @@ class EventIdGeneratorTest {
 		assertThat(EventServiceCode.from(" rept ")).isEqualTo(EventServiceCode.REPORTING);
 		assertThat(EventServiceCode.TRADING.getCode()).isEqualTo("TRAD");
 		assertThat(EventServiceCode.ANALYSIS.getCode()).isEqualTo("ANLY");
+		assertThat(EventServiceCode.EXCHANGE.getCode()).isEqualTo("EXCH");
 		assertThat(EventServiceCode.EVENT_LOG.getCode()).isEqualTo("EVLG");
 		assertThat(EventServiceCode.from(" evlg ")).isEqualTo(EventServiceCode.EVENT_LOG);
 		assertEventError(() -> EventTrace.original(eventId("01")), "EVNT00006");
