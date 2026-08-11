@@ -46,6 +46,11 @@ class GeneratePortfolioReportEventListenerTest {
 			.quantity(bd("10")).lastPrice(bd("200")).averagePurchasePrice(bd("180"))
 			.marketValue(bd("2000")).profitLoss(bd("200")).profitRate(bd("11.1"))
 			.dailyProfitLoss(bd("20")).dailyProfitRate(bd("1")).build();
+		final HoldingSnapshot negativeHolding = HoldingSnapshot.builder()
+			.symbol("LOSS").name("손실 종목").marketCountry("CA").currency(Currency.USD)
+			.quantity(BigDecimal.ONE).lastPrice(bd("90")).averagePurchasePrice(bd("100"))
+			.marketValue(bd("90")).profitLoss(bd("-10")).profitRate(bd("-10"))
+			.dailyProfitLoss(bd("-5")).dailyProfitRate(bd("-5")).build();
 		final HoldingSnapshot zeroValueHolding = HoldingSnapshot.builder()
 			.symbol("ZERO").name("평가금액 없는 종목").marketCountry("JP").currency(Currency.USD)
 			.quantity(BigDecimal.ZERO).lastPrice(BigDecimal.ZERO).averagePurchasePrice(BigDecimal.ZERO)
@@ -63,7 +68,7 @@ class GeneratePortfolioReportEventListenerTest {
 				.totalPurchaseAmount(purchase).marketValue(new MoneySnapshot(bd("110000000"), bd("11000")))
 				.profitLoss(new MoneySnapshot(bd("10000000"), bd("1000"))).profitRate(bd("10"))
 				.dailyProfitLoss(new MoneySnapshot(bd("1000000"), bd("100"))).dailyProfitRate(bd("1")).build())
-			.holdings(List.of(americanHolding, zeroValueHolding, koreanHolding))
+			.holdings(List.of(americanHolding, negativeHolding, zeroValueHolding, koreanHolding))
 			.build();
 	}
 
@@ -116,13 +121,21 @@ class GeneratePortfolioReportEventListenerTest {
 			"| 항목 | 내용 |", "| 리포트 ID | `20260810-120000-TOSS-1234567890` |",
 			"| 생성 시각 | 2026.08.10 12:00 KST |", "| 증권사 | TOSS |", "| 계좌번호 | `1234567890` |",
 			"###### 환율정보 $1 = 1,417 원 · 기준시간 2026.08.10 12:01 KST",
-			"> 당일 수익률: **+1%**\n\n&nbsp;\n\n## 보유 종목",
+			"> 당일 수익률: **[+1%](tomas-text-color:red)**\n\n&nbsp;\n\n## 보유 종목",
 			"| 매수 가능 금액 | 50,000,000 원 / $25,000.5 |",
 			"| 투자 원금 | 100,000,000 원 | $10,000 | - |",
-			"> 누적 수익률: **+10%**", "> 당일 수익률: **+1%**", "### 국내주식", "### 해외주식",
+			"> 누적 수익률: **[+10%](tomas-text-color:red)**",
+			"> 당일 수익률: **[+1%](tomas-text-color:red)**", "### 국내주식", "### 해외주식",
+			"누적 손익은 [+10,000,000 원](tomas-text-color:red) "
+				+ "/ [+$1,000](tomas-text-color:red)입니다.",
+			"당일 손익은 [+1,000,000 원](tomas-text-color:red) "
+				+ "/ [+$100](tomas-text-color:red)입니다.",
 			"KODEX 미국S&P5\u200B00TR | 1,000주",
-			"| 합계 | - | 110,000,000 원 | +10,000,000 원 | +10% | +0.92% |",
-			"Apple | 10주", "| 합계 | - | $2,000 | +$200 | +11.11% | +1.01% |",
+			"| 합계 | - | 110,000,000 원 | [+10,000,000 원](tomas-text-color:red) "
+				+ "| [+10%](tomas-text-color:red) | [+0.92%](tomas-text-color:red) |",
+			"Apple | 10주", "| 합계 | - | $2,000 | [+$200](tomas-text-color:red) "
+				+ "| [+11.11%](tomas-text-color:red) | [+1.01%](tomas-text-color:red) |",
+			"[-$10](tomas-text-color:blue)", "[-10%](tomas-text-color:blue)",
 			"투자 판단");
 		assertThat(captor.getValue().content().indexOf("### 국내주식"))
 			.isLessThan(captor.getValue().content().indexOf("### 해외주식"));

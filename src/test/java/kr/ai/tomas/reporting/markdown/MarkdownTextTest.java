@@ -35,10 +35,26 @@ class MarkdownTextTest {
 	}
 
 	@Test
+	void 임의의_문자에_빨간색과_파란색을_적용한다() {
+		final String markdown = MarkdownText.create()
+			.color("상승 +10%", MarkdownTextColor.RED)
+			.text(" / ")
+			.boldColor("하락 -5%", MarkdownTextColor.BLUE)
+			.toMarkdown();
+
+		assertThat(markdown).isEqualTo(
+			"[상승 +10%](tomas-text-color:red) / [**하락 -5%**](tomas-text-color:blue)");
+	}
+
+	@Test
 	void 잘못된_문자와_URL은_ReportingException으로_처리한다() {
 		assertInline(() -> MarkdownText.create().toMarkdown());
 		assertInline(() -> MarkdownText.create().text(null));
 		assertInline(() -> MarkdownText.create().bold(" "));
+		assertInline(() -> MarkdownText.create().bold((MarkdownInline)null));
+		assertInline(() -> MarkdownText.create().append(null));
+		assertInline(() -> MarkdownText.create().color("문자", null));
+		assertInline(() -> MarkdownText.create().boldColor("문자", null));
 		assertLink(() -> MarkdownText.create().link("사이트", null));
 		assertLink(() -> MarkdownText.create().link("사이트", "relative/path"));
 		assertLink(() -> MarkdownText.create().link("사이트", "ftp://example.com/file"));

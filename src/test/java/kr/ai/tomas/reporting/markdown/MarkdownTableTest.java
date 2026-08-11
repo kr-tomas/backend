@@ -29,6 +29,17 @@ class MarkdownTableTest {
 	}
 
 	@Test
+	void 표_셀에_색상이_있는_인라인_문자를_추가한다() {
+		final Cell coloredCell = inline(MarkdownText.create().color("+1,000 원", MarkdownTextColor.RED));
+		final MarkdownTable table = MarkdownTable.of(left("구분"), right("값"))
+			.row(text("손익"), coloredCell);
+
+		assertThat(table.toMarkdown()).contains("| 손익 | [+1,000 원](tomas-text-color:red) |");
+		assertThat(coloredCell.value()).isEqualTo("[+1,000 원](tomas-text-color:red)");
+		assertThat(coloredCell.code()).isFalse();
+	}
+
+	@Test
 	void 잘못된_표_구성은_ReportingException으로_처리한다() {
 		assertInvalid(() -> MarkdownTable.of((Column[])null));
 		assertInvalid(MarkdownTable::of);
@@ -36,6 +47,7 @@ class MarkdownTableTest {
 		assertInvalid(() -> new Column("", MarkdownTable.Alignment.LEFT));
 		assertInvalid(() -> new Column("제목", null));
 		assertInvalid(() -> new Cell(null, false));
+		assertInvalid(() -> inline(null));
 		final MarkdownTable table = MarkdownTable.of(left("A"), right("B"));
 		assertInvalid(() -> table.row((Cell[])null));
 		assertInvalid(() -> table.row(text("한 개")));

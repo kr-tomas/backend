@@ -46,6 +46,8 @@ class PdfConfigTest {
 			| 왼쪽 | 가운데 | 오른쪽 |
 			| :--- | :---: | ---: |
 			| LEFT | CENTER | RIGHT |
+
+			[상승](tomas-text-color:red) / [**하락**](tomas-text-color:blue) / [사이트](https://example.com)
 			""";
 		log.info("Testing PDF XHTML configuration. markdownLength={}", markdown.length());
 
@@ -66,7 +68,12 @@ class PdfConfigTest {
 			"<th align=\"right\">오른쪽</th>",
 			"th[align=\"left\"], td[align=\"left\"] { text-align: left; }",
 			"th[align=\"center\"], td[align=\"center\"] { text-align: center; }",
-			"th[align=\"right\"], td[align=\"right\"] { text-align: right; }");
+			"th[align=\"right\"], td[align=\"right\"] { text-align: right; }",
+			"<a class=\"markdown-text-red\">상승</a>",
+			"<a class=\"markdown-text-blue\"><strong>하락</strong></a>",
+			"<a rel=\"nofollow\" href=\"https://example.com\">사이트</a>",
+			".markdown-text-red { color: #dc2626; }",
+			".markdown-text-blue { color: #2563eb; }");
 		assertThat(html).doesNotContain("width=\"160\"", "toss-securities-logo");
 		assertThat(html).doesNotContain(
 			"title=\"width=320px;height=80px;margin=16px 8px 4px 0;padding=8px;align=center\"");
