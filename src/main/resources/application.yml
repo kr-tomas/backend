@@ -30,8 +30,8 @@ exchange:
 
 toss:
   baseUrl: https://openapi.tossinvest.com
-  clientId: tsck_live_0O6I1bGdMB0mfqHAwnDvkG
-  clientSecret: tssk_live_p5dWK9lDfyFfuMCBCQBHjpcs21HkxsvuHMmVdF325W6
+  clientId:
+  clientSecret:
   path:
     auth: /oauth2/token
     accounts: /api/v1/accounts
