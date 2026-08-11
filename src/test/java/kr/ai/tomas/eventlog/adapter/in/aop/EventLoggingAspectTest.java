@@ -43,7 +43,7 @@ import kr.ai.tomas.eventlog.application.port.in.RecordEventExecutionUseCase;
 class EventLoggingAspectTest {
 	private final RecordEventExecutionUseCase useCase = mock(RecordEventExecutionUseCase.class);
 	private final EventTraceContext traceContext = new EventTraceContext();
-	private final EventLoggingAspect aspect = new EventLoggingAspect(useCase, traceContext,
+	private final EventLoggingAspect aspect = new EventLoggingAspect(useCase, traceContext, new EventInvocationTracker(),
 		Clock.fixed(Instant.parse("2026-08-10T03:00:00Z"), ZoneOffset.UTC));
 	private final ProceedingJoinPoint joinPoint = mock(ProceedingJoinPoint.class);
 	private final EventTracked eventTracked = mock(EventTracked.class);
@@ -103,6 +103,20 @@ class EventLoggingAspectTest {
 	}
 
 	@Test
+	void 이벤트_인자가_있으면_실제_이벤트_타입을_기록한다() throws Throwable {
+		final RecordEventExecutionCommand event = RecordEventExecutionCommand.builder()
+			.trace(traceContext.current())
+			.build();
+		when(joinPoint.getArgs()).thenReturn(new Object[] {event});
+		when(joinPoint.proceed()).thenReturn("result");
+
+		aspect.log(joinPoint, eventTracked);
+
+		verify(useCase).recordSuccess(argThat(command ->
+			command.eventName().equals("RecordEventExecutionCommand")));
+	}
+
+	@Test
 	void 프록시는_대상_메서드에서_EventTracked를_조회해_실행을_기록한다() {
 		final AspectJProxyFactory factory = new AspectJProxyFactory(new TrackedLoggingTarget());
 		factory.addAspect(aspect);
@@ -150,10 +164,31 @@ class EventLoggingAspectTest {
 	}
 
 	@Test
+	void 호출_추적_실패는_비즈니스_성공_결과를_변경하지_않는다() throws Throwable {
+		final EventInvocationTracker failingTracker = mock(EventInvocationTracker.class);
+		when(failingTracker.begin(any())).thenThrow(new IllegalStateException("호출 순번 초과"));
+		when(joinPoint.proceed()).thenReturn("result");
+		final EventLoggingAspect failingAspect = new EventLoggingAspect(useCase, traceContext, failingTracker,
+			Clock.fixed(Instant.parse("2026-08-10T03:00:00Z"), ZoneOffset.UTC));
+
+		assertThat(failingAspect.log(joinPoint, eventTracked)).isEqualTo("result");
+		verify(useCase, never()).recordSuccess(any());
+	}
+
+	@Test
 	void 원거래_준비_실패는_비즈니스_성공_결과를_변경하지_않는다() throws Throwable {
 		when(joinPoint.proceed()).thenReturn("result");
 		doThrow(new IllegalStateException("비동기 큐 포화")).when(useCase)
 			.prepareOriginal(any(EventTrace.class));
+
+		assertThat(aspect.log(joinPoint, eventTracked)).isEqualTo("result");
+		verify(useCase).recordSuccess(argThat(this::validCommand));
+	}
+
+	@Test
+	void 거래_이벤트_준비_실패는_비즈니스_성공_결과를_변경하지_않는다() throws Throwable {
+		when(joinPoint.proceed()).thenReturn("result");
+		doThrow(new IllegalStateException("비동기 큐 포화")).when(useCase).prepareTransaction(any());
 
 		assertThat(aspect.log(joinPoint, eventTracked)).isEqualTo("result");
 		verify(useCase).recordSuccess(argThat(this::validCommand));

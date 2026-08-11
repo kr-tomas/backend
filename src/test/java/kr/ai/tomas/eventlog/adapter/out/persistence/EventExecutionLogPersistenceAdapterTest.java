@@ -17,6 +17,7 @@ import kr.ai.tomas.common.event.EventId;
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.eventlog.domain.EventExecutionLog;
+import kr.ai.tomas.eventlog.application.command.PrepareEventTransactionCommand;
 import kr.ai.tomas.eventlog.domain.EventExecutionStatus;
 import kr.ai.tomas.eventlog.domain.EventFailureDetail;
 import kr.ai.tomas.eventlog.domain.exception.EventLogException;
@@ -30,6 +31,7 @@ class EventExecutionLogPersistenceAdapterTest {
 	private static final UUID ORIGINAL_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 	private static final String ORIGINAL_EVENT_ID = "2026081012000012REPT" + UUID_VALUE + "00";
 	private static final String TRANSACTION_EVENT_ID = "2026081012000012REPT" + UUID_VALUE + "01";
+	private static final String NEXT_TRANSACTION_EVENT_ID = "2026081012000012REPT" + UUID_VALUE + "02";
 
 	@Autowired
 	EventExecutionLogPersistenceAdapter adapter;
@@ -40,6 +42,7 @@ class EventExecutionLogPersistenceAdapterTest {
 	@BeforeEach
 	void setUp() {
 		jdbcTemplate.update("DELETE FROM error_trz_log");
+		jdbcTemplate.update("DELETE FROM trz_method_log");
 		jdbcTemplate.update("DELETE FROM trz_event_log");
 		jdbcTemplate.update("DELETE FROM org_event_log");
 	}
@@ -66,6 +69,7 @@ class EventExecutionLogPersistenceAdapterTest {
 
 		assertThat(countByOriginalEventId("org_event_log")).isEqualTo(1L);
 		assertThat(countByOriginalEventId("trz_event_log")).isEqualTo(1L);
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_method_log", Long.class)).isEqualTo(1L);
 		final Map<String, Object> transaction = jdbcTemplate.queryForMap(
 			"SELECT * FROM trz_event_log WHERE org_event_id = ?", ORIGINAL_ID);
 		assertThat(transaction)
@@ -74,17 +78,37 @@ class EventExecutionLogPersistenceAdapterTest {
 			.containsEntry("TRZ_TR_TM", "12000012")
 			.containsEntry("TRZ_SERVICE_CODE", "REPT")
 			.containsEntry("SEQUENCE_NUMBER", "01")
-			.containsEntry("METHOD_SEQUENCE_NUMBER", "01");
+			.containsEntry("HANDLER_SERVICE_CODE", "ANLY");
+	}
+
+	@Test
+	void 거래_이벤트는_최초_진입_정보로_한_번만_준비한다() {
+		final EventTrace trace = EventTrace.original(new EventId(ORIGINAL_EVENT_ID));
+		adapter.saveOriginal(trace);
+		final PrepareEventTransactionCommand command = PrepareEventTransactionCommand.builder()
+			.trace(trace)
+			.serviceCode(EventServiceCode.REPORTING)
+			.eventName("PortfolioDataRequestedEvent")
+			.startedAt(STARTED_AT)
+			.build();
+
+		adapter.saveTransaction(command);
+		adapter.saveTransaction(command);
+
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_event_log", Long.class)).isEqualTo(1L);
+		assertThat(jdbcTemplate.queryForMap("SELECT * FROM trz_event_log"))
+			.containsEntry("EVENT_NAME", "PortfolioDataRequestedEvent")
+			.containsEntry("HANDLER_SERVICE_CODE", "REPT");
 	}
 
 	@Test
 	void 동일한_트랜잭션의_메서드_호출_순번을_1씩_증가시킨다() {
 		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
-		adapter.save(eventLog("first"));
-		adapter.save(eventLog("second"));
+		adapter.save(eventLog("first", 1));
+		adapter.save(eventLog("second", 2));
 
 		final var transactions = jdbcTemplate.queryForList("""
-			SELECT * FROM trz_event_log
+			SELECT * FROM trz_method_log
 			WHERE trz_event_id = ? AND sequence_number = ?
 			ORDER BY method_sequence_number
 			""", ORIGINAL_ID, "01");
@@ -111,6 +135,9 @@ class EventExecutionLogPersistenceAdapterTest {
 			.serviceCode(EventServiceCode.ANALYSIS)
 			.eventName("collectData")
 			.methodSignature("CollectService.collectData()")
+			.methodSequenceNumber("01")
+			.spanId(UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"))
+			.retryAttempt(0)
 			.status(EventExecutionStatus.FAILED)
 			.startedAt(STARTED_AT)
 			.completedAt(COMPLETED_AT)
@@ -118,7 +145,7 @@ class EventExecutionLogPersistenceAdapterTest {
 			.failure(failure)
 			.build());
 
-		assertThat(transaction()).containsEntry("EXECUTION_STATUS", "FAILED");
+		assertThat(method()).containsEntry("EXECUTION_STATUS", "FAILED");
 		final Map<String, Object> savedFailure = jdbcTemplate.queryForMap(
 			"""
 				SELECT * FROM error_trz_log
@@ -138,6 +165,28 @@ class EventExecutionLogPersistenceAdapterTest {
 	}
 
 	@Test
+	void 거래_UUID와_일시가_같은_오류_상세는_최초_한_건만_저장한다() {
+		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
+		final EventFailureDetail failure = EventFailureDetail.builder()
+			.errorCode("TEST00001")
+			.exceptionType(IllegalStateException.class.getName())
+			.errorMessage("동일한 실행 실패")
+			.stackTrace("same stack trace")
+			.build();
+
+		adapter.save(failedEventLog(TRANSACTION_EVENT_ID, "firstFailure", failure));
+		adapter.save(failedEventLog(NEXT_TRANSACTION_EVENT_ID, "secondFailure", failure));
+
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_event_log", Long.class)).isEqualTo(2L);
+		assertThat(jdbcTemplate.queryForObject(
+			"SELECT COUNT(*) FROM trz_method_log WHERE execution_status = 'FAILED'", Long.class)).isEqualTo(2L);
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM error_trz_log", Long.class)).isEqualTo(1L);
+		assertThat(jdbcTemplate.queryForMap("SELECT * FROM error_trz_log"))
+			.containsEntry("SEQUENCE_NUMBER", "01")
+			.containsEntry("ERROR_MESSAGE", "동일한 실행 실패");
+	}
+
+	@Test
 	void 후속_거래는_원거래가_없으면_저장하지_않는다() {
 		final EventExecutionLog transaction = eventLog("collect");
 
@@ -147,43 +196,73 @@ class EventExecutionLogPersistenceAdapterTest {
 
 		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM org_event_log", Long.class)).isZero();
 		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_event_log", Long.class)).isZero();
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_method_log", Long.class)).isZero();
 	}
 
 	@Test
 	void 한_트랜잭션의_메서드_호출은_최대_99개까지_저장한다() {
 		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
 		for (int sequence = 1; sequence <= 99; sequence++) {
-			adapter.save(eventLog("method" + sequence));
+			adapter.save(eventLog("method" + sequence, sequence));
 		}
 
 		assertThatThrownBy(() -> adapter.save(
-			eventLog("method100")))
+			eventLog("method100", 100)))
 			.isInstanceOf(EventLogException.class)
-			.hasFieldOrPropertyWithValue("code", "EVLG00002");
+			.hasMessageContaining("메서드");
 		assertThat(jdbcTemplate.queryForObject(
-			"SELECT COUNT(*) FROM trz_event_log WHERE sequence_number = '01'", Long.class)).isEqualTo(99L);
+			"SELECT COUNT(*) FROM trz_method_log WHERE sequence_number = '01'", Long.class)).isEqualTo(99L);
 	}
 
-	private Map<String, Object> transaction() {
+	private Map<String, Object> method() {
 		return jdbcTemplate.queryForMap(
 			"""
-				SELECT * FROM trz_event_log
+				SELECT * FROM trz_method_log
 				WHERE trz_event_id = ? AND trz_tr_dt = ? AND trz_tr_tm = ?
 				  AND sequence_number = ? AND method_sequence_number = ?
 				""", ORIGINAL_ID, "20260810", "12000012", "01", "01");
 	}
 
 	private EventExecutionLog eventLog(final String eventName) {
+		return eventLog(eventName, 1);
+	}
+
+	private EventExecutionLog eventLog(final String eventName, final int sequence) {
 		return EventExecutionLog.builder()
 			.orgEventId(ORIGINAL_EVENT_ID)
 			.trzEventId(TRANSACTION_EVENT_ID)
 			.serviceCode(EventServiceCode.ANALYSIS)
 			.eventName(eventName)
 			.methodSignature(eventName + "()")
+			.methodSequenceNumber("%02d".formatted(sequence))
+			.spanId(UUID.nameUUIDFromBytes(eventName.getBytes()))
+			.retryAttempt(0)
 			.status(EventExecutionStatus.SUCCESS)
 			.startedAt(STARTED_AT)
 			.completedAt(COMPLETED_AT)
 			.elapsedMilliseconds(1000L)
+			.build();
+	}
+
+	private EventExecutionLog failedEventLog(
+		final String transactionEventId,
+		final String eventName,
+		final EventFailureDetail failure
+	) {
+		return EventExecutionLog.builder()
+			.orgEventId(ORIGINAL_EVENT_ID)
+			.trzEventId(transactionEventId)
+			.serviceCode(EventServiceCode.ANALYSIS)
+			.eventName(eventName)
+			.methodSignature(eventName + "()")
+			.methodSequenceNumber("01")
+			.spanId(UUID.nameUUIDFromBytes(eventName.getBytes()))
+			.retryAttempt(0)
+			.status(EventExecutionStatus.FAILED)
+			.startedAt(STARTED_AT)
+			.completedAt(COMPLETED_AT)
+			.elapsedMilliseconds(1000L)
+			.failure(failure)
 			.build();
 	}
 

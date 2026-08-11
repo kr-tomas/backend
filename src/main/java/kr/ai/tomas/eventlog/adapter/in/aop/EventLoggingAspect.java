@@ -4,6 +4,7 @@ import java.lang.reflect.Method;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.CompletionStage;
 
@@ -19,7 +20,11 @@ import org.springframework.stereotype.Component;
 import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.event.EventTraceContext;
+import kr.ai.tomas.common.event.TraceableEvent;
+import kr.ai.tomas.common.retry.RetryAttemptContext;
+import kr.ai.tomas.eventlog.adapter.in.aop.EventInvocationTracker.EventInvocationMetadata;
 import kr.ai.tomas.eventlog.application.command.RecordEventExecutionCommand;
+import kr.ai.tomas.eventlog.application.command.PrepareEventTransactionCommand;
 import kr.ai.tomas.eventlog.application.port.in.RecordEventExecutionUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +37,7 @@ import lombok.extern.slf4j.Slf4j;
 public class EventLoggingAspect {
 	private final RecordEventExecutionUseCase recordEventExecutionUseCase;
 	private final EventTraceContext eventTraceContext;
+	private final EventInvocationTracker invocationTracker;
 	private final Clock clock;
 
 	/** 추적 대상 이벤트의 성공 또는 실패 실행 이력을 저장합니다. */
@@ -43,11 +49,22 @@ public class EventLoggingAspect {
 	/** 조회한 이벤트 추적 설정으로 대상 실행의 성공 또는 실패 이력을 저장합니다. */
 	Object log(final ProceedingJoinPoint joinPoint, final EventTracked eventTracked) throws Throwable {
 		final EventTrace trace = eventTraceContext.current();
-		final EventInvocation invocation = new EventInvocation(joinPoint, eventTracked, trace, Instant.now(clock));
+		final EventInvocationMetadata metadata;
+		try {
+			metadata = invocationTracker.begin(trace);
+		} catch (final RuntimeException loggingException) {
+			log.error("Event invocation tracking failed. orgEventId={}, trzEventId={}, method={}",
+				trace.orgEventId(), trace.trzEventId(), joinPoint.getSignature().toShortString(), loggingException);
+			return joinPoint.proceed();
+		}
+		final EventInvocation invocation = new EventInvocation(
+			joinPoint, eventTracked, trace, metadata, eventName(joinPoint), RetryAttemptContext.current(),
+			Instant.now(clock));
 		logTraceContextStarted(invocation);
 		if (trace.trzEventSequence() == 1) {
 			prepareOriginalSafely(trace);
 		}
+		prepareTransactionSafely(invocation);
 		try {
 			final Object result = joinPoint.proceed();
 			if (result instanceof CompletionStage<?> completionStage) {
@@ -59,7 +76,35 @@ public class EventLoggingAspect {
 		} catch (final Throwable throwable) {
 			recordSafely(command(invocation), throwable);
 			throw throwable;
+		} finally {
+			invocationTracker.end();
 		}
+	}
+
+	/** 메서드 완료 순서와 무관하게 거래 이벤트 대표 정보를 진입 시점에 준비합니다. */
+	private void prepareTransactionSafely(final EventInvocation invocation) {
+		try {
+			recordEventExecutionUseCase.prepareTransaction(PrepareEventTransactionCommand.builder()
+				.trace(invocation.trace())
+				.serviceCode(invocation.eventTracked().serviceCode())
+				.eventName(invocation.eventName())
+				.startedAt(invocation.startedAt())
+				.build());
+		} catch (final RuntimeException loggingException) {
+			log.error("Transaction event log preparation failed. orgEventId={}, trzEventId={}",
+				invocation.trace().orgEventId(), invocation.trace().trzEventId(), loggingException);
+		}
+	}
+
+	/** 이벤트 인자가 있으면 실제 이벤트 타입을, 없으면 진입 메서드명을 반환합니다. */
+	private String eventName(final ProceedingJoinPoint joinPoint) {
+		final Object[] arguments = joinPoint.getArgs();
+		return Arrays.stream(arguments == null ? new Object[0] : arguments)
+			.filter(TraceableEvent.class::isInstance)
+			.map(Object::getClass)
+			.map(Class::getSimpleName)
+			.findFirst()
+			.orElseGet(() -> joinPoint.getSignature().getName());
 	}
 
 	/** Common Event가 구성한 현재 추적 컨텍스트를 이벤트 로깅 경계에서 기록합니다. */
@@ -94,8 +139,12 @@ public class EventLoggingAspect {
 		return RecordEventExecutionCommand.builder()
 			.trace(invocation.trace())
 			.serviceCode(invocation.eventTracked().serviceCode())
-			.eventName(invocation.joinPoint().getSignature().getName())
+			.eventName(invocation.eventName())
 			.methodSignature(invocation.joinPoint().getSignature().toLongString())
+			.methodSequenceNumber(invocation.metadata().methodSequenceNumber())
+			.spanId(invocation.metadata().spanId())
+			.parentSpanId(invocation.metadata().parentSpanId())
+			.retryAttempt(invocation.retryAttempt())
 			.startedAt(invocation.startedAt())
 			.completedAt(completedAt)
 			.elapsedMilliseconds(Duration.between(invocation.startedAt(), completedAt).toMillis())
@@ -121,6 +170,9 @@ public class EventLoggingAspect {
 		ProceedingJoinPoint joinPoint,
 		EventTracked eventTracked,
 		EventTrace trace,
+		EventInvocationMetadata metadata,
+		String eventName,
+		int retryAttempt,
 		Instant startedAt
 	) {
 	}

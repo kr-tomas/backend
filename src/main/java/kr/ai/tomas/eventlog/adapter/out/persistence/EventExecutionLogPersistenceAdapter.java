@@ -11,10 +11,13 @@ import kr.ai.tomas.eventlog.adapter.out.persistence.entity.OrgEventLogEntity;
 import kr.ai.tomas.eventlog.adapter.out.persistence.entity.OrgEventLogId;
 import kr.ai.tomas.eventlog.adapter.out.persistence.entity.TrzEventLogEntity;
 import kr.ai.tomas.eventlog.adapter.out.persistence.entity.TrzEventLogId;
+import kr.ai.tomas.eventlog.adapter.out.persistence.entity.TrzMethodLogEntity;
+import kr.ai.tomas.eventlog.adapter.out.persistence.entity.TrzMethodLogId;
 import kr.ai.tomas.eventlog.adapter.out.persistence.repository.OrgEventLogJpaRepository;
-import kr.ai.tomas.eventlog.adapter.out.persistence.repository.TrzEventLogLookupKey;
+import kr.ai.tomas.eventlog.adapter.out.persistence.repository.ErrorTrzLogJpaRepository;
 import kr.ai.tomas.eventlog.adapter.out.persistence.repository.TrzEventLogJpaRepository;
 import kr.ai.tomas.eventlog.application.port.out.EventExecutionLogPort;
+import kr.ai.tomas.eventlog.application.command.PrepareEventTransactionCommand;
 import kr.ai.tomas.eventlog.domain.EventExecutionLog;
 import kr.ai.tomas.eventlog.domain.EventIdentifierParts;
 import kr.ai.tomas.eventlog.domain.exception.EventLogException;
@@ -27,11 +30,31 @@ public class EventExecutionLogPersistenceAdapter implements EventExecutionLogPor
 
 	private final OrgEventLogJpaRepository orgEventLogRepository;
 	private final TrzEventLogJpaRepository trzEventLogRepository;
+	private final ErrorTrzLogJpaRepository errorTrzLogRepository;
 
 	@Override
 	public void saveOriginal(final EventTrace trace) {
 		final EventIdentifierParts originalParts = EventIdentifierParts.from(trace.orgEventId());
 		findOrCreateOriginal(originalParts);
+		orgEventLogRepository.flush();
+	}
+
+	@Override
+	public void saveTransaction(final PrepareEventTransactionCommand command) {
+		final EventIdentifierParts originalParts = EventIdentifierParts.from(command.trace().orgEventId());
+		final EventIdentifierParts transactionParts = EventIdentifierParts.from(command.trace().trzEventId());
+		final OrgEventLogEntity original = orgEventLogRepository.findById(toOriginalId(originalParts))
+			.orElseThrow(() -> new EventLogException(ORIGINAL_EVENT_LOG_NOT_FOUND));
+		final TrzEventLogId transactionId = toTransactionId(transactionParts);
+		if (!trzEventLogRepository.existsById(transactionId)) {
+			original.addTransaction(TrzEventLogEntity.builder()
+				.id(transactionId)
+				.transactionServiceCode(transactionParts.serviceCode())
+				.serviceCode(command.serviceCode().getCode())
+				.eventName(command.eventName())
+				.startedAt(command.startedAt())
+				.build());
+		}
 		orgEventLogRepository.flush();
 	}
 
@@ -42,10 +65,13 @@ public class EventExecutionLogPersistenceAdapter implements EventExecutionLogPor
 		final OrgEventLogId originalId = toOriginalId(originalParts);
 		final OrgEventLogEntity original = orgEventLogRepository.findById(originalId)
 			.orElseThrow(() -> new EventLogException(ORIGINAL_EVENT_LOG_NOT_FOUND));
-		final TrzEventLogEntity transaction = toTransactionEntity(log, transactionParts);
-		original.addTransaction(transaction);
-		if (log.failure() != null) {
-			transaction.attachError(ErrorTrzLogEntity.builder()
+		final TrzEventLogId transactionId = toTransactionId(transactionParts);
+		final TrzEventLogEntity transaction = trzEventLogRepository.findById(transactionId)
+			.orElseGet(() -> createTransaction(log, transactionParts, original, transactionId));
+		final TrzMethodLogEntity method = toMethodEntity(log, transactionParts);
+		transaction.addMethod(method);
+		if (log.failure() != null && !hasRecordedError(transactionParts)) {
+			method.attachError(ErrorTrzLogEntity.builder()
 				.errorCode(log.failure().errorCode())
 				.exceptionType(log.failure().exceptionType())
 				.errorMessage(log.failure().errorMessage())
@@ -53,6 +79,12 @@ public class EventExecutionLogPersistenceAdapter implements EventExecutionLogPor
 				.build());
 		}
 		orgEventLogRepository.flush();
+	}
+
+	/** 거래 UUID와 최초 거래 일시가 같은 오류 상세가 이미 저장되었는지 확인합니다. */
+	private boolean hasRecordedError(final EventIdentifierParts parts) {
+		return errorTrzLogRepository.existsByIdTransactionEventIdAndIdTransactionDateAndIdTransactionTime(
+			parts.id(), parts.transactionDate(), parts.transactionTime());
 	}
 
 	/** 원거래 로그를 조회하고 없으면 생성합니다. */
@@ -83,24 +115,49 @@ public class EventExecutionLogPersistenceAdapter implements EventExecutionLogPor
 			.build();
 	}
 
-	/** 실행 로그를 거래 이벤트 엔티티로 변환합니다. */
-	private TrzEventLogEntity toTransactionEntity(
+	/** 최초 메서드 실행에서 거래 이벤트를 생성합니다. */
+	private TrzEventLogEntity createTransaction(
 		final EventExecutionLog log,
-		final EventIdentifierParts parts
+		final EventIdentifierParts parts,
+		final OrgEventLogEntity original,
+		final TrzEventLogId id
 	) {
-		final String methodSequenceNumber = nextMethodSequenceNumber(parts);
-		return TrzEventLogEntity.builder()
-			.id(TrzEventLogId.builder()
+		final TrzEventLogEntity transaction = TrzEventLogEntity.builder()
+			.id(id)
+			.transactionServiceCode(parts.serviceCode())
+			.serviceCode(log.serviceCode().getCode())
+			.eventName(log.eventName())
+			.startedAt(log.startedAt())
+			.build();
+		original.addTransaction(transaction);
+		return transaction;
+	}
+
+	private TrzEventLogId toTransactionId(final EventIdentifierParts parts) {
+		return TrzEventLogId.builder()
 				.transactionEventId(parts.id())
 				.transactionDate(parts.transactionDate())
 				.transactionTime(parts.transactionTime())
 				.sequenceNumber(parts.sequenceNumber())
-				.methodSequenceNumber(methodSequenceNumber)
+				.build();
+	}
+
+	/** 실행 로그를 거래 이벤트 하위의 메서드 실행 엔티티로 변환합니다. */
+	private TrzMethodLogEntity toMethodEntity(final EventExecutionLog log, final EventIdentifierParts parts) {
+		validateMethodSequence(log.methodSequenceNumber());
+		return TrzMethodLogEntity.builder()
+			.id(TrzMethodLogId.builder()
+				.transactionEventId(parts.id())
+				.transactionDate(parts.transactionDate())
+				.transactionTime(parts.transactionTime())
+				.sequenceNumber(parts.sequenceNumber())
+				.methodSequenceNumber(log.methodSequenceNumber())
 				.build())
-			.transactionServiceCode(parts.serviceCode())
 			.serviceCode(log.serviceCode().getCode())
-			.eventName(log.eventName())
 			.methodSignature(log.methodSignature())
+			.spanId(log.spanId())
+			.parentSpanId(log.parentSpanId())
+			.retryAttempt(log.retryAttempt())
 			.status(log.status())
 			.startedAt(log.startedAt())
 			.completedAt(log.completedAt())
@@ -108,17 +165,10 @@ public class EventExecutionLogPersistenceAdapter implements EventExecutionLogPor
 			.build();
 	}
 
-	/** 동일한 트랜잭션 안에서 메서드 호출 순번을 01부터 99까지 증가시킵니다. */
-	private String nextMethodSequenceNumber(final EventIdentifierParts parts) {
-		final int currentSequence = trzEventLogRepository.findMaxMethodSequenceNumber(
-			new TrzEventLogLookupKey(
-				parts.id(), parts.transactionDate(), parts.transactionTime(), parts.sequenceNumber()))
-			.map(Integer::parseInt)
-			.orElse(0);
-		final int nextSequence = currentSequence + 1;
-		if (nextSequence > MAX_METHOD_SEQUENCE) {
+	private void validateMethodSequence(final String methodSequenceNumber) {
+		final int sequence = Integer.parseInt(methodSequenceNumber);
+		if (sequence < 1 || sequence > MAX_METHOD_SEQUENCE) {
 			throw new EventLogException(METHOD_SEQUENCE_EXCEEDED);
 		}
-		return "%02d".formatted(nextSequence);
 	}
 }

@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ErrorTrzLogEntity {
 	@EmbeddedId
-	private TrzEventLogId id;
+	private TrzMethodLogId id;
 
 	@MapsId
 	@OneToOne(fetch = FetchType.LAZY, optional = false)
@@ -36,7 +36,7 @@ public class ErrorTrzLogEntity {
 		@JoinColumn(name = "method_sequence_number", referencedColumnName = "method_sequence_number", nullable = false,
 			columnDefinition = "CHAR(2)")
 	})
-	private TrzEventLogEntity transaction;
+	private TrzMethodLogEntity method;
 
 	@Column(name = "error_code", nullable = false, columnDefinition = "CHAR(9)")
 	private String errorCode;
@@ -64,9 +64,9 @@ public class ErrorTrzLogEntity {
 		this.stackTrace = stackTrace;
 	}
 
-	/** 거래 이벤트를 연결합니다. */
-	void attachTo(final TrzEventLogEntity transaction) {
-		this.transaction = transaction;
-		this.id = transaction.getId();
+	/** 실패한 메서드 실행을 연결합니다. */
+	void attachTo(final TrzMethodLogEntity method) {
+		this.method = method;
+		this.id = method.getId();
 	}
 }

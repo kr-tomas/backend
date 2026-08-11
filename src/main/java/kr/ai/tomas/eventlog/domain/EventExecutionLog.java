@@ -1,6 +1,7 @@
 package kr.ai.tomas.eventlog.domain;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import kr.ai.tomas.common.event.EventServiceCode;
 import lombok.Builder;
@@ -12,6 +13,10 @@ public record EventExecutionLog(
 	EventServiceCode serviceCode,
 	String eventName,
 	String methodSignature,
+	String methodSequenceNumber,
+	UUID spanId,
+	UUID parentSpanId,
+	int retryAttempt,
 	EventExecutionStatus status,
 	Instant startedAt,
 	Instant completedAt,

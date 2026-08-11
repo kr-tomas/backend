@@ -1,6 +1,7 @@
 package kr.ai.tomas.eventlog.application.command;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTrace;
@@ -13,6 +14,10 @@ public record RecordEventExecutionCommand(
 	EventServiceCode serviceCode,
 	String eventName,
 	String methodSignature,
+	String methodSequenceNumber,
+	UUID spanId,
+	UUID parentSpanId,
+	int retryAttempt,
 	Instant startedAt,
 	Instant completedAt,
 	long elapsedMilliseconds

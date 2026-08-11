@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -13,6 +14,7 @@ import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.exception.GlobalException;
 import kr.ai.tomas.eventlog.application.command.RecordEventExecutionCommand;
+import kr.ai.tomas.eventlog.application.command.PrepareEventTransactionCommand;
 import kr.ai.tomas.eventlog.application.port.out.EventExecutionLogPort;
 import kr.ai.tomas.eventlog.domain.EventExecutionLog;
 import kr.ai.tomas.eventlog.domain.EventExecutionStatus;
@@ -30,6 +32,22 @@ class RecordEventExecutionServiceTest {
 		service.prepareOriginal(trace);
 
 		verify(port).saveOriginal(trace);
+	}
+
+	@Test
+	void 거래_이벤트_준비를_저장_포트에_전달한다() {
+		final EventExecutionLogPort port = mock(EventExecutionLogPort.class);
+		final RecordEventExecutionService service = new RecordEventExecutionService(port);
+		final PrepareEventTransactionCommand command = PrepareEventTransactionCommand.builder()
+			.trace(trace())
+			.serviceCode(EventServiceCode.ANALYSIS)
+			.eventName("RequestedEvent")
+			.startedAt(STARTED_AT)
+			.build();
+
+		service.prepareTransaction(command);
+
+		verify(port).saveTransaction(command);
 	}
 
 	@Test
@@ -83,6 +101,9 @@ class RecordEventExecutionServiceTest {
 			.serviceCode(EventServiceCode.ANALYSIS)
 			.eventName("findReferenceRates")
 			.methodSignature("FindReferenceRatesService.findReferenceRates()")
+			.methodSequenceNumber("01")
+			.spanId(UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"))
+			.retryAttempt(0)
 			.startedAt(STARTED_AT)
 			.completedAt(COMPLETED_AT)
 			.elapsedMilliseconds(1000L)

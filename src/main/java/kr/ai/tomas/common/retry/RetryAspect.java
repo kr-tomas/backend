@@ -55,7 +55,7 @@ public class RetryAspect {
 		int retryNumber = 0;
 		while (true) {
 			try {
-				return joinPoint.proceed();
+				return proceedWithAttempt(joinPoint, retryNumber);
 			} catch (final Throwable throwable) {
 				if (isRetryExhausted(retryNumber, retry) || !isRetryable(throwable, retry)) {
 					logFinalFailure(new RetryAttempt(joinPoint, retry, retryNumber, 0L, throwable));
@@ -93,7 +93,8 @@ public class RetryAspect {
 		int retryNumber = 0;
 		while (true) {
 			try {
-				final Object result = proceedWithContext(request.joinPoint(), request.contextSnapshot());
+				final Object result = proceedWithContext(
+					request.joinPoint(), request.contextSnapshot(), retryNumber);
 				return ((CompletableFuture<?>)result).join();
 			} catch (final Throwable throwable) {
 				if (isRetryExhausted(retryNumber, request.retry()) || !isRetryable(throwable, request.retry())) {
@@ -109,9 +110,23 @@ public class RetryAspect {
 	}
 
 	/** 비동기 작업 스레드에 호출 시점의 컨텍스트를 전파합니다. */
-	private Object proceedWithContext(final ProceedingJoinPoint joinPoint, final Object contextSnapshot)
+	private Object proceedWithContext(
+		final ProceedingJoinPoint joinPoint,
+		final Object contextSnapshot,
+		final int retryNumber
+	)
 		throws Throwable {
-		return retryContextPropagator.proceed(contextSnapshot, joinPoint::proceed);
+		return retryContextPropagator.proceed(contextSnapshot, () -> proceedWithAttempt(joinPoint, retryNumber));
+	}
+
+	/** AOP 내부 실행에 현재 재시도 번호를 노출합니다. */
+	private Object proceedWithAttempt(final ProceedingJoinPoint joinPoint, final int retryNumber) throws Throwable {
+		RetryAttemptContext.push(retryNumber);
+		try {
+			return joinPoint.proceed();
+		} finally {
+			RetryAttemptContext.pop();
+		}
 	}
 
 	/** 어노테이션의 횟수와 지연 설정을 검증합니다. */

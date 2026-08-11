@@ -28,21 +28,16 @@ public class TrzEventLogId implements Serializable {
 	@Column(name = "sequence_number", nullable = false, columnDefinition = "CHAR(2)")
 	private String sequenceNumber;
 
-	@Column(name = "method_sequence_number", nullable = false, columnDefinition = "CHAR(2)")
-	private String methodSequenceNumber;
-
 	@Builder
 	public TrzEventLogId(
 		final UUID transactionEventId,
 		final String transactionDate,
 		final String transactionTime,
-		final String sequenceNumber,
-		final String methodSequenceNumber
+		final String sequenceNumber
 	) {
 		this.transactionEventId = transactionEventId;
 		this.transactionDate = transactionDate;
 		this.transactionTime = transactionTime;
 		this.sequenceNumber = sequenceNumber;
-		this.methodSequenceNumber = methodSequenceNumber;
 	}
 }

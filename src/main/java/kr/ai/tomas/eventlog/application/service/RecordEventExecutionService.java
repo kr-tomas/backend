@@ -14,6 +14,7 @@ import kr.ai.tomas.common.annotation.UseCase;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.exception.GlobalException;
 import kr.ai.tomas.eventlog.application.command.RecordEventExecutionCommand;
+import kr.ai.tomas.eventlog.application.command.PrepareEventTransactionCommand;
 import kr.ai.tomas.eventlog.application.port.in.RecordEventExecutionUseCase;
 import kr.ai.tomas.eventlog.application.port.out.EventExecutionLogPort;
 import kr.ai.tomas.eventlog.domain.EventExecutionLog;
@@ -31,6 +32,13 @@ public class RecordEventExecutionService implements RecordEventExecutionUseCase 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void prepareOriginal(final EventTrace trace) {
 		eventExecutionLogPort.saveOriginal(trace);
+	}
+
+	@Override
+	@Async(EVENT_LOG_TASK_EXECUTOR)
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void prepareTransaction(final PrepareEventTransactionCommand command) {
+		eventExecutionLogPort.saveTransaction(command);
 	}
 
 	@Override
@@ -64,6 +72,10 @@ public class RecordEventExecutionService implements RecordEventExecutionUseCase 
 			.serviceCode(command.serviceCode())
 			.eventName(command.eventName())
 			.methodSignature(command.methodSignature())
+			.methodSequenceNumber(command.methodSequenceNumber())
+			.spanId(command.spanId())
+			.parentSpanId(command.parentSpanId())
+			.retryAttempt(command.retryAttempt())
 			.status(record.status())
 			.startedAt(command.startedAt())
 			.completedAt(command.completedAt())

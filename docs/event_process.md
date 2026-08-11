@@ -217,7 +217,7 @@ sequenceDiagram
 
 `publishAsync()`는 최초 호출 이후 최대 5회까지만 재시도한다. 포트폴리오 리포트처럼 외부 거래 호출 횟수에 제한이 필요한 작업에 사용한다. 최종 전달이 우선인 작업은 `publishAsyncUnlimited()`를 사용하며, 무제한 재시도는 API 응답 스레드를 영구 점유하지 않도록 `ASYNC`에서만 허용한다.
 
-`RetryAspect`가 `EventLoggingAspect`보다 먼저 실행되므로 각 재시도는 이벤트 로깅 AOP를 다시 통과한다. 모든 실패 시도와 최종 성공 또는 실패는 동일한 거래 이벤트 ID 아래 `method_sequence_number`가 증가한 별도의 `trz_event_log` 행으로 저장한다.
+`RetryAspect`가 `EventLoggingAspect`보다 먼저 실행되므로 각 재시도는 이벤트 로깅 AOP를 다시 통과한다. 모든 실패 시도와 최종 성공 또는 실패는 동일한 거래 이벤트 아래 별도의 `trz_method_log` 행으로 저장하며, `retry_attempt`는 최초 시도 `0`부터 증가한다.
 
 ---
 
@@ -228,30 +228,71 @@ sequenceDiagram
 ```mermaid
 erDiagram
     ORG_EVENT_LOG ||--o{ TRZ_EVENT_LOG : contains
-    TRZ_EVENT_LOG ||--o| ERROR_TRZ_LOG : has
+    TRZ_EVENT_LOG ||--o{ TRZ_METHOD_LOG : executes
+    TRZ_METHOD_LOG ||--o| ERROR_TRZ_LOG : has
 ```
 
 ### 7.1 저장 관계
 
 - `org_event_log`: 이벤트 체인의 원거래 정보
-- `trz_event_log`: 이벤트 단계와 메서드 실행 정보
-- `error_trz_log`: 실패한 메서드 실행의 오류 상세
+- `trz_event_log`: 시퀀스별 이벤트 단계와 처리 서비스 정보
+- `trz_method_log`: 메서드 호출 순서, span, 재시도와 실행 결과
+- `error_trz_log`: 동일 거래 UUID·일자·시간에서 최초로 발생한 오류 상세
 
 관계는 다음과 같다.
 
 ```text
 org_event_id 1 ── N trz_event_id
-trz_event_id 1 ── 0..1 error_trz_log
+trz_event_id 1 ── N trz_method_log
+trz_method_log 1 ── 0..1 error_trz_log
 ```
 
 ### 7.2 이벤트 순번과 메서드 순번
 
 - 이벤트 단계는 `trzEventId`의 마지막 두 자리로 구분한다.
-- 동일 트랜잭션 안의 함수 호출 및 재시도는 `method_sequence_number`로 구분한다.
+- 동일 거래 이벤트 안의 함수 호출 및 재시도는 호출 진입 시 발급한 `method_sequence_number`로 구분한다.
 - `method_sequence_number`는 `01`부터 `99`까지 증가한다.
 - 재시도마다 동일한 원거래·트랜잭션 ID를 유지하고 메서드 순번을 증가시킨다.
+- `span_id`, `parent_span_id`로 중첩 호출을 복원하고, `retry_attempt`로 최초 호출과 재시도를 구분한다.
+- `event_name`은 이벤트 인자가 있으면 실제 이벤트 클래스명을 저장하고, 없으면 진입 메서드명을 저장한다.
 
-### 7.3 비동기 로그
+### 7.3 오류 상세 중복 방지
+
+오류 상세의 중복 여부는 다음 세 컬럼으로 판단한다.
+
+| 컬럼 | 의미 |
+| --- | --- |
+| `TRZ_EVENT_ID` | 원거래부터 공유하는 이벤트 UUID |
+| `TRZ_TR_DT` | 거래가 최초로 시작된 일자 |
+| `TRZ_TR_TM` | 거래가 최초로 시작된 시각 |
+
+`SEQUENCE_NUMBER`와 `METHOD_SEQUENCE_NUMBER`가 달라도 위 세 값이 같으면 동일 거래에서 파생된 중복 오류로 처리한다.
+
+```mermaid
+flowchart TD
+    A["메서드 실행 실패"] --> B["trz_method_log에 FAILED 저장"]
+    B --> C{"동일 TRZ_EVENT_ID + TRZ_TR_DT + TRZ_TR_TM 오류 존재?"}
+    C -->|"없음"| D["error_trz_log에 최초 오류 상세 저장"]
+    C -->|"있음"| E["error_trz_log 저장 생략"]
+```
+
+저장 결과는 다음과 같다.
+
+- 모든 실패 호출은 `trz_method_log`에 각각 `FAILED`로 저장한다.
+- `error_trz_log`에는 동일 거래에서 최초로 발생한 오류 상세 한 건만 저장한다.
+- 최초 오류를 발생시킨 `SEQUENCE_NUMBER`와 `METHOD_SEQUENCE_NUMBER`는 오류 행에 유지한다.
+- 후속 오류는 별도 상세 행을 만들지 않지만 `trz_method_log`를 통해 실패 시점, 메서드, Retry 시도 번호를 조회할 수 있다.
+- 애플리케이션의 사전 존재 여부 조회와 DB의 `uq_error_trz_log_transaction` 유니크 제약을 함께 사용한다.
+
+DB 제약 기준은 다음과 같다.
+
+```sql
+UNIQUE (trz_event_id, trz_tr_dt, trz_tr_tm)
+```
+
+예를 들어 시퀀스 `01`의 메서드 `03`과 시퀀스 `02`의 메서드 `01`이 동일 거래에서 실패하면 `trz_method_log`에는 실패 실행 두 건이 남고, `error_trz_log`에는 먼저 저장된 오류 상세 한 건만 남는다.
+
+### 7.4 비동기 로그
 
 반환값이 `CompletionStage`이면 메서드가 Future를 반환한 순간을 성공으로 기록하지 않는다. Future의 실제 완료 콜백에서 성공 또는 실패를 기록한다.
 

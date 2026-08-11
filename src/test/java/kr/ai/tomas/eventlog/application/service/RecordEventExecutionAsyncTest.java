@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.time.Instant;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -50,6 +51,9 @@ class RecordEventExecutionAsyncTest {
 			.serviceCode(EventServiceCode.EVENT_LOG)
 			.eventName("record")
 			.methodSignature("EventLog.record()")
+			.methodSequenceNumber("01")
+			.spanId(UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"))
+			.retryAttempt(0)
 			.startedAt(now)
 			.completedAt(now)
 			.elapsedMilliseconds(0L)
