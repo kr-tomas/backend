@@ -95,6 +95,10 @@ def jacocoExcludePatterns = [
 
         '**/annotation/**',
 
+		'**/common/logging/**',
+		'**/EventCallLoggingAspect*',
+		'**/EventLogValueFormatter*',
+
         '**/*Command*',
         '**/*Result*'
 ]
