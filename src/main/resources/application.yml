@@ -18,6 +18,16 @@ spring:
       enabled: true
       path: /h2
 
+email:
+  host: ${MAIL_HOST:localhost}
+  port: ${MAIL_PORT:1025}
+  username: ${MAIL_USERNAME:}
+  password: ${MAIL_PASSWORD:}
+  sender-address: ${MAIL_SENDER_ADDRESS:noreply@tomas.local}
+  sender-name: ${MAIL_SENDER_NAME:TOMAS}
+  auth: ${MAIL_SMTP_AUTH:false}
+  start-tls: ${MAIL_SMTP_START_TLS:false}
+
 new-york-fed:
   base-url: https://markets.newyorkfed.org
   path:
