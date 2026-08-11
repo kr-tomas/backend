@@ -27,8 +27,8 @@ class EventIdGeneratorTest {
 		final EventTrace second = generator.generate(EventServiceCode.REPORTING);
 
 		/* then */
-		assertThat(first.orgEventId().value()).matches("2026081003000012REPT[0-9a-f]{32}00");
-		assertThat(first.trzEventId().value()).matches("2026081003000012REPT[0-9a-f]{32}01");
+		assertThat(first.orgEventIdValue()).matches("2026081003000012REPT[0-9a-f]{32}00");
+		assertThat(first.trzEventIdValue()).matches("2026081003000012REPT[0-9a-f]{32}01");
 		assertThat(first.trzEventId().sequence()).isEqualTo(1);
 		assertThat(first.orgEventId().sequence()).isZero();
 		assertThat(first.orgEventId().isOriginal()).isTrue();
@@ -48,9 +48,10 @@ class EventIdGeneratorTest {
 
 		/* then */
 		assertThat(firstTrace.orgEventId()).isEqualTo(original.orgEventId());
-		assertThat(original.trzEventId().value()).endsWith("01");
-		assertThat(firstTrace.trzEventId().value()).endsWith("02");
-		assertThat(secondTrace.trzEventId().value()).endsWith("03");
+		assertThat(original.trzEventIdValue()).endsWith("01");
+		assertThat(firstTrace.trzEventIdValue()).endsWith("02");
+		assertThat(secondTrace.trzEventIdValue()).endsWith("03");
+		assertThat(secondTrace.trzEventSequence()).isEqualTo(3);
 		assertThat(secondTrace.trzEventId().sequence()).isEqualTo(3);
 	}
 

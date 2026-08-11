@@ -36,7 +36,7 @@ public class CreatePortfolioReportService implements CreatePortfolioReportUseCas
 	public PortfolioReportResult createPortfolioReport(final String brokerCode, final int accountSequence) {
 		final Instant requestedAt = Instant.now(clock);
 		final EventTrace trace = eventTraceContext.current();
-		final String requestId = trace.orgEventId().value();
+		final String requestId = trace.orgEventIdValue();
 		log.info("Publishing portfolio report request. orgEventId={}, trzEventId={}, requestId={}, broker={}, "
 				+ "accountSequence={}", trace.orgEventId(), trace.trzEventId(), requestId, brokerCode, accountSequence);
 

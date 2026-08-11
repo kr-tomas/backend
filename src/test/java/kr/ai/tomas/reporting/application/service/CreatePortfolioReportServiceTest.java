@@ -33,8 +33,8 @@ class CreatePortfolioReportServiceTest {
 		doAnswer(invocation -> {
 			final PortfolioDataRequestedEvent event = invocation.getArgument(0);
 			registry.complete(event.requestId(), PortfolioReportResult.builder()
-				.orgEventId(event.trace().orgEventId().value())
-				.trzEventId(event.trace().trzEventId().value())
+				.orgEventId(event.traceOrgEventIdValue())
+				.trzEventId(event.traceTrzEventIdValue())
 				.reportId("20260810-120000-TOSS-1234567890")
 				.markdownFileName("portfolio.md")
 				.pdfFileName("portfolio.pdf")

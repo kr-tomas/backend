@@ -23,8 +23,10 @@ public record EventTrace(EventId orgEventId, EventId trzEventId) {
 		if (trzEventId.isOriginal()) {
 			throw new EventException(TRANSACTION_EVENT_ID_INVALID);
 		}
-		final String eventPrefix = orgEventId.value().substring(0, orgEventId.value().length() - SEQUENCE_LENGTH);
-		final String tracePrefix = trzEventId.value().substring(0, trzEventId.value().length() - SEQUENCE_LENGTH);
+		final String orgEventIdValue = orgEventId.value();
+		final String trzEventIdValue = trzEventId.value();
+		final String eventPrefix = orgEventIdValue.substring(0, orgEventIdValue.length() - SEQUENCE_LENGTH);
+		final String tracePrefix = trzEventIdValue.substring(0, trzEventIdValue.length() - SEQUENCE_LENGTH);
 		if (!eventPrefix.equals(tracePrefix)) {
 			throw new EventException(EVENT_TRACE_MISMATCH);
 		}
@@ -47,5 +49,20 @@ public record EventTrace(EventId orgEventId, EventId trzEventId) {
 	 */
 	public EventTrace next() {
 		return new EventTrace(orgEventId, trzEventId.next());
+	}
+
+	/** 원본 이벤트 ID 문자열을 반환합니다. */
+	public String orgEventIdValue() {
+		return orgEventId.value();
+	}
+
+	/** 현재 트랜잭션 이벤트 ID 문자열을 반환합니다. */
+	public String trzEventIdValue() {
+		return trzEventId.value();
+	}
+
+	/** 현재 트랜잭션 이벤트 순번을 반환합니다. */
+	public int trzEventSequence() {
+		return trzEventId.sequence();
 	}
 }

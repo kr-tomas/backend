@@ -63,7 +63,7 @@ class GenerateMacroeconomicReportEventListenerTest {
 		verify(pdfPort).convert(argThat((MarkdownFileName name) -> name.value().equals(markdownName)));
 		assertThat(registry.find(reportId)).get()
 			.extracting("orgEventId", "trzEventId", "pdfSizeInBytes")
-			.containsExactly(trace.orgEventId().value(), trace.trzEventId().value(), 4096L);
+			.containsExactly(trace.orgEventIdValue(), trace.trzEventIdValue(), 4096L);
 		log.info("Generated report documents verified. markdownFileName={}", markdownName);
 	}
 }

@@ -58,7 +58,7 @@ public class CollectPortfolioDataEventListener {
 	public PortfolioDataCollectedEvent collect(final PortfolioDataRequestedEvent event) {
 		final Broker broker = Broker.from(event.broker().code());
 		log.info("Collecting portfolio data. orgEventId={}, trzEventId={}, requestId={}, broker={}, accountSequence={}",
-			event.trace().orgEventId(), event.trace().trzEventId(), event.requestId(), broker.code(),
+			event.traceOrgEventId(), event.traceTrzEventId(), event.requestId(), broker.code(),
 			event.accountSequence());
 		final BrokerAccount account = findAccountsUseCase.findAccounts(new FindAccountsCommand(broker))
 			.account().stream()
@@ -87,7 +87,7 @@ public class CollectPortfolioDataEventListener {
 			.holdings(holdings.items().stream().map(this::toSnapshot).toList())
 			.build();
 		log.info("Portfolio data collected. orgEventId={}, trzEventId={}, reportId={}, broker={}, holdingCount={}",
-			result.trace().orgEventId(), result.trace().trzEventId(), result.reportId(), result.broker().code(),
+			result.traceOrgEventId(), result.traceTrzEventId(), result.reportId(), result.broker().code(),
 			result.holdings().size());
 		return result;
 	}

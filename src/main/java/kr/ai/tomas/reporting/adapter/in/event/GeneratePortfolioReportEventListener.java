@@ -46,7 +46,7 @@ public class GeneratePortfolioReportEventListener {
 		final String markdownFileName = event.reportId() + ".md";
 		final PortfolioReportStrategy strategy = strategyRegistry.resolve(event.broker());
 		log.info("Generating portfolio report. orgEventId={}, trzEventId={}, reportId={}, broker={}, holdingCount={}",
-			event.trace().orgEventId(), event.trace().trzEventId(), event.reportId(), event.broker().code(),
+			event.traceOrgEventId(), event.traceTrzEventId(), event.reportId(), event.broker().code(),
 			event.holdings().size());
 
 		final SavedMarkdownDocument markdown = markdownDocumentPort.save(
@@ -54,8 +54,8 @@ public class GeneratePortfolioReportEventListener {
 		final SavedPdfDocument pdf = markdownToPdfPort.convert(new MarkdownFileName(markdown.fileName()));
 
 		completionRegistry.complete(event.requestId(), PortfolioReportResult.builder()
-			.orgEventId(exchangeRate.trace().orgEventId().value())
-			.trzEventId(exchangeRate.trace().trzEventId().value())
+			.orgEventId(exchangeRate.traceOrgEventIdValue())
+			.trzEventId(exchangeRate.traceTrzEventIdValue())
 			.reportId(event.reportId())
 			.markdownFileName(markdown.fileName())
 			.pdfFileName(pdf.fileName())

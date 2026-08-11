@@ -47,15 +47,16 @@ public class CollectMacroeconomicDataEventListener {
 	@EventTracked(serviceCode = EventServiceCode.ANALYSIS, propagation = EventTracePropagation.NEXT)
 	public MacroeconomicDataCollectedEvent collect(final MacroeconomicDataRequestedEvent event) {
 		log.info("Collecting macroeconomic data. orgEventId={}, trzEventId={}, reportId={}, requestedAt={}",
-			event.trace().orgEventId(), event.trace().trzEventId(), event.reportId(), event.requestedAt());
+			event.traceOrgEventId(), event.traceTrzEventId(), event.reportId(), event.requestedAt());
 		final FearAndGreedIndexResult fearAndGreed = findFearAndGreedIndexUseCase.findFearAndGreedIndex();
-		final var referenceRates = findReferenceRatesUseCase.findReferenceRates().rates().stream()
+		final var referenceRateResult = findReferenceRatesUseCase.findReferenceRates();
+		final var referenceRates = referenceRateResult.rates().stream()
 			.map(this::toSnapshot)
 			.toList();
 		final MacroeconomicDataCollectedEvent result = new MacroeconomicDataCollectedEvent(
 			eventTraceContext.current(), event.reportId(), Instant.now(clock), toSnapshot(fearAndGreed), referenceRates);
 		log.info("Macroeconomic data collected. orgEventId={}, trzEventId={}, reportId={}, referenceRateCount={}, sentiment={}",
-			result.trace().orgEventId(), result.trace().trzEventId(), result.reportId(), result.referenceRates().size(),
+			result.traceOrgEventId(), result.traceTrzEventId(), result.reportId(), result.referenceRates().size(),
 			result.fearAndGreed().sentiment());
 		return result;
 	}

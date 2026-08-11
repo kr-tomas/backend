@@ -33,7 +33,7 @@ public class EventLoggingAspect {
 	public Object log(final ProceedingJoinPoint joinPoint, final EventTracked eventTracked) throws Throwable {
 		final EventTrace trace = eventTraceContext.current();
 		final Instant startedAt = Instant.now(clock);
-		if (trace.trzEventId().sequence() == 1) {
+		if (trace.trzEventSequence() == 1) {
 			prepareOriginalSafely(trace);
 		}
 		try {
@@ -85,7 +85,7 @@ public class EventLoggingAspect {
 			}
 		} catch (final RuntimeException loggingException) {
 			log.error("Event execution log storage failed. orgEventId={}, trzEventId={}, method={}",
-				command.trace().orgEventId(), command.trace().trzEventId(), command.methodSignature(), loggingException);
+				command.traceOrgEventId(), command.traceTrzEventId(), command.methodSignature(), loggingException);
 		}
 	}
 }

@@ -54,13 +54,13 @@ public class GenerateMacroeconomicReportEventListener {
 		final String markdownFileName = baseName + ".md";
 		log.info(
 			"Generating macroeconomic report documents. orgEventId={}, trzEventId={}, reportId={}, referenceRateCount={}",
-			event.trace().orgEventId(), event.trace().trzEventId(), event.reportId(), event.referenceRates().size());
+			event.traceOrgEventId(), event.traceTrzEventId(), event.reportId(), event.referenceRates().size());
 		final SavedMarkdownDocument markdown = markdownDocumentPort.save(
 			new MarkdownDocument(markdownFileName, renderMarkdown(event)));
 		final SavedPdfDocument pdf = markdownToPdfPort.convert(new MarkdownFileName(markdown.fileName()));
 		completionRegistry.complete(MacroeconomicReportResult.builder()
-			.orgEventId(event.trace().orgEventId().value())
-			.trzEventId(event.trace().trzEventId().value())
+			.orgEventId(event.traceOrgEventIdValue())
+			.trzEventId(event.traceTrzEventIdValue())
 			.reportId(event.reportId())
 			.markdownFileName(markdown.fileName())
 			.pdfFileName(pdf.fileName())
@@ -69,8 +69,8 @@ public class GenerateMacroeconomicReportEventListener {
 			.build());
 		log.info(
 			"Macroeconomic report documents generated. orgEventId={}, trzEventId={}, reportId={}, markdownFileName={}, pdfFileName={}"
-			, event.trace().orgEventId()
-			, event.trace().trzEventId()
+			, event.traceOrgEventId()
+			, event.traceTrzEventId()
 			, event.reportId()
 			, markdown.fileName()
 			, pdf.fileName());
@@ -80,8 +80,8 @@ public class GenerateMacroeconomicReportEventListener {
 	private String renderMarkdown(final MacroeconomicDataCollectedEvent event) {
 		final MarkdownTable reportInformation = MarkdownTable.of(Column.left("항목"), Column.left("내용"))
 			.row(Cell.text("생성 시각"), Cell.text(GENERATED_AT_FORMAT.format(event.collectedAt())))
-			.row(Cell.text("ORG 이벤트 ID"), Cell.code(event.trace().orgEventId()))
-			.row(Cell.text("TRZ 이벤트 ID"), Cell.code(event.trace().trzEventId()))
+			.row(Cell.text("ORG 이벤트 ID"), Cell.code(event.traceOrgEventId()))
+			.row(Cell.text("TRZ 이벤트 ID"), Cell.code(event.traceTrzEventId()))
 			.row(Cell.text("리포트 ID"), Cell.code(event.reportId()));
 		final MarkdownContent markdown = MarkdownContent.create()
 			.heading(1, "TOMAS 거시경제 리포트")

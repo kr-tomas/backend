@@ -29,8 +29,8 @@ class EventTraceAspectTest {
 		final EventTrace result = target.original();
 
 		/* then */
-		assertThat(result.orgEventId().value()).contains("REPT").endsWith("00");
-		assertThat(result.trzEventId().value()).contains("REPT").endsWith("01");
+		assertThat(result.orgEventIdValue()).contains("REPT").endsWith("00");
+		assertThat(result.trzEventIdValue()).contains("REPT").endsWith("01");
 		assertContextEmpty(context);
 	}
 
@@ -47,8 +47,12 @@ class EventTraceAspectTest {
 		final EventTrace current = target.current(new TestEvent(next));
 
 		/* then */
-		assertThat(next.orgEventId()).isEqualTo(original.trace().orgEventId());
-		assertThat(next.trzEventId().value()).endsWith("02");
+		assertThat(next.orgEventId()).isEqualTo(original.traceOrgEventId());
+		assertThat(original.traceOrgEventIdValue()).isEqualTo(next.orgEventIdValue());
+		assertThat(next.trzEventIdValue()).endsWith("02");
+		assertThat(original.traceTrzEventId()).isNotNull();
+		assertThat(original.traceTrzEventIdValue()).endsWith("01");
+		assertThat(original.traceTrzEventSequence()).isEqualTo(1);
 		assertThat(current).isEqualTo(next);
 		assertContextEmpty(context);
 	}
@@ -67,7 +71,7 @@ class EventTraceAspectTest {
 		context.pop();
 
 		/* then */
-		assertThat(created.orgEventId().value()).contains("ANLY").endsWith("00");
+		assertThat(created.orgEventIdValue()).contains("ANLY").endsWith("00");
 		assertThat(inherited).isEqualTo(originalTrace());
 		assertContextEmpty(context);
 	}

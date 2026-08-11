@@ -31,8 +31,8 @@ class CreateMacroeconomicReportServiceTest {
 		traceContext.push(trace());
 		doAnswer(invocation -> {
 			final MacroeconomicDataRequestedEvent event = invocation.getArgument(0);
-			registry.complete(new MacroeconomicReportResult(event.trace().orgEventId().value(),
-				event.trace().trzEventId().value(), event.reportId(), "macro.md", "macro.pdf", 8192L, now));
+			registry.complete(new MacroeconomicReportResult(event.traceOrgEventIdValue(),
+				event.traceTrzEventIdValue(), event.reportId(), "macro.md", "macro.pdf", 8192L, now));
 			return null;
 		}).when(publisher).publishEvent(any(Object.class));
 		final var service = new CreateMacroeconomicReportService(

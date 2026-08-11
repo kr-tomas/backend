@@ -60,8 +60,8 @@ public class RecordEventExecutionService implements RecordEventExecutionUseCase 
 		final EventFailureDetail failure
 	) {
 		return EventExecutionLog.builder()
-			.orgEventId(command.trace().orgEventId().value())
-			.trzEventId(command.trace().trzEventId().value())
+			.orgEventId(command.traceOrgEventIdValue())
+			.trzEventId(command.traceTrzEventIdValue())
 			.serviceCode(command.serviceCode())
 			.eventName(command.eventName())
 			.methodSignature(command.methodSignature())

@@ -63,8 +63,8 @@ class CollectMacroeconomicDataEventListenerTest {
 
 		/* then */
 		assertThat(result.reportId()).isEqualTo(reportId);
-		assertThat(result.trace().orgEventId()).isEqualTo(trace.orgEventId());
-		assertThat(result.trace().trzEventId().value()).endsWith("02");
+		assertThat(result.traceOrgEventId()).isEqualTo(trace.orgEventId());
+		assertThat(result.traceTrzEventIdValue()).endsWith("02");
 		assertThat(result.collectedAt()).isEqualTo(now);
 		assertThat(result.fearAndGreed().sentiment()).isEqualTo("GREED");
 		assertThat(result.referenceRates()).hasSize(3);

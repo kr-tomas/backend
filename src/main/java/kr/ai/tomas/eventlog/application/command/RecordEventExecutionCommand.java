@@ -4,6 +4,7 @@ import java.time.Instant;
 
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTrace;
+import kr.ai.tomas.common.event.TraceableEvent;
 import lombok.Builder;
 
 @Builder
@@ -15,5 +16,5 @@ public record RecordEventExecutionCommand(
 	Instant startedAt,
 	Instant completedAt,
 	long elapsedMilliseconds
-) {
+) implements TraceableEvent {
 }

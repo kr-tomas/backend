@@ -138,7 +138,7 @@ class GeneratePortfolioReportEventListenerTest {
 		verify(pdfPort).convert(argThat(fileName -> fileName.value().equals("portfolio.md")));
 		assertThat(registry.find(event.requestId())).get()
 			.extracting("orgEventId", "trzEventId", "pdfFileName", "pdfSizeInBytes")
-			.containsExactly(exchangeRate.trace().orgEventId().value(), exchangeRate.trace().trzEventId().value(),
+			.containsExactly(exchangeRate.traceOrgEventIdValue(), exchangeRate.traceTrzEventIdValue(),
 				"portfolio.pdf", 4096L);
 	}
 
