@@ -127,3 +127,48 @@ POST /api/v1/reporting/portfolio-reports
 리포트에는 전체 계좌번호, 계좌 요약, 통화별 평가 금액과 손익, 보유 종목별 평가 정보가 포함됩니다.
 보유 종목은 한국장, 미국장, 기타 시장 순서로 구분되며 각 시장별 투자 원금, 평가 금액, 누적 손익,
 오늘 손익과 합산 수익률을 함께 제공합니다. 리포트 ID와 파일명은 `날짜-시간-증권사-계좌번호` 형식을 사용합니다.
+# Reporting Hexagonal
+
+리포트 생성, PDF 저장·조회와 리포트 전달 오케스트레이션을 담당합니다.
+리포트 이메일 발송 시 reporting이 PDF를 조회한 후 email::api의
+SendEmailUseCase를 호출합니다. email 모듈은 reporting과 파일 저장 경로를
+알지 않습니다.
+
+## 리포트 이메일 발송 흐름
+
+    SendReportEmailUseCase
+        → FindReportPdfUseCase
+        → ReportPdfPort
+        → LocalReportPdfAdapter
+        → ReportPdfDocument
+        → SendEmailUseCase
+        → SMTP Adapter
+
+거시경제 리포트와 증권 계좌 리포트는 모두 리포트 ID에 .pdf를 붙인
+파일명으로 조회합니다. 이메일로 발송할 PDF는 최대 10MiB까지 허용합니다.
+
+## 리포트 이메일 발송 API
+
+local 프로필에서 생성된 리포트 PDF 이메일 발송을 비동기로 접수합니다.
+API는 실제 SMTP 발송을 기다리지 않고 HTTP 202 Accepted와 요청 식별자 및
+접수 시각을 반환합니다.
+
+```http
+POST /api/v1/reports/20260812-macroeconomic-report/email
+Content-Type: application/json
+```
+
+```json
+{
+  "email": "customer@example.com"
+}
+```
+
+```json
+{
+  "requestId": "6ff84eb4-e708-4e74-8447-e20e9ec78780",
+  "reportId": "20260812-macroeconomic-report",
+  "status": "ACCEPTED",
+  "requestedAt": "2026-08-12T03:00:00Z"
+}
+```

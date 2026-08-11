@@ -3,11 +3,14 @@ package kr.ai.tomas.email.adapter.out.smtp;
 import static kr.ai.tomas.email.domain.exception.EmailErrorCode.*;
 
 import java.io.UnsupportedEncodingException;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -50,9 +53,30 @@ public class SmtpEmailAdapter implements SendEmailPort {
 				.deliveryId(UUID.randomUUID())
 				.sentAt(Instant.now(clock))
 				.build();
-		} catch (final MessagingException | UnsupportedEncodingException | MailException exception) {
+		} catch (final MailAuthenticationException exception) {
+			throw new EmailException(EMAIL_SMTP_AUTHENTICATION_FAILED, exception);
+		} catch (final MailException exception) {
+			if (hasCause(exception, ConnectException.class)
+				|| hasCause(exception, SocketTimeoutException.class)
+			) {
+				throw new EmailException(EMAIL_SMTP_CONNECTION_FAILED, exception);
+			}
+			throw new EmailException(EMAIL_SEND_FAILED, exception);
+		} catch (final MessagingException | UnsupportedEncodingException exception) {
 			throw new EmailException(EMAIL_SEND_FAILED, exception);
 		}
+	}
+
+	/** 예외 원인 체인에 지정한 통신 예외가 있는지 확인합니다. */
+	private boolean hasCause(final Throwable throwable, final Class<? extends Throwable> causeType) {
+		Throwable current = throwable;
+		while (current != null) {
+			if (causeType.isInstance(current)) {
+				return true;
+			}
+			current = current.getCause();
+		}
+		return false;
 	}
 
 	/**

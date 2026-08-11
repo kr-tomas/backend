@@ -13,6 +13,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param senderName 발신자 표시 이름
  * @param auth SMTP 인증 사용 여부
  * @param startTls STARTTLS 사용 여부
+ * @param connectionTimeoutMillis SMTP 연결 제한 시간
+ * @param readTimeoutMillis SMTP 응답 읽기 제한 시간
+ * @param writeTimeoutMillis SMTP 데이터 전송 제한 시간
  */
 @ConfigurationProperties(prefix = "email")
 public record EmailProperties(
@@ -23,6 +26,9 @@ public record EmailProperties(
 	String senderAddress,
 	String senderName,
 	boolean auth,
-	boolean startTls
+	boolean startTls,
+	int connectionTimeoutMillis,
+	int readTimeoutMillis,
+	int writeTimeoutMillis
 ) {
 }

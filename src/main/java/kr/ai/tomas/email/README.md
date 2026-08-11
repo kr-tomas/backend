@@ -58,6 +58,9 @@ SMTP 인증정보는 저장소에 직접 기록하지 않고 환경변수로 주
 | MAIL_SENDER_NAME | TOMAS | 발신자 이름 |
 | MAIL_SMTP_AUTH | false | SMTP 인증 사용 여부 |
 | MAIL_SMTP_START_TLS | false | STARTTLS 사용 여부 |
+| MAIL_SMTP_CONNECTION_TIMEOUT_MILLIS | 5000 | SMTP 연결 제한 시간(ms) |
+| MAIL_SMTP_READ_TIMEOUT_MILLIS | 5000 | SMTP 응답 읽기 제한 시간(ms) |
+| MAIL_SMTP_WRITE_TIMEOUT_MILLIS | 5000 | SMTP 데이터 전송 제한 시간(ms) |
 
 로컬 기본값은 Mailpit 또는 MailHog처럼 1025 포트를 사용하는 개발용 SMTP 서버와 연결할 수 있습니다.
 

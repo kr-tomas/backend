@@ -28,6 +28,9 @@ public class EmailConfig {
 		final Properties mailProperties = sender.getJavaMailProperties();
 		mailProperties.put("mail.smtp.auth", properties.auth());
 		mailProperties.put("mail.smtp.starttls.enable", properties.startTls());
+		mailProperties.put("mail.smtp.connectiontimeout", properties.connectionTimeoutMillis());
+		mailProperties.put("mail.smtp.timeout", properties.readTimeoutMillis());
+		mailProperties.put("mail.smtp.writetimeout", properties.writeTimeoutMillis());
 		return sender;
 	}
 }

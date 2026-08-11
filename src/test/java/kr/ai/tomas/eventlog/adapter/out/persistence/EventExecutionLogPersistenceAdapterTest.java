@@ -102,6 +102,20 @@ class EventExecutionLogPersistenceAdapterTest {
 	}
 
 	@Test
+	void 원거래가_없으면_거래_이벤트를_준비할_수_없다() {
+		final PrepareEventTransactionCommand command = PrepareEventTransactionCommand.builder()
+			.trace(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)))
+			.serviceCode(EventServiceCode.REPORTING)
+			.eventName("ReportEmailRequestedEvent")
+			.startedAt(STARTED_AT)
+			.build();
+
+		assertThatThrownBy(() -> adapter.saveTransaction(command))
+			.isInstanceOf(EventLogException.class)
+			.hasMessageContaining("원거래");
+	}
+
+	@Test
 	void 동일한_트랜잭션의_메서드_호출_순번을_1씩_증가시킨다() {
 		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
 		adapter.save(eventLog("first", 1));

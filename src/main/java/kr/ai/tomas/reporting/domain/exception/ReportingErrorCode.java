@@ -26,7 +26,13 @@ public enum ReportingErrorCode implements GlobalErrorCode {
 	INVALID_MARKDOWN_LINK("REPT00019", "Markdown URL 링크가 올바르지 않습니다."),
 	INVALID_MARKDOWN_LIST("REPT00020", "Markdown 목록 구성이 올바르지 않습니다."),
 	UNSUPPORTED_PORTFOLIO_REPORT_BROKER("REPT00021", "지원하지 않는 포트폴리오 리포트 증권사입니다."),
-	PORTFOLIO_DATA_SNAPSHOT_NOT_FOUND("REPT00022", "포트폴리오 데이터 스냅샷을 찾을 수 없습니다.");
+	PORTFOLIO_DATA_SNAPSHOT_NOT_FOUND("REPT00022", "포트폴리오 데이터 스냅샷을 찾을 수 없습니다."),
+	REPORT_ID_REQUIRED("REPT00023", "리포트 ID는 필수입니다."),
+	INVALID_REPORT_ID("REPT00024", "리포트 ID 형식이 올바르지 않습니다."),
+	REPORT_PDF_NOT_FOUND("REPT00025", "리포트 PDF를 찾을 수 없습니다."),
+	REPORT_PDF_READ_FAILED("REPT00026", "리포트 PDF를 읽지 못했습니다."),
+	REPORT_PDF_SIZE_EXCEEDED("REPT00027", "리포트 PDF는 최대 10MiB까지 발송할 수 있습니다."),
+	REPORT_PDF_INVALID("REPT00028", "리포트 PDF 정보가 올바르지 않습니다.");
 
 	private final String code;
 	private final String message;
