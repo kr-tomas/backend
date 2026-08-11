@@ -240,6 +240,28 @@ Optional<Order> findByUserIdAndStatusAndOrderType(
 
 생성자는 본 함수 매개변수 규칙과 분리한다. 생성자 인자가 4개 이상이면 Builder를 우선 사용한다. 단, Spring 의존성 주입, 설정 바인딩, JPA Entity 및 복합키, 불변 Request·Command·값 객체의 생성 계약은 예외로 할 수 있다.
 
+## **4.6 조건문 논리 연산자 줄바꿈 규칙**
+
+`if` 조건에서 `&&` 또는 `||` 논리 연산자가 3개 이상 사용되면 조건을 한 줄에 이어서 작성하지 않는다. 첫 번째 조건은 `if (`와 같은 줄에 작성하고, 이후 조건은 논리 연산자로 시작하는 별도 줄에 작성한다. 닫는 괄호는 마지막 조건 다음의 독립된 줄에 둔다.
+
+```java
+// 비권장
+if (fileName == null || fileName.isBlank() || contentType == null || contentType.isBlank()) {
+    throw new EmailException(EMAIL_ATTACHMENT_INVALID);
+}
+
+// 권장
+if (fileName == null
+    || fileName.isBlank()
+    || contentType == null
+    || contentType.isBlank()
+) {
+    throw new EmailException(EMAIL_ATTACHMENT_INVALID);
+}
+```
+
+논리 연산자가 2개 이하이고 한 줄의 의미가 명확하며 프로젝트의 줄 길이 제한을 넘지 않으면 한 줄로 작성할 수 있다. 다만 조건의 의미가 서로 다르거나 한눈에 읽기 어렵다면 연산자 개수와 관계없이 동일한 줄바꿈 형식을 적용한다.
+
 ------
 
 # **5. 함수 깊이 규칙**
@@ -817,6 +839,7 @@ Client
 [ ] 함수 길이가 30줄 이하인가?
 [ ] 조건문과 반복문의 깊이가 1 depth 이하인가?
 [ ] 함수 매개변수가 3개 이상이면 Parameter Object로 묶었거나 명확한 예외 사유가 있는가?
+[ ] 조건문의 논리 연산자가 3개 이상이면 조건별로 줄바꿈했는가?
 [ ] Guard Clause를 적절히 사용했는가?
 [ ] 중복 코드가 존재하지 않는가?
 [ ] 트랜잭션 위치가 Service에 적절히 선언되었는가?
@@ -851,6 +874,7 @@ Client
 18. 직접 선언하는 모든 함수에 JavaDoc을 작성한다.
 19. 테스트의 주요 입력과 결과를 안전한 로그로 확인할 수 있게 한다.
 20. 이벤트 추적 식별자는 의미 단위 접근 함수를 통해 조회한다.
+21. 조건문의 논리 연산자가 3개 이상이면 조건별로 줄바꿈한다.
 ```
 
 # **21. 전략 패턴 규칙**
