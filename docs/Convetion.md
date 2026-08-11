@@ -752,6 +752,7 @@ Client
 17. 모든 핵심 비즈니스 로직은 테스트 코드로 검증한다.
 18. 직접 선언하는 모든 함수에 JavaDoc을 작성한다.
 19. 테스트의 주요 입력과 결과를 안전한 로그로 확인할 수 있게 한다.
+20. 이벤트 추적 식별자는 의미 단위 접근 함수를 통해 조회한다.
 ```
 
 # **21. 전략 패턴 규칙**
@@ -885,3 +886,74 @@ class Any {
 ```
 
 다음과 같이 마지막 닫는 중괄호 뒤에 빈 줄이 존재하는 형식은 사용하지 않는다.
+
+------
+
+# **23. 이벤트 추적 정보 접근 규칙**
+
+이벤트의 원거래 ID, 트랜잭션 ID 및 트랜잭션 순번은 호출부에서 내부 객체 구조를 연속으로 탐색하지 않고 의미 단위 접근 함수를 통해 조회한다.
+
+## **23.1 TraceableEvent 접근 규칙**
+
+`TraceableEvent`를 구현한 이벤트와 Command에서는 다음 기본 함수를 사용한다.
+
+| **조회 대상**      | **권장 함수**                   |
+| ------------------ | ------------------------------- |
+| 원거래 ID 객체     | `traceOrgEventId()`             |
+| 트랜잭션 ID 객체   | `traceTrzEventId()`             |
+| 원거래 ID 문자열   | `traceOrgEventIdValue()`        |
+| 트랜잭션 ID 문자열 | `traceTrzEventIdValue()`        |
+| 트랜잭션 순번      | `traceTrzEventSequence()`       |
+
+```java
+final String orgEventId = event.traceOrgEventIdValue();
+final String trzEventId = event.traceTrzEventIdValue();
+final int sequence = event.traceTrzEventSequence();
+```
+
+다음과 같이 추적 객체의 내부 구조를 호출부에 노출하지 않는다.
+
+```java
+// 사용하지 않는 방식
+final String orgEventId = event.trace().orgEventId().value();
+final String trzEventId = event.trace().trzEventId().value();
+```
+
+추적 정보를 포함하는 이벤트나 Command는 동일한 접근 함수를 중복 선언하지 않고 `TraceableEvent`를 구현하여 기본 함수를 재사용한다.
+
+```java
+public record RecordEventExecutionCommand(EventTrace trace) implements TraceableEvent {
+}
+```
+
+## **23.2 EventTrace 접근 규칙**
+
+`EventTrace` 객체를 직접 보유한 경우에도 식별자의 `value()`까지 연속으로 호출하지 않는다.
+
+```java
+final String orgEventId = trace.orgEventIdValue();
+final String trzEventId = trace.trzEventIdValue();
+final int sequence = trace.trzEventSequence();
+```
+
+## **23.3 적용 범위**
+
+이 규칙은 다음 값처럼 하나의 의미를 가지지만 내부 값 객체를 연속으로 탐색해야 하는 이벤트 추적 정보에 적용한다.
+
+- 원거래 ID
+- 트랜잭션 ID
+- 트랜잭션 순번
+- 반복적으로 조회되는 추적 식별자의 단일 값
+
+도메인 계층 구조 자체가 업무 의미를 표현하는 일반 탐색에는 일괄 적용하지 않는다. 예를 들어 `summary.marketValue().krw()`처럼 각 단계가 독립적인 도메인 의미를 가지는 접근은 유지할 수 있다.
+
+편의 접근 함수는 다음 조건을 모두 만족할 때 추가한다.
+
+- 동일한 중첩 접근이 여러 호출부에서 반복된다.
+- 호출부가 내부 객체 구조를 알 필요가 없다.
+- 반환값이 하나의 명확한 업무 의미를 가진다.
+- 함수명이 반환하는 값을 모호하지 않게 설명한다.
+
+## **23.4 테스트 코드 규칙**
+
+운영 코드와 테스트 코드에 동일한 접근 규칙을 적용한다. 테스트에서도 내부 객체 구조를 직접 탐색하지 않고 공개된 의미 단위 접근 함수를 사용하여 실제 사용 방식을 검증한다.
