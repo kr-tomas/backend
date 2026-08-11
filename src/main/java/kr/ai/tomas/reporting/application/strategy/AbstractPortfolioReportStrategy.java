@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import kr.ai.tomas.common.format.Currency;
+import kr.ai.tomas.exchange.event.ExchangeRateCollectedEvent;
 import kr.ai.tomas.reporting.markdown.MarkdownBlankLine;
 import kr.ai.tomas.reporting.markdown.MarkdownContent;
 import kr.ai.tomas.reporting.markdown.MarkdownHorizontalRule;
@@ -27,11 +28,14 @@ import kr.ai.tomas.trading.event.PortfolioDataCollectedEvent.HoldingSnapshot;
 /** 공통 포트폴리오 문서 구조를 제공하고 증권사별 브랜딩을 하위 전략에 위임합니다. */
 public abstract class AbstractPortfolioReportStrategy implements PortfolioReportStrategy {
 	private static final DateTimeFormatter GENERATED_AT_FORMAT =
-		DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z").withZone(ZoneId.of("Asia/Seoul"));
+		DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm z").withZone(ZoneId.of("Asia/Seoul"));
 	private static final Map<String, Integer> MARKET_ORDER = Map.of("KR", 0, "US", 1);
 
 	@Override
-	public final String render(final PortfolioDataCollectedEvent event) {
+	public final String render(
+		final PortfolioDataCollectedEvent event,
+		final ExchangeRateCollectedEvent exchangeRate
+	) {
 		final var summary = event.summary();
 		final MarkdownTable reportInformation = MarkdownTable.of(Column.left("항목"), Column.left("내용"))
 			.row(Cell.text("리포트 ID"), Cell.code(event.reportId()))
@@ -40,6 +44,10 @@ public abstract class AbstractPortfolioReportStrategy implements PortfolioReport
 			.row(Cell.text("계좌번호"), Cell.code(event.account().accountNumber()))
 			.row(Cell.text("매수 가능 금액"),
 				Cell.text(formatWon(event.buyingPower().krw()) + " / " + formatDollar(event.buyingPower().usd())));
+		final String exchangeRateInformation = "환율정보 "
+			+ format(exchangeRate.baseAmount(), exchangeRate.baseCurrency())
+			+ " = " + format(exchangeRate.convertedAmount(), exchangeRate.quoteCurrency())
+			+ " · 기준시간 " + GENERATED_AT_FORMAT.format(exchangeRate.quotedAt());
 		final MarkdownTable performance = MarkdownTable.of(
 				Column.left("구분"), Column.right("원화 자산"), Column.right("해외 자산"), Column.right("수익률"))
 			.row(Cell.text("투자 원금"), Cell.text(formatWon(summary.totalPurchaseAmount().krw())),
@@ -56,6 +64,7 @@ public abstract class AbstractPortfolioReportStrategy implements PortfolioReport
 			.heading(1, "TOMAS " + brokerName() + " 포트폴리오 리포트")
 			.add(brokerLogo())
 			.add(reportInformation)
+			.heading(6, exchangeRateInformation)
 			.heading(2, "한눈에 보는 계좌 성과")
 			.add(performance)
 			.heading(2, "계좌 성과 안내")

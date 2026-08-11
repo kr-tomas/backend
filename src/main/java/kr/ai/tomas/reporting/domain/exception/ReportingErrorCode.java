@@ -27,7 +27,8 @@ public enum ReportingErrorCode implements GlobalErrorCode {
 	INVALID_MARKDOWN_INLINE("REPT00018", "Markdown 인라인 문자 구성이 올바르지 않습니다."),
 	INVALID_MARKDOWN_LINK("REPT00019", "Markdown URL 링크가 올바르지 않습니다."),
 	INVALID_MARKDOWN_LIST("REPT00020", "Markdown 목록 구성이 올바르지 않습니다."),
-	UNSUPPORTED_PORTFOLIO_REPORT_BROKER("REPT00021", "지원하지 않는 포트폴리오 리포트 증권사입니다.");
+	UNSUPPORTED_PORTFOLIO_REPORT_BROKER("REPT00021", "지원하지 않는 포트폴리오 리포트 증권사입니다."),
+	PORTFOLIO_DATA_SNAPSHOT_NOT_FOUND("REPT00022", "포트폴리오 데이터 스냅샷을 찾을 수 없습니다.");
 
 	private final String code;
 	private final String message;

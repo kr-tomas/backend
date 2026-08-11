@@ -15,6 +15,7 @@ public enum EventServiceCode {
 	TRADING("TRAD"),
 	REPORTING("REPT"),
 	ANALYSIS("ANLY"),
+	EXCHANGE("EXCH"),
 	EVENT_LOG("EVLG");
 
 	private final String code;
