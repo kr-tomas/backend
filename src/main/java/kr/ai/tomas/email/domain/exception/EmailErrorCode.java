@@ -4,6 +4,7 @@ import kr.ai.tomas.common.exception.GlobalErrorCode;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/** 이메일 도메인과 SMTP Adapter에서 사용하는 9자리 오류 코드입니다. */
 @Getter
 @AllArgsConstructor
 public enum EmailErrorCode implements GlobalErrorCode {

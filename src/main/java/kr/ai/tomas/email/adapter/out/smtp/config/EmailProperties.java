@@ -2,6 +2,18 @@ package kr.ai.tomas.email.adapter.out.smtp.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/**
+ * email 설정 영역에서 바인딩하는 SMTP 및 발신자 설정입니다.
+ *
+ * @param host SMTP 서버 호스트
+ * @param port SMTP 서버 포트
+ * @param username SMTP 인증 사용자 이름
+ * @param password SMTP 인증 비밀번호
+ * @param senderAddress 발신 이메일 주소
+ * @param senderName 발신자 표시 이름
+ * @param auth SMTP 인증 사용 여부
+ * @param startTls STARTTLS 사용 여부
+ */
 @ConfigurationProperties(prefix = "email")
 public record EmailProperties(
 	String host,
