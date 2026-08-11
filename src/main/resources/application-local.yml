@@ -1,0 +1,4 @@
+logging:
+  level:
+    kr.ai.tomas.common.logging.MethodCallLoggingAspect: DEBUG
+    kr.ai.tomas.eventlog.adapter.in.aop.EventCallLoggingAspect: DEBUG

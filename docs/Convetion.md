@@ -182,6 +182,64 @@ public BalanceResult findBalance(final FindBalanceCommand command) {
 
 `@Override` 함수도 상위 계약만으로 구체적인 동작을 충분히 알 수 없다면 구현체의 책임을 설명하는 JavaDoc을 작성한다.
 
+## **4.5 함수 매개변수 개수 규칙**
+
+함수의 직접 매개변수는 최대 2개를 원칙으로 한다. 매개변수가 3개 이상이면 서로 관련된 값을 하나의 불변 Parameter Object로 묶어 호출한다.
+
+계층과 용도에 따라 다음 이름을 우선 사용한다.
+
+| **용도** | **권장 이름** | **예시** |
+| -------- | ------------- | -------- |
+| 외부 API 입력 | `Request` | `BalanceRequest` |
+| UseCase 입력 | `Command` | `FindBalanceCommand` |
+| 조회 조건 | `Criteria`, `LookupKey` | `TrzEventLogLookupKey` |
+| 내부 실행 상태 | `Context`, `Invocation` | `EventInvocation` |
+| 설정 및 테스트 조건 | `Options`, `Settings` | `RetrySettings` |
+
+단순 값 묶음은 Java `record`를 우선 사용하며, 값 검증이나 생성 정책이 필요하면 일반 불변 클래스를 사용한다. Parameter Object를 `Map<String, Object>`나 의미 없는 `Object[]`로 대체하지 않는다.
+
+```java
+// 비권장
+public BalanceResult findBalance(
+    final String accessToken,
+    final int accountSequence,
+    final Currency currency
+) {
+    // ...
+}
+
+// 권장
+public record TossBalanceRequest(
+    String accessToken,
+    int accountSequence,
+    Currency currency
+) {
+}
+
+public BalanceResult findBalance(final TossBalanceRequest request) {
+    // ...
+}
+```
+
+다음 경우에는 3개 이상의 직접 매개변수를 허용할 수 있다.
+
+- 함수명만으로 각 매개변수의 의미와 조회 조건을 모두 유추할 수 있는 경우
+- Spring Data 파생 쿼리처럼 함수명 자체가 계약인 경우
+- Framework Override, Callback 등 외부 계약으로 함수 시그니처를 변경할 수 없는 경우
+
+```java
+// 함수명에 모든 조회 조건이 포함되므로 허용할 수 있다.
+Optional<Order> findByUserIdAndStatusAndOrderType(
+    Long userId,
+    OrderStatus status,
+    OrderType orderType
+);
+```
+
+예외를 적용할 때는 단순히 함수가 `private`이라는 이유만으로 허용하지 않는다. 함수명과 호출부만 보고 각 값의 역할을 구분할 수 있는지 코드 리뷰에서 확인한다.
+
+생성자는 본 함수 매개변수 규칙과 분리한다. 생성자 인자가 4개 이상이면 Builder를 우선 사용한다. 단, Spring 의존성 주입, 설정 바인딩, JPA Entity 및 복합키, 불변 Request·Command·값 객체의 생성 계약은 예외로 할 수 있다.
+
 ------
 
 # **5. 함수 깊이 규칙**
@@ -682,6 +740,45 @@ log.info("Testing balance lookup. broker={}, currency={}", broker, currency);
 log.info("Balance lookup completed. expected={}, actual={}", expected, actual);
 ```
 
+## **17.1 함수 호출 추적 로그**
+
+개발 중 함수 호출 순서, 매개변수, 반환값, 예외와 소요시간을 확인해야 할 때는 `local` 프로필을 사용한다. 운영 기본 프로필에서는 함수 호출 추적 AOP를 생성하지 않는다.
+
+```shell
+SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
+```
+
+함수 호출 추적을 위해 개별 함수에 어노테이션을 추가하지 않는다. `MethodCallLoggingConfig`가 애플리케이션 서비스와 입·출력 Adapter를 공통으로 추적하며 다음 형식의 `DEBUG` 로그를 기록한다.
+
+```text
+METHOD CALL   callId=00000001, sequence=01, depth=0, method=CreatePortfolioReportService.createPortfolioReport, arguments=[brokerCode="TOSS", accountSequence=1]
+METHOD RETURN callId=00000001, sequence=01, depth=0, method=CreatePortfolioReportService.createPortfolioReport, result=PortfolioReportRequestResult(requestId="...", status=ACCEPTED), elapsedMs=12.3
+```
+
+- `callId`는 하나의 함수 호출 체인을 식별한다.
+- `sequence`는 실제 함수 진입 순서를 나타낸다.
+- `depth`는 중첩 호출 깊이를 나타내며 최초 호출은 `0`이다.
+- 비동기 반환값은 `CompletionStage`가 실제로 완료된 시점에 성공 또는 실패를 기록한다.
+- 비밀번호, 토큰, Secret, 인증정보와 전체 계좌번호는 이름을 기준으로 `[MASKED]` 처리한다.
+- 컬렉션과 문자열은 로그 크기 제한을 적용하며 임의 객체의 `toString()`을 호출하지 않는다.
+- Spring AOP 특성상 Spring Bean 사이의 public 함수 호출만 기록하며 동일 클래스 내부의 자체 호출은 추적하지 않는다.
+
+## **17.2 이벤트 송수신 추적 로그**
+
+`local` 프로필에서는 `eventlog` 헥사고날의 `EventCallLoggingAspect`가 공통 이벤트 발행기와 Spring `@EventListener`의 송수신 흐름을 기록한다. 개별 이벤트나 리스너에 로깅 전용 어노테이션을 추가하지 않는다.
+
+```text
+EVENT >>>>> REQ callId=EVT-00000001, sequence=01, depth=0, sender=ReliableEventPublisher.publishAsync, event=PortfolioDataRequestedEvent, payload=...
+EVENT <<<<< RES callId=EVT-00000001, sequence=02, depth=1, receiver=CollectPortfolioDataEventListener.collect, event=PortfolioDataRequestedEvent, payload=...
+```
+
+- 송신 로그에는 `>>>>> REQ`, 수신 로그에는 `<<<<< RES`를 사용한다.
+- 동일한 동기 이벤트 체인의 송신과 수신은 같은 `callId`로 연결한다.
+- `sequence`는 이벤트 발행, 수신, 후속 이벤트 자동 발행 순서에 따라 증가한다.
+- 리스너가 이벤트를 반환해 Spring이 자동 재발행하면 `status=AUTO_PUBLISH` 송신 로그를 기록한다.
+- 비동기 이벤트는 실제 Future가 완료된 시점에 성공 또는 실패 결과를 기록한다.
+- 이벤트 Payload에도 함수 호출 로그와 동일한 민감정보 마스킹 및 크기 제한을 적용한다.
+
 ------
 
 # **18. 외부 API 호출 규칙**
@@ -719,6 +816,7 @@ Client
 [ ] Request와 Response DTO가 분리되었는가?
 [ ] 함수 길이가 30줄 이하인가?
 [ ] 조건문과 반복문의 깊이가 1 depth 이하인가?
+[ ] 함수 매개변수가 3개 이상이면 Parameter Object로 묶었거나 명확한 예외 사유가 있는가?
 [ ] Guard Clause를 적절히 사용했는가?
 [ ] 중복 코드가 존재하지 않는가?
 [ ] 트랜잭션 위치가 Service에 적절히 선언되었는가?
@@ -752,6 +850,7 @@ Client
 17. 모든 핵심 비즈니스 로직은 테스트 코드로 검증한다.
 18. 직접 선언하는 모든 함수에 JavaDoc을 작성한다.
 19. 테스트의 주요 입력과 결과를 안전한 로그로 확인할 수 있게 한다.
+20. 이벤트 추적 식별자는 의미 단위 접근 함수를 통해 조회한다.
 ```
 
 # **21. 전략 패턴 규칙**
@@ -885,3 +984,257 @@ class Any {
 ```
 
 다음과 같이 마지막 닫는 중괄호 뒤에 빈 줄이 존재하는 형식은 사용하지 않는다.
+
+------
+
+# **23. 이벤트 추적 정보 접근 규칙**
+
+이벤트의 원거래 ID, 트랜잭션 ID 및 트랜잭션 순번은 호출부에서 내부 객체 구조를 연속으로 탐색하지 않고 의미 단위 접근 함수를 통해 조회한다.
+
+## **23.1 TraceableEvent 접근 규칙**
+
+`TraceableEvent`를 구현한 이벤트와 Command에서는 다음 기본 함수를 사용한다.
+
+| **조회 대상**      | **권장 함수**                   |
+| ------------------ | ------------------------------- |
+| 원거래 ID 객체     | `traceOrgEventId()`             |
+| 트랜잭션 ID 객체   | `traceTrzEventId()`             |
+| 원거래 ID 문자열   | `traceOrgEventIdValue()`        |
+| 트랜잭션 ID 문자열 | `traceTrzEventIdValue()`        |
+| 트랜잭션 순번      | `traceTrzEventSequence()`       |
+
+```java
+final String orgEventId = event.traceOrgEventIdValue();
+final String trzEventId = event.traceTrzEventIdValue();
+final int sequence = event.traceTrzEventSequence();
+```
+
+다음과 같이 추적 객체의 내부 구조를 호출부에 노출하지 않는다.
+
+```java
+// 사용하지 않는 방식
+final String orgEventId = event.trace().orgEventId().value();
+final String trzEventId = event.trace().trzEventId().value();
+```
+
+추적 정보를 포함하는 이벤트나 Command는 동일한 접근 함수를 중복 선언하지 않고 `TraceableEvent`를 구현하여 기본 함수를 재사용한다.
+
+```java
+public record RecordEventExecutionCommand(EventTrace trace) implements TraceableEvent {
+}
+```
+
+## **23.2 EventTrace 접근 규칙**
+
+`EventTrace` 객체를 직접 보유한 경우에도 식별자의 `value()`까지 연속으로 호출하지 않는다.
+
+```java
+final String orgEventId = trace.orgEventIdValue();
+final String trzEventId = trace.trzEventIdValue();
+final int sequence = trace.trzEventSequence();
+```
+
+## **23.3 적용 범위**
+
+이 규칙은 다음 값처럼 하나의 의미를 가지지만 내부 값 객체를 연속으로 탐색해야 하는 이벤트 추적 정보에 적용한다.
+
+- 원거래 ID
+- 트랜잭션 ID
+- 트랜잭션 순번
+- 반복적으로 조회되는 추적 식별자의 단일 값
+
+도메인 계층 구조 자체가 업무 의미를 표현하는 일반 탐색에는 일괄 적용하지 않는다. 예를 들어 `summary.marketValue().krw()`처럼 각 단계가 독립적인 도메인 의미를 가지는 접근은 유지할 수 있다.
+
+편의 접근 함수는 다음 조건을 모두 만족할 때 추가한다.
+
+- 동일한 중첩 접근이 여러 호출부에서 반복된다.
+- 호출부가 내부 객체 구조를 알 필요가 없다.
+- 반환값이 하나의 명확한 업무 의미를 가진다.
+- 함수명이 반환하는 값을 모호하지 않게 설명한다.
+
+## **23.4 테스트 코드 규칙**
+
+운영 코드와 테스트 코드에 동일한 접근 규칙을 적용한다. 테스트에서도 내부 객체 구조를 직접 탐색하지 않고 공개된 의미 단위 접근 함수를 사용하여 실제 사용 방식을 검증한다.
+
+------
+
+# **24. 재시도 규칙**
+
+외부 API 호출과 이벤트 발행처럼 일시적인 장애로 실패할 수 있는 경계에는 `@RetryableOperation`을 사용한다. 호출부에서 반복문과 `Thread.sleep()`을 직접 작성하지 않는다.
+
+## **24.1 기본 정책**
+
+기본 설정은 최초 호출 이후 최대 5번 재시도한다. 최초 2번은 즉시 재시도하고 이후부터 1초를 시작으로 2배씩 대기 시간을 늘린다. 대기 시간은 기본 최대 30초를 초과하지 않는다.
+
+```java
+@RetryableOperation
+public ExternalResponse call() {
+    // 외부 API 호출
+}
+```
+
+위 설정의 재시도 간격은 다음과 같다.
+
+```text
+최초 호출 → 즉시 → 즉시 → 1초 → 2초 → 4초
+```
+
+| **속성**               | **기본값**     | **의미**                         |
+| ---------------------- | -------------- | ------------------------------- |
+| `retryCount`           | `5`            | 최초 호출 이후 최대 재시도 횟수 |
+| `immediateRetryCount`  | `2`            | 대기 없이 즉시 재시도할 횟수    |
+| `initialDelayMillis`   | `1_000`        | 첫 지연 재시도의 대기 시간       |
+| `delayMultiplier`      | `2.0`          | 지수 백오프 배수                 |
+| `maxDelayMillis`       | `30_000`       | 재시도 1회당 최대 대기 시간      |
+| `retryableStatusCodes` | `{429, 500}`   | 재시도할 HTTP 상태 코드          |
+| `retryableExceptions`  | `{}`           | 상태 코드가 없는 재시도 예외 타입 |
+| `retryOnAnyException`  | `false`        | 모든 예외의 재시도 여부          |
+| `mode`                 | `SYNC`         | 동기 또는 비동기 실행 방식       |
+
+## **24.2 HTTP 상태 코드 규칙**
+
+외부 API는 일시적인 장애로 회복될 가능성이 있는 상태만 재시도한다. 기본적으로 `429`, `500`만 재시도하며 `404`처럼 반복 호출로 결과가 달라지지 않는 상태는 즉시 호출자에게 반환한다. HTTP 응답 자체가 없는 연결 실패와 타임아웃은 `retryableExceptions`에 `RestClientException.class`를 선언한다. HTTP 상태가 확인되면 예외 타입보다 상태 코드 정책을 우선하므로 `404`가 통신 예외의 하위 타입이어도 재시도하지 않는다.
+
+대상 기관의 명세에 따라 재시도 가능한 상태가 다르면 어노테이션에서 명시한다.
+
+```java
+@RetryableOperation(retryableStatusCodes = {429, 500, 502, 503, 504})
+public ExternalResponse call() {
+    // 외부 API 호출
+}
+```
+
+## **24.3 동기 재시도 규칙**
+
+API 응답이나 현재 업무의 완료 결과를 호출자에게 즉시 반환해야 하는 경우 `SYNC`를 사용한다.
+
+- 동기 재시도는 반드시 유한 횟수로 설정한다.
+- 최종 성공 결과 또는 마지막 예외를 현재 호출자에게 반환한다.
+- 무제한 재시도는 HTTP 응답을 영구적으로 점유할 수 있으므로 허용하지 않는다.
+
+## **24.4 비동기 재시도 규칙**
+
+호출 응답 시간보다 최종 전달 보장이 중요한 이벤트나 후속 거래는 `ASYNC`를 사용할 수 있다.
+
+```java
+@RetryableOperation(
+    retryCount = RetryableOperation.DEFAULT_RETRY_COUNT,
+    retryableExceptions = RestClientException.class,
+    mode = RetryExecutionMode.ASYNC
+)
+public CompletableFuture<Void> publishAsync(final Object event) {
+    // 이벤트 발행
+}
+```
+
+- 비동기 재시도 함수는 반드시 `CompletableFuture`를 반환한다.
+- `publishAsync()`는 최초 호출 이후 최대 5회까지만 재시도한다.
+- 무제한 `publishAsyncUnlimited()`는 `ASYNC`에서만 허용한다.
+- 비동기 작업은 호출 시점의 이벤트 추적 컨텍스트를 작업 스레드로 전파한다.
+- Future의 실제 완료 시점에 성공 또는 실패 이벤트 로그를 기록한다.
+- 무제한 재시도는 프로세스 재시작 시 소실될 수 있으므로 영구 전달 보장이 필요한 경우 Outbox 또는 메시지 브로커 도입을 우선 검토한다.
+
+## **24.5 이벤트 발행 규칙**
+
+Spring의 `ApplicationEventPublisher`를 업무 서비스에서 직접 사용하지 않고 `ReliableEventPublisher`를 통해 발행한다.
+
+```java
+reliableEventPublisher.publish(event);       // 완료 결과가 필요한 동기 이벤트
+reliableEventPublisher.publishAsync(event);  // 최대 5회 재시도하는 비동기 이벤트
+reliableEventPublisher.publishAsyncUnlimited(event); // 전달 보장이 우선인 무제한 비동기 이벤트
+```
+
+이벤트 발행은 리스너 내부에서 발생한 `429`, `500` 또는 HTTP 응답이 없는 `RestClientException` 계열의 일시적 통신 장애만 재시도한다. 도메인 검증, 설정, 파일 및 데이터 오류까지 무제한 재시도하지 않는다. 동기 이벤트 체인의 리스너가 실패하면 전체 이벤트 체인이 다시 실행될 수 있으므로 이벤트 처리 로직은 멱등성을 보장해야 한다.
+
+리포트 생성처럼 처리 시간이 길고 이벤트 완료 결과를 API 요청 스레드에서 기다릴 필요가 없는 작업은 비동기 발행을 사용한다. 외부 거래 조회 횟수를 제한해야 하는 포트폴리오 리포트는 `publishAsync()`를 사용하고, 기존 일일 거시경제 리포트는 `publishAsyncUnlimited()`를 사용한다. API는 이벤트 완료를 기다리지 않고 요청 ID와 `ACCEPTED` 상태를 HTTP `202 Accepted`로 반환한다. 최종 Markdown과 PDF는 이벤트 리스너가 영구 저장소에 저장한다.
+
+## **24.6 이벤트 로그 순번 규칙**
+
+재시도 대상 함수에 `@EventTracked`가 함께 선언된 경우 `RetryAspect`가 `EventLoggingAspect` 바깥에서 각 호출 시도를 다시 실행한다. 따라서 실패한 재시도와 최종 성공 또는 실패를 모두 별도의 `trz_event_log` 행으로 저장한다. 동일한 원거래 ID와 트랜잭션 ID를 유지하며 `method_sequence_number`를 `01`부터 최대 `99`까지 증가시킨다.
+
+트랜잭션 이벤트 ID의 순번은 업무 이벤트 단계에 사용하고, 동일한 함수의 재시도 횟수에는 메서드 순번을 사용한다.
+
+------
+
+# **25. 인메모리 상태 및 캐시 규칙**
+
+요청이나 이벤트 처리 결과가 계속 추가되는 용도로 크기 제한이 없는 `HashMap` 또는 `ConcurrentHashMap`을 사용하지 않는다.
+
+## **25.1 영구 결과의 존재 확인**
+
+Markdown, PDF, DB 레코드처럼 영구 저장된 결과가 있으면 메모리 `Map`을 존재 여부의 원본으로 사용하지 않는다. 저장소 조회 포트를 통해 실제 결과물의 존재 여부를 확인한다.
+
+```java
+final Optional<SavedPdfDocument> existing = markdownToPdfPort.find(markdownFileName);
+```
+
+이를 통해 애플리케이션 재시작 후에도 기존 결과를 인식하고, 메모리 상태가 무한히 증가하거나 캐시 만료 후 같은 결과를 다시 생성하는 문제를 방지한다.
+
+## **25.2 임시 이벤트 데이터**
+
+후속 이벤트에 전달하기 위한 중간 스냅샷처럼 영구 보관할 필요가 없는 데이터는 다음 조건을 모두 적용한다.
+
+- 출력 포트를 통해 캐시 구현을 추상화한다.
+- 정상 소비 시 조회와 삭제를 하나의 원자적 연산으로 처리한다.
+- 후속 이벤트가 실패해 소비되지 않더라도 TTL로 만료한다.
+- `maximumSize`를 설정하여 순간적인 요청 증가에도 메모리 상한을 보장한다.
+
+현재 포트폴리오 중간 스냅샷은 최대 1,000건, 10분 TTL을 적용한다.
+
+## **25.3 공통 캐시 제한**
+
+모든 Caffeine 캐시는 데이터 특성에 맞는 `maximumSize`를 반드시 설정한다. 시간에 따라 유효성이 사라지는 데이터에는 `expireAfterWrite` 또는 `expireAfterAccess`도 함께 설정한다.
+
+| **캐시**                  | **최대 크기** | **만료 정책** |
+| ------------------------- | ------------- | ------------- |
+| 포트폴리오 중간 스냅샷   | 1,000         | 저장 후 10분  |
+| 환율 조회 결과            | 1,000         | 저장 후 1분   |
+| 증권사 인증 토큰          | 100           | 토큰 자체 만료 검증 |
+
+정적 포맷 설정이나 전략 레지스트리처럼 애플리케이션 시작 시 크기가 확정되고 이후 증가하지 않는 불변 `Map`은 이 제한의 대상이 아니다.
+
+------
+
+# **26. 이벤트 JavaDoc 규칙**
+
+모듈 사이에 전달되는 이벤트 클래스에는 이벤트의 업무 목적과 송신·수신 서비스를 클래스 JavaDoc으로 명시한다. 코드를 처음 확인하는 개발자가 발행 지점과 소비 지점을 별도 검색 없이 파악할 수 있어야 한다.
+
+## **26.1 기본 형식**
+
+```java
+/**
+ * 지정한 증권 계좌의 포트폴리오 데이터 수집을 요청하는 이벤트입니다.
+ *
+ * <ul>
+ *   <li>송신 서비스: {@code Reporting - CreatePortfolioReportService}</li>
+ *   <li>수신 서비스: {@code Trading - CollectPortfolioDataEventListener}</li>
+ * </ul>
+ *
+ * @param trace 이벤트 추적 정보
+ * @param requestId 포트폴리오 리포트 요청 식별자
+ * @param broker 조회할 증권사 정보
+ * @param accountSequence 증권사 계좌 순번
+ * @param requestedAt 포트폴리오 데이터 수집 요청 시각
+ */
+public record PortfolioDataRequestedEvent(
+    EventTrace trace,
+    String requestId,
+    BrokerSnapshot broker,
+    int accountSequence,
+    Instant requestedAt
+) implements TraceableEvent {
+}
+```
+
+- 첫 문장은 이벤트가 발생한 이유와 전달하는 업무 의미를 설명한다.
+- 송신 서비스는 `모듈명 - 발행 컴포넌트명`으로 작성한다.
+- 수신 서비스는 `모듈명 - 수신 컴포넌트명`으로 작성한다.
+- 한 이벤트를 여러 서비스가 수신하면 수신 서비스를 각각 별도 항목으로 작성한다.
+- `@EventListener` 함수의 반환값으로 자동 발행되는 이벤트도 해당 리스너를 송신 서비스로 작성한다.
+- record의 모든 구성요소는 `@param`으로 업무 의미를 설명한다.
+
+## **26.2 모듈 의존성 규칙**
+
+이벤트 JavaDoc 때문에 다른 모듈에 컴파일 의존성이 추가되어서는 안 된다. 다른 모듈의 송신·수신 컴포넌트는 `{@link}`로 연결하지 않고 `{@code 모듈명 - 컴포넌트명}` 형식의 텍스트로 작성한다.
+
+이벤트 내부에서만 사용하는 Snapshot, Value Object는 독립적으로 발행·수신되지 않으므로 송신·수신 서비스 JavaDoc 대상에서 제외한다. 해당 객체가 별도 이벤트로 승격되면 동일한 규칙을 적용한다.

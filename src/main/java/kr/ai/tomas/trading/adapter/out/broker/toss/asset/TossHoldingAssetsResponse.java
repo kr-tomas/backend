@@ -1,13 +1,14 @@
 package kr.ai.tomas.trading.adapter.out.broker.toss.asset;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import kr.ai.tomas.trading.application.result.HoldingAssetsResult;
 import kr.ai.tomas.trading.domain.type.Broker;
-import kr.ai.tomas.trading.domain.type.Currency;
+import kr.ai.tomas.common.currency.Currency;
 
 public record TossHoldingAssetsResponse(
 	@JsonProperty("result")
@@ -36,12 +37,12 @@ public record TossHoldingAssetsResponse(
 				new HoldingAssetsResult.HoldingProfitLoss(
 					item.profitLoss().amount(),
 					item.profitLoss().amountAfterCost(),
-					item.profitLoss().rate(),
-					item.profitLoss().rateAfterCost()
+					toPercentage(item.profitLoss().rate()),
+					toPercentage(item.profitLoss().rateAfterCost())
 				),
 				new HoldingAssetsResult.HoldingDailyProfitLoss(
 					item.dailyProfitLoss().amount(),
-					item.dailyProfitLoss().rate()
+					toPercentage(item.dailyProfitLoss().rate())
 				),
 				new HoldingAssetsResult.HoldingCost(
 					item.cost().commission(),
@@ -60,15 +61,20 @@ public record TossHoldingAssetsResponse(
 			new HoldingAssetsResult.ProfitLoss(
 				toMoney(assets.profitLoss().amount()),
 				toMoney(assets.profitLoss().amountAfterCost()),
-				assets.profitLoss().rate(),
-				assets.profitLoss().rateAfterCost()
+				toPercentage(assets.profitLoss().rate()),
+				toPercentage(assets.profitLoss().rateAfterCost())
 			),
 			new HoldingAssetsResult.DailyProfitLoss(
 				toMoney(assets.dailyProfitLoss().amount()),
-				assets.dailyProfitLoss().rate()
+				toPercentage(assets.dailyProfitLoss().rate())
 			),
 			items
 		);
+	}
+
+	/** 토스증권의 소수 비율을 고객 표시용 백분율로 변환하고 소수 첫째 자리까지 내림합니다. */
+	private BigDecimal toPercentage(final BigDecimal rate) {
+		return rate.multiply(BigDecimal.valueOf(100)).setScale(1, RoundingMode.DOWN);
 	}
 
 	/**

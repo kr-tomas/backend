@@ -19,7 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
-import kr.ai.tomas.trading.domain.type.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -48,6 +48,7 @@ class TossBalanceClientTest {
 		TossBalanceResponse expected = new TossBalanceResponse(
 			new TossBalanceResponse.TossBalance(Currency.KRW, new BigDecimal("150000.00"))
 		);
+		TossBalanceRequest request = new TossBalanceRequest("access-token", 1, Currency.KRW);
 		when(properties.getBaseUrl()).thenReturn(BASE_URL);
 		when(properties.getFindBuyingPowerPath()).thenReturn(PATH);
 		when(restTemplate.exchange(
@@ -59,7 +60,7 @@ class TossBalanceClientTest {
 		log.info("토스증권 매수 가능 금액 API 호출을 테스트합니다. uri={}, currency={}", uri, Currency.KRW);
 
 		/* when */
-		TossBalanceResponse actual = tossBalanceClient.findBalance("access-token", 1, Currency.KRW);
+		TossBalanceResponse actual = tossBalanceClient.findBalance(request);
 		log.info("토스증권 API 응답을 확인합니다. currency={}, cashBuyingPower={}",
 			actual.tossBalance().currency(), actual.tossBalance().cashBuyingPower());
 

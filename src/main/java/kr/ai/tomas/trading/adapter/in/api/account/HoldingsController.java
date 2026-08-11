@@ -4,18 +4,15 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.Valid;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
-import kr.ai.tomas.trading.application.command.FindHoldingAssetsCommand;
 import kr.ai.tomas.trading.application.port.in.FindHoldingsUseCase;
 import kr.ai.tomas.trading.application.result.HoldingAssetsResult;
-import kr.ai.tomas.trading.domain.type.Broker;
 import lombok.RequiredArgsConstructor;
 
 @Profile("local")
@@ -30,24 +27,12 @@ public class HoldingsController {
 	/**
 	 * 브로커 계좌의 보유 주식과 합산 평가 정보를 조회합니다.
 	 *
-	 * @param broker 조회할 브로커
-	 * @param accountSequence 조회할 계좌 순번
-	 * @param symbol 선택적으로 조회할 종목 심볼
+	 * @param request 보유 종목 조회 조건
 	 * @return 보유 주식과 합산 평가 정보
 	 */
 	@GetMapping("/holdings")
-	public ResponseEntity<HoldingsResponse> findHoldings(
-		@RequestParam final String broker,
-		@RequestParam @Positive final int accountSequence,
-		@RequestParam(required = false)
-		@Pattern(regexp = "^[A-Za-z0-9.\\-]+$") final String symbol
-	) {
-		FindHoldingAssetsCommand command = new FindHoldingAssetsCommand(
-			Broker.from(broker),
-			accountSequence,
-			symbol
-		);
-		HoldingAssetsResult result = findHoldingsUseCase.findHoldings(command);
+	public ResponseEntity<HoldingsResponse> findHoldings(@Valid @ModelAttribute final HoldingsRequest request) {
+		HoldingAssetsResult result = findHoldingsUseCase.findHoldings(request.toCommand());
 		return ResponseEntity.ok(HoldingsResponse.from(result));
 	}
 }

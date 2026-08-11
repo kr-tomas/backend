@@ -20,7 +20,7 @@ import kr.ai.tomas.trading.application.command.FindHoldingAssetsCommand;
 import kr.ai.tomas.trading.application.port.in.FindHoldingsUseCase;
 import kr.ai.tomas.trading.application.result.HoldingAssetsResult;
 import kr.ai.tomas.trading.domain.type.Broker;
-import kr.ai.tomas.trading.domain.type.Currency;
+import kr.ai.tomas.common.currency.Currency;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

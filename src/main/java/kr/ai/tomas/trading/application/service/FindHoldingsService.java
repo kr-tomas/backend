@@ -1,6 +1,9 @@
 package kr.ai.tomas.trading.application.service;
 
 import kr.ai.tomas.common.annotation.UseCase;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
+import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.trading.application.command.FindHoldingAssetsCommand;
 import kr.ai.tomas.trading.application.port.in.FindHoldingsUseCase;
 import kr.ai.tomas.trading.application.port.out.BrokerAssetPort;
@@ -19,6 +22,7 @@ public class FindHoldingsService implements FindHoldingsUseCase {
 	 * @return 보유 주식과 합산 평가 정보
 	 */
 	@Override
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.REQUIRED)
 	public HoldingAssetsResult findHoldings(
 		final FindHoldingAssetsCommand command
 	) {

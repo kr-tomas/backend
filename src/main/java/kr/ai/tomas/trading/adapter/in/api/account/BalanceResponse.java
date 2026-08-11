@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 import kr.ai.tomas.trading.application.result.BalanceResult;
 import kr.ai.tomas.trading.domain.type.Broker;
-import kr.ai.tomas.trading.domain.type.Currency;
+import kr.ai.tomas.common.currency.Currency;
 
 public record BalanceResponse(
 	Broker broker,

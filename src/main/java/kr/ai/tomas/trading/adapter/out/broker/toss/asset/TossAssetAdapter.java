@@ -26,11 +26,8 @@ public class TossAssetAdapter implements BrokerAssetPort {
 		final FindHoldingAssetsCommand command
 	) {
 		AuthTokenResult authToken = tossBrokerAuthTokenProvider.provider();
-		TossHoldingAssetsResponse response = tossAssetClient.findHoldingAssets(
-			authToken.accessToken(),
-			command.accountSequence(),
-			command.symbol()
-		);
+		TossHoldingAssetsResponse response = tossAssetClient.findHoldingAssets(new TossHoldingAssetsRequest(
+			authToken.accessToken(), command.accountSequence(), command.symbol()));
 		return response.toResult();
 	}
 }

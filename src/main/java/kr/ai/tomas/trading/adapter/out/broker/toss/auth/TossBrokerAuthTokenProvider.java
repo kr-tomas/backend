@@ -11,9 +11,7 @@ import kr.ai.tomas.trading.application.port.out.BrokerAuthTokenPort;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.domain.type.Broker;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @RequiredArgsConstructor
 @Service
 public class TossBrokerAuthTokenProvider {
