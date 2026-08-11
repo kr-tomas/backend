@@ -1,4 +1,4 @@
-package kr.ai.tomas.reporting.adapter.out.file;
+package kr.ai.tomas.reporting.adapter.out;
 
 import static kr.ai.tomas.reporting.domain.exception.ReportingErrorCode.*;
 
@@ -10,7 +10,7 @@ import java.nio.file.StandardOpenOption;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
-import kr.ai.tomas.reporting.adapter.out.file.config.MarkdownConfig;
+import kr.ai.tomas.reporting.adapter.out.config.FileIOConfig;
 import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
 import kr.ai.tomas.reporting.domain.SavedMarkdownDocument;
@@ -25,10 +25,10 @@ public class LocalMarkdownDocumentAdapter implements MarkdownDocumentPort {
 	/**
 	 * 설정된 로컬 Markdown 저장 경로로 어댑터를 생성합니다.
 	 *
-	 * @param markdownConfig Markdown 문서 저장 설정
+	 * @param fileIOConfig Markdown 문서 저장 설정
 	 */
-	public LocalMarkdownDocumentAdapter(final MarkdownConfig markdownConfig) {
-		this.storageDirectory = markdownConfig.getStorageDirectory();
+	public LocalMarkdownDocumentAdapter(final FileIOConfig fileIOConfig) {
+		this.storageDirectory = fileIOConfig.getStorageDirectory();
 	}
 
 	/**

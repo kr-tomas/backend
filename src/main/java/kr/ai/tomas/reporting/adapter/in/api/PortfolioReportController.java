@@ -1,0 +1,35 @@
+package kr.ai.tomas.reporting.adapter.in.api;
+
+import static org.springframework.http.HttpStatus.*;
+
+import org.springframework.context.annotation.Profile;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import kr.ai.tomas.common.annotation.Adapter;
+import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.reporting.application.port.in.CreatePortfolioReportUseCase;
+import kr.ai.tomas.reporting.application.result.PortfolioReportResult;
+import lombok.RequiredArgsConstructor;
+
+@Profile("local")
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/reporting/portfolio-reports")
+@Adapter(type = AdapterType.IN)
+public class PortfolioReportController {
+	private final CreatePortfolioReportUseCase createPortfolioReportUseCase;
+
+	/** 요청한 증권사 계좌 상태를 조회하여 Markdown과 PDF 리포트를 생성합니다. */
+	@PostMapping
+	public ResponseEntity<PortfolioReportResponse> createPortfolioReport(
+		@RequestParam(defaultValue = "TOSS") final String broker,
+		@RequestParam final int accountSequence
+	) {
+		final PortfolioReportResult result = createPortfolioReportUseCase.createPortfolioReport(broker, accountSequence);
+		return ResponseEntity.status(CREATED).body(PortfolioReportResponse.from(result));
+	}
+}

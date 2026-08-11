@@ -1,4 +1,4 @@
-package kr.ai.tomas.reporting.adapter.out.pdf;
+package kr.ai.tomas.reporting.adapter.out;
 
 import static kr.ai.tomas.reporting.domain.exception.ReportingErrorCode.*;
 
@@ -11,7 +11,7 @@ import java.nio.file.StandardOpenOption;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
-import kr.ai.tomas.reporting.adapter.out.pdf.config.PdfConfig;
+import kr.ai.tomas.reporting.adapter.out.config.PdfConfig;
 import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
 import kr.ai.tomas.reporting.domain.MarkdownFileName;
 import kr.ai.tomas.reporting.domain.SavedPdfDocument;

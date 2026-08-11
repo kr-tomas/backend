@@ -13,7 +13,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import kr.ai.tomas.common.annotation.Client;
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
-import kr.ai.tomas.trading.domain.type.Currency;
+import kr.ai.tomas.common.format.Currency;
 import lombok.RequiredArgsConstructor;
 
 @Client

@@ -1,7 +1,7 @@
 package kr.ai.tomas.trading.application.command;
 
 import kr.ai.tomas.trading.domain.type.Broker;
-import kr.ai.tomas.trading.domain.type.Currency;
+import kr.ai.tomas.common.format.Currency;
 
 public record FindBalanceCommand(
 	Broker broker,

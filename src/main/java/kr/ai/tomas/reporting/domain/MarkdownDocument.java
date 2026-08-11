@@ -13,7 +13,7 @@ public record MarkdownDocument(String fileName, String content) {
 	 */
 	public MarkdownDocument {
 		fileName = validateFileName(fileName);
-		content = validateContent(content);
+		validateContent(content);
 	}
 
 	/**
@@ -31,16 +31,14 @@ public record MarkdownDocument(String fileName, String content) {
 	 * Markdown 문서 내용을 검증합니다.
 	 *
 	 * @param content 검증할 문서 내용
-	 * @return 검증된 문서 내용
 	 * @throws ReportingException 문서 내용이 없거나 비어 있는 경우
 	 */
-	private static String validateContent(final String content) {
+	private static void validateContent(final String content) {
 		if (content == null) {
 			throw new ReportingException(MARKDOWN_CONTENT_REQUIRED);
 		}
 		if (content.isBlank()) {
 			throw new ReportingException(MARKDOWN_CONTENT_EMPTY);
 		}
-		return content;
 	}
 }

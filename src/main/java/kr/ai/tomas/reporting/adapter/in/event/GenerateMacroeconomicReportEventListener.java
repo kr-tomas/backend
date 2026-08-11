@@ -23,6 +23,11 @@ import kr.ai.tomas.reporting.domain.MarkdownDocument;
 import kr.ai.tomas.reporting.domain.MarkdownFileName;
 import kr.ai.tomas.reporting.domain.SavedMarkdownDocument;
 import kr.ai.tomas.reporting.domain.SavedPdfDocument;
+import kr.ai.tomas.reporting.markdown.MarkdownContent;
+import kr.ai.tomas.reporting.markdown.MarkdownHorizontalRule;
+import kr.ai.tomas.reporting.markdown.MarkdownTable;
+import kr.ai.tomas.reporting.markdown.MarkdownTable.Cell;
+import kr.ai.tomas.reporting.markdown.MarkdownTable.Column;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -73,50 +78,46 @@ public class GenerateMacroeconomicReportEventListener {
 
 	/** 수집된 거시경제 데이터를 Markdown 문서로 렌더링합니다. */
 	private String renderMarkdown(final MacroeconomicDataCollectedEvent event) {
-		final StringBuilder markdown = new StringBuilder()
-			.append("# TOMAS 거시경제 리포트\n\n")
-			.append("- 생성 시각: ").append(GENERATED_AT_FORMAT.format(event.collectedAt())).append("\n")
-			.append("- ORG 이벤트 ID: `").append(event.trace().orgEventId()).append("`\n")
-			.append("- TRZ 이벤트 ID: `").append(event.trace().trzEventId()).append("`\n")
-			.append("- 리포트 ID: `").append(event.reportId()).append("`\n\n");
+		final MarkdownTable reportInformation = MarkdownTable.of(Column.left("항목"), Column.left("내용"))
+			.row(Cell.text("생성 시각"), Cell.text(GENERATED_AT_FORMAT.format(event.collectedAt())))
+			.row(Cell.text("ORG 이벤트 ID"), Cell.code(event.trace().orgEventId()))
+			.row(Cell.text("TRZ 이벤트 ID"), Cell.code(event.trace().trzEventId()))
+			.row(Cell.text("리포트 ID"), Cell.code(event.reportId()));
+		final MarkdownContent markdown = MarkdownContent.create()
+			.heading(1, "TOMAS 거시경제 리포트")
+			.add(reportInformation);
 		appendFearAndGreed(markdown, event.fearAndGreed());
 		appendReferenceRates(markdown, event);
-		return markdown.append("## 참고\n\n")
-			.append("본 문서는 New York Fed 기준금리와 CNN Fear & Greed 데이터를 기반으로 자동 생성되었습니다. ")
-			.append("투자 판단을 위한 단독 근거로 사용하지 마세요.\n")
-			.toString();
+		return markdown.add(MarkdownHorizontalRule.INSTANCE)
+			.heading(2, "참고")
+			.paragraph("본 문서는 New York Fed 기준금리와 CNN Fear & Greed 데이터를 기반으로 자동 생성되었습니다. "
+				+ "투자 판단을 위한 단독 근거로 사용하지 마세요.")
+			.toMarkdown();
 	}
 
 	/** 시장 심리 섹션을 추가합니다. */
-	private void appendFearAndGreed(final StringBuilder markdown, final FearAndGreedSnapshot index) {
-		markdown.append("## 시장 심리\n\n")
-			.append("| 구분 | 값 |\n|---|---:|\n")
-			.append("| 현재 점수 | ").append(value(index.score())).append(" |\n")
-			.append("| 현재 심리 | ").append(index.sentiment()).append(" |\n")
-			.append("| 전일 | ").append(value(index.previousClose())).append(" |\n")
-			.append("| 1주 전 | ").append(value(index.previousOneWeek())).append(" |\n")
-			.append("| 1개월 전 | ").append(value(index.previousOneMonth())).append(" |\n")
-			.append("| 1년 전 | ").append(value(index.previousOneYear())).append(" |\n\n");
+	private void appendFearAndGreed(final MarkdownContent markdown, final FearAndGreedSnapshot index) {
+		final MarkdownTable table = MarkdownTable.of(Column.left("구분"), Column.right("값"))
+			.row(Cell.text("현재 점수"), Cell.text(value(index.score())))
+			.row(Cell.text("현재 심리"), Cell.text(index.sentiment()))
+			.row(Cell.text("전일"), Cell.text(value(index.previousClose())))
+			.row(Cell.text("1주 전"), Cell.text(value(index.previousOneWeek())))
+			.row(Cell.text("1개월 전"), Cell.text(value(index.previousOneMonth())))
+			.row(Cell.text("1년 전"), Cell.text(value(index.previousOneYear())));
+		markdown.heading(2, "시장 심리").add(table);
 	}
 
 	/** 미국 기준금리 섹션을 추가합니다. */
-	private void appendReferenceRates(final StringBuilder markdown, final MacroeconomicDataCollectedEvent event) {
-		markdown.append("## 미국 기준금리\n\n")
-			.append("| 타입 | 적용일 | 지표 | 값 |\n|---|---|---|---:|\n");
+	private void appendReferenceRates(final MarkdownContent markdown, final MacroeconomicDataCollectedEvent event) {
+		final MarkdownTable table = MarkdownTable.of(
+			Column.left("타입"), Column.left("적용일"), Column.left("지표"), Column.right("값"));
 		for (ReferenceRateSnapshot rate : event.referenceRates()) {
 			for (Map.Entry<String, BigDecimal> metric : rate.metrics().entrySet()) {
-				markdown.append("| ")
-					.append(rate.type())
-					.append(" | ")
-					.append(rate.effectiveDate())
-					.append(" | ")
-					.append(metric.getKey())
-					.append(" | ")
-					.append(value(metric.getValue()))
-					.append(" |\n");
+				table.row(Cell.text(rate.type()), Cell.text(rate.effectiveDate()),
+					Cell.text(metric.getKey()), Cell.text(value(metric.getValue())));
 			}
 		}
-		markdown.append('\n');
+		markdown.heading(2, "미국 기준금리").add(table);
 	}
 
 	/** 숫자를 불필요한 후행 0 없이 문서용 문자열로 변환합니다. */

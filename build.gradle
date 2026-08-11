@@ -113,7 +113,9 @@ tasks.named('jacocoTestReport', JacocoReport) {
 
     reports {
         html.required.set(true)
+        html.outputLocation.set(layout.buildDirectory.dir('reports/jacoco/test/html'))
         xml.required.set(true)
+        xml.outputLocation.set(layout.buildDirectory.file('reports/jacoco/test/jacocoTestReport.xml'))
         csv.required.set(false)
     }
 
@@ -123,6 +125,10 @@ tasks.named('jacocoTestReport', JacocoReport) {
                     exclude: jacocoExcludePatterns
             )
     )
+
+    doLast {
+        logger.lifecycle("JaCoCo HTML report: ${reports.html.outputLocation.get().file('index.html').asFile}")
+    }
 
     finalizedBy(tasks.named('jacocoTestCoverageVerification'))
 }

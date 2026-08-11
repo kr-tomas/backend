@@ -1,4 +1,4 @@
-package kr.ai.tomas.reporting.adapter.out.file.config;
+package kr.ai.tomas.reporting.adapter.out.config;
 
 import static kr.ai.tomas.reporting.domain.exception.ReportingErrorCode.*;
 
@@ -12,7 +12,7 @@ import lombok.Getter;
 
 @Getter
 @Configuration
-public class MarkdownConfig {
+public class FileIOConfig {
 	private final Path storageDirectory;
 
 	/**
@@ -21,13 +21,13 @@ public class MarkdownConfig {
 	 * @param storagePath Markdown 문서 저장 경로
 	 * @throws ReportingException 저장 경로 설정이 올바르지 않은 경우
 	 */
-	public MarkdownConfig(
+	public FileIOConfig(
 		@Value("${reporting.markdown.storage-path:reports/markdown}") final String storagePath
 	) {
 		try {
 			this.storageDirectory = Path.of(storagePath).toAbsolutePath().normalize();
 		} catch (final RuntimeException exception) {
-			throw new ReportingException(MARKDOWN_STORAGE_CONFIGURATION_INVALID, exception);
+			throw new ReportingException(FILE_STORAGE_CONFIGURATION_INVALID, exception);
 		}
 	}
 }
