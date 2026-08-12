@@ -1,7 +1,7 @@
 CREATE SCHEMA IF NOT EXISTS EVLG;
 
 CREATE TABLE IF NOT EXISTS EVLG.org_event_log (
-    org_event_id UUID NOT NULL,
+    org_event_id CHAR(32) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     service_code CHAR(4) NOT NULL,
@@ -11,10 +11,10 @@ CREATE TABLE IF NOT EXISTS EVLG.org_event_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.trz_event_log (
-    org_event_id UUID NOT NULL,
+    org_event_id CHAR(32) NOT NULL,
     org_tr_dt CHAR(8) NOT NULL,
     org_tr_tm CHAR(8) NOT NULL,
-    trz_event_id UUID NOT NULL,
+    trz_event_id CHAR(32) NOT NULL,
     trz_tr_dt CHAR(8) NOT NULL,
     trz_tr_tm CHAR(8) NOT NULL,
     trz_service_code CHAR(4) NOT NULL,
@@ -31,15 +31,15 @@ CREATE TABLE IF NOT EXISTS EVLG.trz_event_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.trz_method_log (
-    trz_event_id UUID NOT NULL,
+    trz_event_id CHAR(32) NOT NULL,
     trz_tr_dt CHAR(8) NOT NULL,
     trz_tr_tm CHAR(8) NOT NULL,
     sequence_number CHAR(2) NOT NULL,
     method_sequence_number CHAR(2) NOT NULL,
     service_code CHAR(4) NOT NULL,
     method_signature VARCHAR(500) NOT NULL,
-    span_id UUID NOT NULL,
-    parent_span_id UUID,
+    span_id CHAR(32) NOT NULL,
+    parent_span_id CHAR(32),
     retry_attempt INTEGER NOT NULL DEFAULT 0,
     execution_status VARCHAR(10) NOT NULL,
     started_at TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS EVLG.trz_method_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.error_trz_log (
-    trz_event_id UUID NOT NULL,
+    trz_event_id CHAR(32) NOT NULL,
     trz_tr_dt CHAR(8) NOT NULL,
     trz_tr_tm CHAR(8) NOT NULL,
     sequence_number CHAR(2) NOT NULL,
@@ -92,7 +92,7 @@ CREATE INDEX IF NOT EXISTS EVLG.idx_trz_method_log_status
 CREATE SCHEMA IF NOT EXISTS EMAL;
 
 CREATE TABLE IF NOT EXISTS EMAL.email_delivery_history (
-    org_event_id UUID NOT NULL,
+    org_event_id CHAR(32) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     delivery_status VARCHAR(10) NOT NULL,

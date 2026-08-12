@@ -24,6 +24,7 @@ import kr.ai.tomas.email.domain.MaskedEmailAddress;
 class EmailDeliveryHistoryPersistenceIntegrationTest {
 	private static final Logger log =
 		LoggerFactory.getLogger(EmailDeliveryHistoryPersistenceIntegrationTest.class);
+	private static final String COMPACT_ORG_EVENT_ID = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 	private static final UUID ORG_EVENT_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 
 	@Autowired
@@ -42,6 +43,7 @@ class EmailDeliveryHistoryPersistenceIntegrationTest {
 
 		final Map<String, Object> preparing = history();
 		assertThat(preparing)
+			.containsEntry("ORG_EVENT_ID", COMPACT_ORG_EVENT_ID)
 			.containsEntry("DELIVERY_STATUS", "PREPARING")
 			.containsEntry("COMPLETED_AT", null);
 		assertThat(preparing.get("CREATED_AT")).isNotNull();
@@ -78,6 +80,6 @@ class EmailDeliveryHistoryPersistenceIntegrationTest {
 		return jdbcTemplate.queryForMap("""
 			SELECT * FROM EMAL.email_delivery_history
 			WHERE org_event_id = ? AND tr_dt = ? AND tr_tm = ?
-			""", ORG_EVENT_ID, "20260812", "01164619");
+			""", COMPACT_ORG_EVENT_ID, "20260812", "01164619");
 	}
 }

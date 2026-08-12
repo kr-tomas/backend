@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,6 +16,7 @@ import jakarta.persistence.JoinColumns;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
 import kr.ai.tomas.eventlog.domain.EventExecutionStatus;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -32,7 +34,7 @@ public class TrzMethodLogEntity {
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumns({
 		@JoinColumn(name = "trz_event_id", referencedColumnName = "trz_event_id", insertable = false,
-			updatable = false),
+			updatable = false, columnDefinition = "CHAR(32)"),
 		@JoinColumn(name = "trz_tr_dt", referencedColumnName = "trz_tr_dt", insertable = false,
 			updatable = false),
 		@JoinColumn(name = "trz_tr_tm", referencedColumnName = "trz_tr_tm", insertable = false,
@@ -46,9 +48,11 @@ public class TrzMethodLogEntity {
 	private String serviceCode;
 	@Column(name = "method_signature", nullable = false, length = 500)
 	private String methodSignature;
-	@Column(name = "span_id", nullable = false)
+	@Convert(converter = UuidWithoutHyphenConverter.class)
+	@Column(name = "span_id", nullable = false, columnDefinition = "CHAR(32)")
 	private UUID spanId;
-	@Column(name = "parent_span_id")
+	@Convert(converter = UuidWithoutHyphenConverter.class)
+	@Column(name = "parent_span_id", columnDefinition = "CHAR(32)")
 	private UUID parentSpanId;
 	@Column(name = "retry_attempt", nullable = false)
 	private int retryAttempt;
