@@ -15,10 +15,10 @@ import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.exchange.event.ExchangeRateCollectedEvent;
 import kr.ai.tomas.reporting.application.document.TomasReportContent;
 import kr.ai.tomas.reporting.markdown.MarkdownBlankLine;
-import kr.ai.tomas.reporting.markdown.MarkdownContent;
 import kr.ai.tomas.reporting.markdown.MarkdownHorizontalRule;
 import kr.ai.tomas.reporting.markdown.MarkdownImage;
 import kr.ai.tomas.reporting.markdown.MarkdownList;
+import kr.ai.tomas.reporting.markdown.MarkdownContent;
 import kr.ai.tomas.reporting.markdown.MarkdownTable;
 import kr.ai.tomas.reporting.markdown.MarkdownTable.Cell;
 import kr.ai.tomas.reporting.markdown.MarkdownTable.Column;
@@ -63,7 +63,7 @@ public abstract class AbstractPortfolioReportStrategy implements PortfolioReport
 				signedCell(formatDollarChange(summary.dailyProfitLoss().usd())),
 				signedCell(formatPercentage(summary.dailyProfitRate())));
 		final MarkdownContent markdown = TomasReportContent.create()
-			.heading(1, "TOMAS " + brokerName() + " 포트폴리오 리포트")
+			.heading1("TOMAS " + brokerName() + " 포트폴리오 리포트", true)
 			.add(reportInformation)
 			.heading(6, exchangeRateInformation)
 			.heading(2, "한눈에 보는 계좌 성과")

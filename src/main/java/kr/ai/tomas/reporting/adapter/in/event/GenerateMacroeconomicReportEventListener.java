@@ -21,8 +21,8 @@ import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
 import kr.ai.tomas.reporting.domain.MarkdownFileName;
 import kr.ai.tomas.reporting.domain.SavedMarkdownDocument;
-import kr.ai.tomas.reporting.markdown.MarkdownContent;
 import kr.ai.tomas.reporting.markdown.MarkdownHorizontalRule;
+import kr.ai.tomas.reporting.markdown.MarkdownContent;
 import kr.ai.tomas.reporting.markdown.MarkdownTable;
 import kr.ai.tomas.reporting.markdown.MarkdownTable.Cell;
 import kr.ai.tomas.reporting.markdown.MarkdownTable.Column;
@@ -60,7 +60,7 @@ public class GenerateMacroeconomicReportEventListener {
 			.row(Cell.text("TRZ 이벤트 ID"), Cell.code(event.traceTrzEventId()))
 			.row(Cell.text("리포트 ID"), Cell.code(event.reportId()));
 		final MarkdownContent markdown = TomasReportContent.create()
-			.heading(1, "TOMAS 거시경제 리포트")
+			.heading1("TOMAS 거시경제 리포트", true)
 			.add(reportInformation);
 		appendFearAndGreed(markdown, event.fearAndGreed());
 		appendReferenceRates(markdown, event);

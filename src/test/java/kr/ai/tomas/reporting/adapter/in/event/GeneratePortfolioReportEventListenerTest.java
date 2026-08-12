@@ -115,6 +115,8 @@ class GeneratePortfolioReportEventListenerTest {
 		/* then */
 		final ArgumentCaptor<MarkdownDocument> captor = ArgumentCaptor.forClass(MarkdownDocument.class);
 		verify(markdownPort).save(captor.capture());
+		assertThat(captor.getValue().content())
+			.startsWith("![TOMAS](logo-tomas.png");
 		assertThat(captor.getValue().content()).contains(
 			"# TOMAS 토스증권 포트폴리오 리포트", "`1234567890`",
 			"| 항목 | 내용 |", "| 리포트 ID | `20260810-120000-TOSS-1234567890` |",

@@ -22,6 +22,8 @@ class PortfolioReportStrategyRegistryTest {
 
 		/* when & then */
 		assertThat(registry.resolve(new BrokerSnapshot(" toss "))).isSameAs(strategy);
+		assertThat(strategy.brokerLogo().toMarkdown())
+			.contains("logo-kr-toss-securities.png", "height=40px", "margin=8px 0", "align=left");
 	}
 
 	/** 등록되지 않은 증권사의 리포트 생성을 거부합니다. */

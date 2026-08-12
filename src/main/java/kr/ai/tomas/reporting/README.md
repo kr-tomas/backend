@@ -97,14 +97,14 @@ MarkdownTable table = MarkdownTable.of(
 	.row(Cell.text("평가 금액"), Cell.text("100,000 원"));
 
 String markdown = TomasReportContent.create()
-	.heading(1, "리포트")
+	.heading1("리포트", true)
 	.add(table)
 	.toMarkdown();
 ```
 
-리포트 문서는 `TomasReportContent.create()`로 시작합니다. 이 팩터리는 `img/logo-tomas.png`를 문서 최상단에
-기본 배치하며 PDF 변환 시 클래스패스 이미지를 데이터 URI로 포함합니다. 범용 Markdown 객체인
-`MarkdownContent`에는 프로젝트 브랜딩을 포함하지 않습니다.
+리포트 문서는 `TomasReportContent.create()`로 시작합니다. 반환되는 `MarkdownContent`는 A4 규격의
+`List<MarkdownPage>`를 소유합니다. `heading1(title, true)`는 새 페이지의 H1 앞에 `img/logo-tomas.png`를
+배치하고, `false`는 로고를 제외합니다. PDF 변환 시 클래스패스 이미지는 데이터 URI로 포함됩니다.
 
 ## 토스증권 포트폴리오 리포트 API
 

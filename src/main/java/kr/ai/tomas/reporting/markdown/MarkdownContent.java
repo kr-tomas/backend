@@ -7,80 +7,102 @@ import java.util.List;
 
 import kr.ai.tomas.reporting.domain.exception.ReportingException;
 
-/**
- * Markdown 블록의 순서와 블록 사이의 공백을 관리하는 문서 객체입니다.
- * 호출부는 Markdown 구분자나 개행 규칙을 직접 다루지 않습니다.
- */
+/** A4 Markdown 페이지 목록과 페이지 사이의 나눔을 관리하는 문서 객체입니다. */
 public final class MarkdownContent {
 	private static final String BLOCK_SEPARATOR = "\n\n";
-	private final List<MarkdownElement> elements = new ArrayList<>();
+	private final List<MarkdownPage> pages = new ArrayList<>();
+
+	private MarkdownContent() {
+		pages.add(MarkdownPage.a4());
+	}
 
 	public static MarkdownContent create() {
 		return new MarkdownContent();
 	}
 
-	public MarkdownContent heading(final int level, final String text) {
-		if (level < 1 || level > 6) {
-			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
+	/** H1을 새 페이지에서 시작하며 TOMAS 로고 포함 여부를 선택합니다. */
+	public MarkdownContent heading1(final String text, final boolean includeLogo) {
+		if (!currentPage().isEmpty()) {
+			pages.add(MarkdownPage.a4());
 		}
-		final String content = requireText(text);
-		return add(() -> "#".repeat(level) + ' ' + content);
-	}
-
-	public MarkdownContent paragraph(final String text) {
-		final String content = requireText(text);
-		return add(() -> content);
-	}
-
-	public MarkdownContent paragraph(final MarkdownInline inline) {
-		return addInline(inline);
-	}
-
-	public MarkdownContent quote(final String text) {
-		final String content = requireText(text);
-		return add(() -> "> " + content.replace("\n", "\n> "));
-	}
-
-	public MarkdownContent quote(final MarkdownInline inline) {
-		if (inline == null) {
-			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
-		}
-		return add(() -> "> " + inline.toMarkdown().replace("\n", "\n> "));
-	}
-
-	public MarkdownContent bulletList(final List<String> items) {
-		if (items == null || items.isEmpty() || items.stream().anyMatch(item -> item == null || item.isBlank())) {
-			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
-		}
-		final MarkdownList list = MarkdownList.unordered();
-		items.forEach(list::item);
-		return add(list);
-	}
-
-	public MarkdownContent add(final MarkdownElement element) {
-		if (element == null) {
-			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
-		}
-		elements.add(element);
+		currentPage().heading1(text, includeLogo);
 		return this;
 	}
 
+	public MarkdownContent heading(final int level, final String text) {
+		if (level == 1) {
+			return heading1(text, false);
+		}
+		currentPage().heading(level, text);
+		return this;
+	}
+
+	public MarkdownContent paragraph(final String text) {
+		currentPage().paragraph(text);
+		return this;
+	}
+
+	public MarkdownContent paragraph(final MarkdownInline inline) {
+		currentPage().paragraph(inline);
+		return this;
+	}
+
+	public MarkdownContent quote(final String text) {
+		currentPage().quote(text);
+		return this;
+	}
+
+	public MarkdownContent quote(final MarkdownInline inline) {
+		currentPage().quote(inline);
+		return this;
+	}
+
+	public MarkdownContent bulletList(final List<String> items) {
+		currentPage().bulletList(items);
+		return this;
+	}
+
+	public MarkdownContent add(final MarkdownElement element) {
+		if (element instanceof MarkdownPageBreak) {
+			return pageBreak();
+		}
+		currentPage().add(element);
+		return this;
+	}
+
+	public MarkdownContent addPage(final MarkdownPage page) {
+		if (page == null || page.isEmpty()) {
+			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
+		}
+		if (pages.size() == 1 && currentPage().isEmpty()) {
+			pages.set(0, page);
+		} else {
+			pages.add(page);
+		}
+		return this;
+	}
+
+	public MarkdownContent pageBreak() {
+		if (!currentPage().isEmpty()) {
+			pages.add(MarkdownPage.a4());
+		}
+		return this;
+	}
+
+	public List<MarkdownPage> pages() {
+		return List.copyOf(pages);
+	}
+
 	public String toMarkdown() {
-		return elements.stream().map(MarkdownElement::toMarkdown)
-			.reduce((left, right) -> left + BLOCK_SEPARATOR + right).orElse("") + (elements.isEmpty() ? "" : '\n');
+		final List<MarkdownPage> contentPages = pages.stream().filter(page -> !page.isEmpty()).toList();
+		return contentPages.stream().map(MarkdownPage::toMarkdown)
+			.reduce((left, right) -> left + BLOCK_SEPARATOR + MarkdownPageBreak.INSTANCE.toMarkdown()
+				+ BLOCK_SEPARATOR + right)
+			.map(markdown -> markdown + '\n')
+			.orElse("");
 	}
 
-	private static String requireText(final String text) {
-		if (text == null || text.isBlank()) {
-			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
-		}
-		return text;
-	}
-
-	private MarkdownContent addInline(final MarkdownInline inline) {
-		if (inline == null) {
-			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
-		}
-		return add(inline::toMarkdown);
+	private MarkdownPage currentPage() {
+		return pages.getLast();
 	}
 }
