@@ -100,11 +100,12 @@ public class PdfConfig {
 	private final HtmlRenderer htmlRenderer;
 
 	/**
-	 * PDF 저장 경로, Markdown 저장 경로, 한글 폰트와 토스증권 로고를 구성합니다.
+	 * PDF 저장 경로, Markdown 저장 경로, 한글 폰트와 리포트 로고를 구성합니다.
 	 *
 	 * @param markdownStoragePath Markdown 문서 저장 경로
 	 * @param pdfStoragePath PDF 문서 저장 경로
 	 * @param fontResource PDF에 포함할 한글 폰트 리소스
+	 * @param tomasLogoResource PDF에 포함할 TOMAS 로고 리소스
 	 * @param tossKrSecuritiesLogoResource PDF에 포함할 토스증권 한글로고 리소스
 	 * @param tossEnSecuritiesLogoResource PDF에 포함할 토스증권 영어로고 리소스
 	 */
@@ -112,6 +113,7 @@ public class PdfConfig {
 		@Value("${reporting.markdown.storage-path:reports/markdown}") final String markdownStoragePath,
 		@Value("${reporting.pdf.storage-path:reports/pdf}") final String pdfStoragePath,
 		@Value("classpath:fonts/Pretendard-Regular.ttf") final Resource fontResource,
+		@Value("classpath:img/logo-tomas.png") final Resource tomasLogoResource,
 		@Value("classpath:img/logo-kr-toss-securities.png") final Resource tossKrSecuritiesLogoResource,
 		@Value("classpath:img/logo-en-toss-securities.png") final Resource tossEnSecuritiesLogoResource
 	) {
@@ -119,6 +121,7 @@ public class PdfConfig {
 		this.pdfStorageDirectory = toPath(pdfStoragePath);
 		this.fontBytes = loadFont(fontResource);
 		this.embeddedImageDataUris = Map.of(
+			Objects.requireNonNull(tomasLogoResource.getFilename()), toImageDataUri(tomasLogoResource),
 			Objects.requireNonNull(tossKrSecuritiesLogoResource.getFilename()), toImageDataUri(tossKrSecuritiesLogoResource),
 			Objects.requireNonNull(tossEnSecuritiesLogoResource.getFilename()), toImageDataUri(tossEnSecuritiesLogoResource));
 		this.htmlRenderer = createHtmlRenderer();

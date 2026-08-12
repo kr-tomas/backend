@@ -56,7 +56,8 @@ class GenerateMacroeconomicReportEventListenerTest {
 		final ArgumentCaptor<MarkdownDocument> documentCaptor = ArgumentCaptor.forClass(MarkdownDocument.class);
 		verify(markdownPort).save(documentCaptor.capture());
 		assertThat(documentCaptor.getValue().content())
-                .contains("# TOMAS 거시경제 리포트", "2026-08-10 12:00:00 KST", "ORG 이벤트 ID", "TRZ 이벤트 ID",
+				.startsWith("![TOMAS](logo-tomas.png")
+				.contains("# TOMAS 거시경제 리포트", "2026-08-10 12:00:00 KST", "ORG 이벤트 ID", "TRZ 이벤트 ID",
                         "| SOFR | 2026-08-07 | 금리 | 3.65 |", "GREED");
 		verify(pdfPort).convert(argThat((MarkdownFileName name) -> name.value().equals(markdownName)));
 		log.info("Generated report documents verified. markdownFileName={}", markdownName);

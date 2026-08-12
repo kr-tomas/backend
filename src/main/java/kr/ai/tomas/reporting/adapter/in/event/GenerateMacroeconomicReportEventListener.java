@@ -15,6 +15,7 @@ import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.event.annotation.EventTracePropagation;
 import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.reporting.application.document.TomasReportContent;
 import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
 import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
@@ -58,7 +59,7 @@ public class GenerateMacroeconomicReportEventListener {
 			.row(Cell.text("ORG 이벤트 ID"), Cell.code(event.traceOrgEventId()))
 			.row(Cell.text("TRZ 이벤트 ID"), Cell.code(event.traceTrzEventId()))
 			.row(Cell.text("리포트 ID"), Cell.code(event.reportId()));
-		final MarkdownContent markdown = MarkdownContent.create()
+		final MarkdownContent markdown = TomasReportContent.create()
 			.heading(1, "TOMAS 거시경제 리포트")
 			.add(reportInformation);
 		appendFearAndGreed(markdown, event.fearAndGreed());

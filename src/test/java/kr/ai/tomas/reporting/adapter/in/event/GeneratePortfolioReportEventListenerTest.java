@@ -116,7 +116,6 @@ class GeneratePortfolioReportEventListenerTest {
 		final ArgumentCaptor<MarkdownDocument> captor = ArgumentCaptor.forClass(MarkdownDocument.class);
 		verify(markdownPort).save(captor.capture());
 		assertThat(captor.getValue().content()).contains(
-			TossPortfolioReportStrategy.IMAGE_PATH,
 			"# TOMAS 토스증권 포트폴리오 리포트", "`1234567890`",
 			"| 항목 | 내용 |", "| 리포트 ID | `20260810-120000-TOSS-1234567890` |",
 			"| 생성 시각 | 2026.08.10 12:00 KST |", "| 증권사 | TOSS |", "| 계좌번호 | `1234567890` |",

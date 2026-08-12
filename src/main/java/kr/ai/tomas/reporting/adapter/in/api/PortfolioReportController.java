@@ -2,7 +2,6 @@ package kr.ai.tomas.reporting.adapter.in.api;
 
 import static org.springframework.http.HttpStatus.*;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,11 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.common.annotation.NonProductionProfile;
 import kr.ai.tomas.reporting.application.port.in.CreatePortfolioReportUseCase;
 import kr.ai.tomas.reporting.application.result.PortfolioReportRequestResult;
 import lombok.RequiredArgsConstructor;
 
-@Profile("local")
+@NonProductionProfile
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/reporting/portfolio-reports")

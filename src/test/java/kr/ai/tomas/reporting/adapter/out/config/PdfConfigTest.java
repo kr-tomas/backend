@@ -17,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 class PdfConfigTest {
 	private static final ClassPathResource FONT_RESOURCE =
 		new ClassPathResource("fonts/Pretendard-Regular.ttf");
+	private static final ClassPathResource TOMAS_LOGO_RESOURCE =
+		new ClassPathResource("img/logo-tomas.png");
 	private static final ClassPathResource KR_LOGO_RESOURCE =
 		new ClassPathResource("img/logo-kr-toss-securities.png");
 	private static final ClassPathResource EN_LOGO_RESOURCE =
@@ -109,7 +111,8 @@ class PdfConfigTest {
 		/* when & then */
 		assertThatThrownBy(() -> new PdfConfig(
 			tempDirectory.resolve("markdown").toString(),
-			tempDirectory.resolve("pdf").toString(), missingFont, KR_LOGO_RESOURCE, EN_LOGO_RESOURCE))
+			tempDirectory.resolve("pdf").toString(), missingFont, TOMAS_LOGO_RESOURCE,
+			KR_LOGO_RESOURCE, EN_LOGO_RESOURCE))
 			.isInstanceOf(ReportingException.class)
 			.hasMessage(PDF_FONT_RESOURCE_NOT_FOUND.getMessage())
 			.hasFieldOrPropertyWithValue("code", PDF_FONT_RESOURCE_NOT_FOUND.getCode())
@@ -123,7 +126,8 @@ class PdfConfigTest {
 
 		assertThatThrownBy(() -> new PdfConfig(
 			tempDirectory.resolve("markdown").toString(),
-			tempDirectory.resolve("pdf").toString(), FONT_RESOURCE, missingLogo, EN_LOGO_RESOURCE))
+			tempDirectory.resolve("pdf").toString(), FONT_RESOURCE, TOMAS_LOGO_RESOURCE,
+			missingLogo, EN_LOGO_RESOURCE))
 			.isInstanceOf(ReportingException.class)
 			.hasFieldOrPropertyWithValue("code", PDF_IMAGE_RESOURCE_NOT_FOUND.getCode())
 			.hasCauseInstanceOf(IOException.class);
@@ -139,7 +143,7 @@ class PdfConfigTest {
 
 		/* when & then */
 		assertThatThrownBy(() -> new PdfConfig(
-			null, "reports/pdf", FONT_RESOURCE, KR_LOGO_RESOURCE, EN_LOGO_RESOURCE))
+			null, "reports/pdf", FONT_RESOURCE, TOMAS_LOGO_RESOURCE, KR_LOGO_RESOURCE, EN_LOGO_RESOURCE))
 			.isInstanceOf(ReportingException.class)
 			.hasFieldOrPropertyWithValue("code", PDF_CONFIGURATION_INVALID.getCode())
 			.hasCauseInstanceOf(NullPointerException.class);
@@ -153,6 +157,7 @@ class PdfConfigTest {
 	private PdfConfig createConfig() {
 		return new PdfConfig(
 			tempDirectory.resolve("markdown").toString(),
-			tempDirectory.resolve("pdf").toString(), FONT_RESOURCE, KR_LOGO_RESOURCE, EN_LOGO_RESOURCE);
+			tempDirectory.resolve("pdf").toString(), FONT_RESOURCE, TOMAS_LOGO_RESOURCE,
+			KR_LOGO_RESOURCE, EN_LOGO_RESOURCE);
 	}
 }

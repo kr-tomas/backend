@@ -1,6 +1,5 @@
 package kr.ai.tomas.exchange.adapter.in.api;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -9,10 +8,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.common.annotation.NonProductionProfile;
 import kr.ai.tomas.exchange.application.port.in.FindExchangeRateUseCase;
 import lombok.RequiredArgsConstructor;
 
-@Profile("local")
+@NonProductionProfile
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/exchange-rates")

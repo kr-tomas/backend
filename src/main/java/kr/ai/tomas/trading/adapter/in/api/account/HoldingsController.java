@@ -1,6 +1,5 @@
 package kr.ai.tomas.trading.adapter.in.api.account;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,11 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.common.annotation.NonProductionProfile;
 import kr.ai.tomas.trading.application.port.in.FindHoldingsUseCase;
 import kr.ai.tomas.trading.application.result.HoldingAssetsResult;
 import lombok.RequiredArgsConstructor;
 
-@Profile("local")
+@NonProductionProfile
 @Validated
 @RestController
 @RequiredArgsConstructor

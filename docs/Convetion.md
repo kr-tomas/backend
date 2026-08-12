@@ -391,6 +391,22 @@ public class StockOrderController {
 - 비즈니스 규칙 직접 구현
 - 트랜잭션 처리
 
+## **7.3 비운영 API 프로필 규칙**
+
+운영 환경에 제공하지 않는 API Controller에는 `@NonProductionProfile`을 사용한다.
+
+```java
+@NonProductionProfile
+@RestController
+public class DevelopmentApiController {
+}
+```
+
+- Controller에서 `@Profile` 문자열을 직접 선언하지 않는다.
+- 활성화할 비운영 환경은 `@NonProductionProfile`의 허용 목록에서 전역 관리한다.
+- 운영 안전성을 위해 `@Profile("!prod")`처럼 운영 프로필만 제외하는 조건은 사용하지 않는다.
+- 새로운 비운영 환경을 추가하거나 프로필 이름을 변경할 때에는 공통 어노테이션만 수정한다.
+
 ------
 
 # **8. Service 규칙**

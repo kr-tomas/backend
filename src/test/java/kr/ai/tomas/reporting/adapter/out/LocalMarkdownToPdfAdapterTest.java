@@ -25,6 +25,8 @@ import lombok.extern.slf4j.Slf4j;
 class LocalMarkdownToPdfAdapterTest {
 	private static final ClassPathResource FONT_RESOURCE =
 		new ClassPathResource("fonts/Pretendard-Regular.ttf");
+	private static final ClassPathResource TOMAS_LOGO_RESOURCE =
+		new ClassPathResource("img/logo-tomas.png");
 	private static final ClassPathResource KR_LOGO_RESOURCE =
 		new ClassPathResource("img/logo-kr-toss-securities.png");
 	private static final ClassPathResource EN_LOGO_RESOURCE =
@@ -46,7 +48,7 @@ class LocalMarkdownToPdfAdapterTest {
 	) {
 		final PdfConfig config = new PdfConfig(
 			markdownDirectory.toString(), pdfDirectory.toString(), FONT_RESOURCE,
-			KR_LOGO_RESOURCE, EN_LOGO_RESOURCE);
+			TOMAS_LOGO_RESOURCE, KR_LOGO_RESOURCE, EN_LOGO_RESOURCE);
 		return new LocalMarkdownToPdfAdapter(config);
 	}
 
