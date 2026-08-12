@@ -4,7 +4,9 @@ import java.io.Serializable;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Embeddable;
+import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -16,7 +18,8 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TrzEventLogId implements Serializable {
-	@Column(name = "trz_event_id", nullable = false)
+	@Convert(converter = UuidWithoutHyphenConverter.class)
+	@Column(name = "trz_event_id", nullable = false, columnDefinition = "CHAR(32)")
 	private UUID transactionEventId;
 
 	@Column(name = "trz_tr_dt", nullable = false, columnDefinition = "CHAR(8)")

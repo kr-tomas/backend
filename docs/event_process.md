@@ -217,7 +217,7 @@ sequenceDiagram
 
 `publishAsync()`는 최초 호출 이후 최대 5회까지만 재시도한다. 포트폴리오 리포트처럼 외부 거래 호출 횟수에 제한이 필요한 작업에 사용한다. 최종 전달이 우선인 작업은 `publishAsyncUnlimited()`를 사용하며, 무제한 재시도는 API 응답 스레드를 영구 점유하지 않도록 `ASYNC`에서만 허용한다.
 
-`RetryAspect`가 `EventLoggingAspect`보다 먼저 실행되므로 각 재시도는 이벤트 로깅 AOP를 다시 통과한다. 모든 실패 시도와 최종 성공 또는 실패는 동일한 거래 이벤트 아래 별도의 `trz_method_log` 행으로 저장하며, `retry_attempt`는 최초 시도 `0`부터 증가한다.
+`RetryAspect`가 `EventLoggingAspect`보다 먼저 실행되므로 각 재시도는 이벤트 로깅 AOP를 다시 통과한다. 모든 실패 시도와 최종 성공 또는 실패는 동일한 거래 이벤트 아래 별도의 `EVLG.trz_method_log` 행으로 저장하며, `retry_attempt`는 최초 시도 `0`부터 증가한다.
 
 ---
 
@@ -234,17 +234,20 @@ erDiagram
 
 ### 7.1 저장 관계
 
-- `org_event_log`: 이벤트 체인의 원거래 정보
-- `trz_event_log`: 시퀀스별 이벤트 단계와 처리 서비스 정보
-- `trz_method_log`: 메서드 호출 순서, span, 재시도와 실행 결과
-- `error_trz_log`: 동일 거래 UUID·일자·시간에서 최초로 발생한 오류 상세
+- `EVLG.org_event_log`: 이벤트 체인의 원거래 정보
+- `EVLG.trz_event_log`: 시퀀스별 이벤트 단계와 처리 서비스 정보
+- `EVLG.trz_method_log`: 메서드 호출 순서, span, 재시도와 실행 결과
+- `EVLG.error_trz_log`: 동일 거래 UUID·일자·시간에서 최초로 발생한 오류 상세
+
+이벤트 로그는 서비스 코드 `EVLG`와 같은 이름의 전용 스키마에서 관리한다.
+이벤트 발생·시작·완료 시각을 업무 컬럼으로 이미 보유하므로 공통 감사 컬럼은 사용하지 않는다.
 
 관계는 다음과 같다.
 
 ```text
 org_event_id 1 ── N trz_event_id
-trz_event_id 1 ── N trz_method_log
-trz_method_log 1 ── 0..1 error_trz_log
+trz_event_id 1 ── N EVLG.trz_method_log
+EVLG.trz_method_log 1 ── 0..1 EVLG.error_trz_log
 ```
 
 ### 7.2 이벤트 순번과 메서드 순번
@@ -270,18 +273,18 @@ trz_method_log 1 ── 0..1 error_trz_log
 
 ```mermaid
 flowchart TD
-    A["메서드 실행 실패"] --> B["trz_method_log에 FAILED 저장"]
+    A["메서드 실행 실패"] --> B["EVLG.trz_method_log에 FAILED 저장"]
     B --> C{"동일 TRZ_EVENT_ID + TRZ_TR_DT + TRZ_TR_TM 오류 존재?"}
-    C -->|"없음"| D["error_trz_log에 최초 오류 상세 저장"]
-    C -->|"있음"| E["error_trz_log 저장 생략"]
+    C -->|"없음"| D["EVLG.error_trz_log에 최초 오류 상세 저장"]
+    C -->|"있음"| E["EVLG.error_trz_log 저장 생략"]
 ```
 
 저장 결과는 다음과 같다.
 
-- 모든 실패 호출은 `trz_method_log`에 각각 `FAILED`로 저장한다.
-- `error_trz_log`에는 동일 거래에서 최초로 발생한 오류 상세 한 건만 저장한다.
+- 모든 실패 호출은 `EVLG.trz_method_log`에 각각 `FAILED`로 저장한다.
+- `EVLG.error_trz_log`에는 동일 거래에서 최초로 발생한 오류 상세 한 건만 저장한다.
 - 최초 오류를 발생시킨 `SEQUENCE_NUMBER`와 `METHOD_SEQUENCE_NUMBER`는 오류 행에 유지한다.
-- 후속 오류는 별도 상세 행을 만들지 않지만 `trz_method_log`를 통해 실패 시점, 메서드, Retry 시도 번호를 조회할 수 있다.
+- 후속 오류는 별도 상세 행을 만들지 않지만 `EVLG.trz_method_log`를 통해 실패 시점, 메서드, Retry 시도 번호를 조회할 수 있다.
 - 애플리케이션의 사전 존재 여부 조회와 DB의 `uq_error_trz_log_transaction` 유니크 제약을 함께 사용한다.
 
 DB 제약 기준은 다음과 같다.
@@ -290,7 +293,7 @@ DB 제약 기준은 다음과 같다.
 UNIQUE (trz_event_id, trz_tr_dt, trz_tr_tm)
 ```
 
-예를 들어 시퀀스 `01`의 메서드 `03`과 시퀀스 `02`의 메서드 `01`이 동일 거래에서 실패하면 `trz_method_log`에는 실패 실행 두 건이 남고, `error_trz_log`에는 먼저 저장된 오류 상세 한 건만 남는다.
+예를 들어 시퀀스 `01`의 메서드 `03`과 시퀀스 `02`의 메서드 `01`이 동일 거래에서 실패하면 `EVLG.trz_method_log`에는 실패 실행 두 건이 남고, `EVLG.error_trz_log`에는 먼저 저장된 오류 상세 한 건만 남는다.
 
 ### 7.4 비동기 로그
 

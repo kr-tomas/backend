@@ -25,6 +25,8 @@ import lombok.extern.slf4j.Slf4j;
 class LocalMarkdownToPdfAdapterTest {
 	private static final ClassPathResource FONT_RESOURCE =
 		new ClassPathResource("fonts/Pretendard-Regular.ttf");
+	private static final ClassPathResource TOMAS_LOGO_RESOURCE =
+		new ClassPathResource("img/logo-tomas.png");
 	private static final ClassPathResource KR_LOGO_RESOURCE =
 		new ClassPathResource("img/logo-kr-toss-securities.png");
 	private static final ClassPathResource EN_LOGO_RESOURCE =
@@ -46,7 +48,7 @@ class LocalMarkdownToPdfAdapterTest {
 	) {
 		final PdfConfig config = new PdfConfig(
 			markdownDirectory.toString(), pdfDirectory.toString(), FONT_RESOURCE,
-			KR_LOGO_RESOURCE, EN_LOGO_RESOURCE);
+			TOMAS_LOGO_RESOURCE, KR_LOGO_RESOURCE, EN_LOGO_RESOURCE);
 		return new LocalMarkdownToPdfAdapter(config);
 	}
 
@@ -98,6 +100,31 @@ class LocalMarkdownToPdfAdapterTest {
 		}
 		log.info("Local PDF conversion result. pdfFileName={}, sizeInBytes={}",
 			result.fileName(), result.sizeInBytes());
+	}
+
+	@Test
+	void H2의_매우_긴_콘텐츠를_여러_A4_페이지로_분할한다() throws IOException {
+		final Path markdownDirectory = Files.createDirectories(tempDirectory.resolve("long-markdown"));
+		final Path pdfDirectory = tempDirectory.resolve("long-pdf");
+		final String longParagraph = ("매우 긴 분석 문단이 페이지 높이를 초과하더라도 안전하게 다음 페이지로 "
+			+ "분할되어야 합니다. 긴문자열도자동으로줄바꿈되어야합니다. ").repeat(900);
+		final String markdown = "## 장기 시장 분석\n\n" + longParagraph;
+		Files.writeString(markdownDirectory.resolve("long-report.md"), markdown, StandardCharsets.UTF_8);
+		final LocalMarkdownToPdfAdapter adapter = createAdapter(markdownDirectory, pdfDirectory);
+
+		final SavedPdfDocument result = adapter.convert(new MarkdownFileName("long-report.md"));
+		final Path sampleDirectory = Files.createDirectories(
+			Path.of("build", "reports", "samples").toAbsolutePath());
+		final Path samplePdf = sampleDirectory.resolve("long-h2-a4-pagination-sample.pdf");
+		Files.copy(pdfDirectory.resolve(result.fileName()), samplePdf,
+			java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+
+		try (PDDocument document = Loader.loadPDF(pdfDirectory.resolve(result.fileName()).toFile())) {
+			assertThat(document.getNumberOfPages()).isGreaterThan(1);
+			assertThat(new PDFTextStripper().getText(document)).contains("장기 시장 분석", "안전하게 다음 페이지로");
+			log.info("Long H2 content split across A4 pages. pageCount={}", document.getNumberOfPages());
+		}
+		assertThat(samplePdf).exists().isNotEmptyFile();
 	}
 
 	/**

@@ -17,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 class PdfConfigTest {
 	private static final ClassPathResource FONT_RESOURCE =
 		new ClassPathResource("fonts/Pretendard-Regular.ttf");
+	private static final ClassPathResource TOMAS_LOGO_RESOURCE =
+		new ClassPathResource("img/logo-tomas.png");
 	private static final ClassPathResource KR_LOGO_RESOURCE =
 		new ClassPathResource("img/logo-kr-toss-securities.png");
 	private static final ClassPathResource EN_LOGO_RESOURCE =
@@ -33,6 +35,10 @@ class PdfConfigTest {
 		/* given */
 		final PdfConfig config = createConfig();
 		final String markdown = """
+			[​](tomas-page:break)
+
+			![TOMAS](logo-tomas.png "height=56px;align=left")
+
 			![토스증권](logo-en-toss-securities.png "width=320px;height=80px;margin=16px 8px 4px 0;padding=8px;align=center")
 
 			![왼쪽 로고](logo-kr-toss-securities.png "align=left")
@@ -57,13 +63,15 @@ class PdfConfigTest {
 		/* then */
 		assertThat(html).contains("<h1>시장 리포트</h1>", "font-family: \"Pretender\"",
 			"<img src=\"data:image/png;base64,", "alt=\"토스증권\"",
+			"<div class=\"markdown-page-break\"></div>",
+			"class=\"tomas-report-logo\"", "alt=\"TOMAS\"",
 			"style=\"width: 320px; height: 80px; margin: 16px 8px 4px 0; padding: 8px; max-width: 320px; "
 				+ "margin-left: auto; margin-right: auto\"",
 			"alt=\"왼쪽 로고\" style=\"margin-left: 0; margin-right: auto\"",
 			"alt=\"오른쪽 로고\" style=\"margin-left: auto; margin-right: 0\"",
 			"width=\"320\"", "height=\"80\"",
 			"src=\"chart.png\" alt=\"일반 이미지\" title=\"미리보기\"",
-			"img { display: block; max-width: 100%; height: auto; margin: 16px 0; }",
+			"img { display: block; max-width: 100%; max-height: 220mm; height: auto; margin: 16px 0; }",
 			"<th align=\"left\">왼쪽</th>", "<th align=\"center\">가운데</th>",
 			"<th align=\"right\">오른쪽</th>",
 			"th[align=\"left\"], td[align=\"left\"] { text-align: left; }",
@@ -74,6 +82,12 @@ class PdfConfigTest {
 			"<a rel=\"nofollow\" href=\"https://example.com\">사이트</a>",
 			".markdown-text-red { color: #dc2626; }",
 			".markdown-text-blue { color: #2563eb; }");
+		assertThat(html).contains(
+			"h2 { color: #1e3a8a; font-size: 18pt; line-height: 1.35",
+			"page-break-after: avoid",
+			"h2 + *, h3 + * { page-break-before: avoid; }",
+			"p { margin: 0 0 12px; page-break-inside: auto; orphans: 3; widows: 3; }",
+			"tr { page-break-inside: auto; }");
 		assertThat(html).doesNotContain("width=\"160\"", "toss-securities-logo");
 		assertThat(html).doesNotContain(
 			"title=\"width=320px;height=80px;margin=16px 8px 4px 0;padding=8px;align=center\"");
@@ -109,7 +123,8 @@ class PdfConfigTest {
 		/* when & then */
 		assertThatThrownBy(() -> new PdfConfig(
 			tempDirectory.resolve("markdown").toString(),
-			tempDirectory.resolve("pdf").toString(), missingFont, KR_LOGO_RESOURCE, EN_LOGO_RESOURCE))
+			tempDirectory.resolve("pdf").toString(), missingFont, TOMAS_LOGO_RESOURCE,
+			KR_LOGO_RESOURCE, EN_LOGO_RESOURCE))
 			.isInstanceOf(ReportingException.class)
 			.hasMessage(PDF_FONT_RESOURCE_NOT_FOUND.getMessage())
 			.hasFieldOrPropertyWithValue("code", PDF_FONT_RESOURCE_NOT_FOUND.getCode())
@@ -123,7 +138,8 @@ class PdfConfigTest {
 
 		assertThatThrownBy(() -> new PdfConfig(
 			tempDirectory.resolve("markdown").toString(),
-			tempDirectory.resolve("pdf").toString(), FONT_RESOURCE, missingLogo, EN_LOGO_RESOURCE))
+			tempDirectory.resolve("pdf").toString(), FONT_RESOURCE, TOMAS_LOGO_RESOURCE,
+			missingLogo, EN_LOGO_RESOURCE))
 			.isInstanceOf(ReportingException.class)
 			.hasFieldOrPropertyWithValue("code", PDF_IMAGE_RESOURCE_NOT_FOUND.getCode())
 			.hasCauseInstanceOf(IOException.class);
@@ -139,7 +155,7 @@ class PdfConfigTest {
 
 		/* when & then */
 		assertThatThrownBy(() -> new PdfConfig(
-			null, "reports/pdf", FONT_RESOURCE, KR_LOGO_RESOURCE, EN_LOGO_RESOURCE))
+			null, "reports/pdf", FONT_RESOURCE, TOMAS_LOGO_RESOURCE, KR_LOGO_RESOURCE, EN_LOGO_RESOURCE))
 			.isInstanceOf(ReportingException.class)
 			.hasFieldOrPropertyWithValue("code", PDF_CONFIGURATION_INVALID.getCode())
 			.hasCauseInstanceOf(NullPointerException.class);
@@ -153,6 +169,7 @@ class PdfConfigTest {
 	private PdfConfig createConfig() {
 		return new PdfConfig(
 			tempDirectory.resolve("markdown").toString(),
-			tempDirectory.resolve("pdf").toString(), FONT_RESOURCE, KR_LOGO_RESOURCE, EN_LOGO_RESOURCE);
+			tempDirectory.resolve("pdf").toString(), FONT_RESOURCE, TOMAS_LOGO_RESOURCE,
+			KR_LOGO_RESOURCE, EN_LOGO_RESOURCE);
 	}
 }

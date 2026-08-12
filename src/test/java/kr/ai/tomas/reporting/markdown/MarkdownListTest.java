@@ -30,6 +30,32 @@ class MarkdownListTest {
 		assertInvalid(() -> MarkdownList.ordered().item((MarkdownInline)null));
 	}
 
+	@Test
+	void 숫자와_영문_목록을_서로_중첩한다() {
+		final String numericWithNumeric = MarkdownList.ordered()
+			.item("첫 번째", MarkdownList.ordered().item("하위 1").item("하위 2"))
+			.item("두 번째")
+			.toMarkdown();
+		final String alphabeticWithNumeric = MarkdownList.alphabetic()
+			.item("첫 번째", MarkdownList.ordered().item("하위 1"))
+			.item("두 번째")
+			.toMarkdown();
+		final String numericWithAlphabetic = MarkdownList.ordered()
+			.item("첫 번째", MarkdownList.alphabetic().item("하위 a"))
+			.item("두 번째")
+			.toMarkdown();
+		final String alphabeticWithAlphabetic = MarkdownList.alphabetic()
+			.item("첫 번째", MarkdownList.alphabetic().item("하위 a"))
+			.item("두 번째")
+			.toMarkdown();
+
+		assertThat(numericWithNumeric).isEqualTo("1. 첫 번째\n   1. 하위 1\n   2. 하위 2\n2. 두 번째");
+		assertThat(alphabeticWithNumeric).isEqualTo("a. 첫 번째\n   1. 하위 1\nb. 두 번째");
+		assertThat(numericWithAlphabetic).isEqualTo("1. 첫 번째\n   a. 하위 a\n2. 두 번째");
+		assertThat(alphabeticWithAlphabetic).isEqualTo("a. 첫 번째\n   a. 하위 a\nb. 두 번째");
+		log.info("Generated nested numeric and alphabetic Markdown lists.");
+	}
+
 	private void assertInvalid(final org.assertj.core.api.ThrowableAssert.ThrowingCallable callable) {
 		assertThatThrownBy(callable).isInstanceOf(ReportingException.class)
 			.hasFieldOrPropertyWithValue("code", INVALID_MARKDOWN_LIST.getCode());

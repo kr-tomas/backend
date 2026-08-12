@@ -2,3 +2,16 @@ logging:
   level:
     kr.ai.tomas.common.logging.MethodCallLoggingAspect: DEBUG
     kr.ai.tomas.eventlog.adapter.in.aop.EventCallLoggingAspect: DEBUG
+spring:
+  datasource:
+    url: jdbc:h2:mem:tomas;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: true
+      path: /h2

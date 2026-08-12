@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @Entity
-@Table(name = "trz_event_log")
+@Table(name = "trz_event_log", schema = "EVLG")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TrzEventLogEntity {
 	@OneToMany(mappedBy = "transaction", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
@@ -32,7 +32,8 @@ public class TrzEventLogEntity {
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumns({
-		@JoinColumn(name = "org_event_id", referencedColumnName = "org_event_id", nullable = false),
+		@JoinColumn(name = "org_event_id", referencedColumnName = "org_event_id", nullable = false,
+			columnDefinition = "CHAR(32)"),
 		@JoinColumn(name = "org_tr_dt", referencedColumnName = "tr_dt", nullable = false),
 		@JoinColumn(name = "org_tr_tm", referencedColumnName = "tr_tm", nullable = false)
 	})

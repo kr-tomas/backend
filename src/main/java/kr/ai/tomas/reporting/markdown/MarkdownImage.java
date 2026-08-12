@@ -2,9 +2,13 @@ package kr.ai.tomas.reporting.markdown;
 
 import static kr.ai.tomas.reporting.domain.exception.ReportingErrorCode.*;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 import kr.ai.tomas.reporting.domain.exception.ReportingException;
 
@@ -81,6 +85,39 @@ public final class MarkdownImage implements MarkdownElement {
 		return this;
 	}
 
+	/** 이미지 높이와 상하 여백·패딩을 합산한 예상 블록 높이를 mm로 반환합니다. */
+	public Optional<BigDecimal> estimatedHeightMillimeters() {
+		final Optional<BigDecimal> imageHeight = height == null ? Optional.empty() : height.toMillimeters();
+		if (imageHeight.isEmpty()) {
+			return Optional.empty();
+		}
+		final Optional<BigDecimal> marginHeight = margin == null
+			? Optional.of(BigDecimal.ZERO) : verticalLength(margin.values());
+		final Optional<BigDecimal> paddingHeight = padding == null
+			? Optional.of(BigDecimal.ZERO) : verticalLength(padding.values());
+		if (marginHeight.isEmpty() || paddingHeight.isEmpty()) {
+			return Optional.empty();
+		}
+		return Optional.of(imageHeight.orElseThrow()
+			.add(marginHeight.orElseThrow())
+			.add(paddingHeight.orElseThrow())
+			.setScale(2, RoundingMode.HALF_UP));
+	}
+
+	private static Optional<BigDecimal> verticalLength(final List<ImageLength> values) {
+		final ImageLength bottom = values.size() < 3 ? values.getFirst() : values.get(2);
+		final List<ImageLength> vertical = List.of(values.getFirst(), bottom);
+		BigDecimal total = BigDecimal.ZERO;
+		for (final ImageLength length : vertical) {
+			final Optional<BigDecimal> millimeters = length.toMillimeters();
+			if (millimeters.isEmpty()) {
+				return Optional.empty();
+			}
+			total = total.add(millimeters.orElseThrow());
+		}
+		return Optional.of(total);
+	}
+
 	public enum ImageAlignment {
 		LEFT("left"), CENTER("center"), RIGHT("right");
 
@@ -113,6 +150,25 @@ public final class MarkdownImage implements MarkdownElement {
 
 		public static ImageLength zero() {
 			return new ImageLength("0");
+		}
+
+		/** 절대 길이 단위를 mm로 변환하며 비율 단위는 계산하지 않습니다. */
+		public Optional<BigDecimal> toMillimeters() {
+			if ("0".equals(value)) {
+				return Optional.of(BigDecimal.ZERO);
+			}
+			if (value.endsWith("%")) {
+				return Optional.empty();
+			}
+			final String unit = value.replaceFirst("^[0-9.]+", "");
+			final BigDecimal amount = new BigDecimal(value.substring(0, value.length() - unit.length()));
+			final BigDecimal factor = Map.of(
+				"px", new BigDecimal("0.2645833333"),
+				"mm", BigDecimal.ONE,
+				"cm", BigDecimal.TEN,
+				"in", new BigDecimal("25.4"),
+				"pt", new BigDecimal("0.3527777778")).get(unit);
+			return Optional.of(amount.multiply(factor).setScale(4, RoundingMode.HALF_UP));
 		}
 
 		private static ImageLength unit(final int value, final String unit) {

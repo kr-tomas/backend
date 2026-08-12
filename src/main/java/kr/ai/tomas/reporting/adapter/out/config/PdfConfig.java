@@ -32,7 +32,9 @@ import com.openhtmltopdf.outputdevice.helper.ExternalResourceType;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 
 import kr.ai.tomas.reporting.domain.exception.ReportingException;
+import kr.ai.tomas.reporting.markdown.MarkdownPageBreak;
 import kr.ai.tomas.reporting.markdown.MarkdownTextColor;
+import kr.ai.tomas.reporting.markdown.TomasMarkdownLogo;
 import lombok.Getter;
 
 @Getter
@@ -62,31 +64,49 @@ public class PdfConfig {
 		@page { size: A4; margin: 20mm 18mm 22mm; @bottom-center {
 		  content: "Page " counter(page) " / " counter(pages); font-size: 9px; color: #64748b;
 		} }
-		body { font-family: "Pretender"; color: #1e293b; font-size: 11pt; line-height: 1.65; }
-		h1 { color: #0f172a; font-size: 25pt; border-bottom: 2px solid #2563eb;
-		  padding-bottom: 8px; margin: 0 0 22px; }
-		h2 { color: #1e3a8a; font-size: 18pt; margin: 28px 0 12px; }
-		h3 { color: #334155; font-size: 14pt; margin: 22px 0 10px; }
-		p { margin: 0 0 12px; }
+		body { font-family: "Pretender"; color: #1e293b; font-size: 11pt; line-height: 1.65;
+		  word-wrap: break-word; }
+		h1 { color: #0f172a; font-size: 25pt; line-height: 1.3; border-bottom: 2px solid #2563eb;
+		  padding-bottom: 8px; margin: 0 0 22px; page-break-after: avoid; }
+		h2 { color: #1e3a8a; font-size: 18pt; line-height: 1.35; margin: 28px 0 12px;
+		  page-break-after: avoid; }
+		h3 { color: #334155; font-size: 14pt; line-height: 1.4; margin: 22px 0 10px;
+		  page-break-after: avoid; }
+		h2 + *, h3 + * { page-break-before: avoid; }
+		h4 { color: #334155; font-size: 12pt; line-height: 1.4; margin: 18px 0 8px;
+		  page-break-after: avoid; }
+		h5 { color: #475569; font-size: 11pt; line-height: 1.4; margin: 16px 0 8px;
+		  page-break-after: avoid; }
+		h6 { color: #475569; font-size: 10pt; line-height: 1.4; margin: 14px 0 6px;
+		  page-break-after: avoid; }
+		.markdown-page-break { display: block; height: 0; margin: 0; padding: 0;
+		  page-break-before: always; }
+		body > .markdown-page-break:first-child { page-break-before: auto; }
+		.tomas-report-logo { page-break-after: avoid; }
+		.tomas-report-logo + h1 { page-break-before: avoid; }
+		p { margin: 0 0 12px; page-break-inside: auto; orphans: 3; widows: 3; }
 		a { color: #2563eb; text-decoration: none; }
 		.markdown-text-red { color: #dc2626; }
 		.markdown-text-blue { color: #2563eb; }
 		blockquote { margin: 16px 0; padding: 10px 16px; color: #475569;
-		  background: #f8fafc; border-left: 4px solid #60a5fa; }
+		  background: #f8fafc; border-left: 4px solid #60a5fa; page-break-inside: auto; }
 		code { font-family: monospace; background: #f1f5f9; padding: 2px 4px; }
-		pre { background: #0f172a; color: #e2e8f0; padding: 14px; white-space: pre-wrap; }
+		pre { background: #0f172a; color: #e2e8f0; padding: 14px; white-space: pre-wrap;
+		  word-wrap: break-word; page-break-inside: auto; }
 		pre code { background: transparent; padding: 0; }
 		table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 9pt;
 		  -fs-table-paginate: paginate; }
-		tr { page-break-inside: avoid; }
+		tr { page-break-inside: auto; }
 		th { background: #e2e8f0; color: #0f172a; }
-		th, td { border: 1px solid #cbd5e1; padding: 6px 7px; text-align: left; word-wrap: break-word; }
+		th, td { border: 1px solid #cbd5e1; padding: 6px 7px; text-align: left;
+		  word-wrap: break-word; }
 		th[align="left"], td[align="left"] { text-align: left; }
 		th[align="center"], td[align="center"] { text-align: center; }
 		th[align="right"], td[align="right"] { text-align: right; }
-		ul, ol { margin: 8px 0 14px; padding-left: 24px; }
+		ul, ol { margin: 8px 0 14px; padding-left: 24px; page-break-inside: auto; }
+		li { page-break-inside: auto; orphans: 2; widows: 2; }
 		hr { border: 0; border-top: 1px solid #cbd5e1; margin: 24px 0; }
-		img { display: block; max-width: 100%; height: auto; margin: 16px 0; }
+		img { display: block; max-width: 100%; max-height: 220mm; height: auto; margin: 16px 0; }
 		</style>
 		</head>
 		<body><!--MARKDOWN_BODY--></body>
@@ -100,11 +120,12 @@ public class PdfConfig {
 	private final HtmlRenderer htmlRenderer;
 
 	/**
-	 * PDF 저장 경로, Markdown 저장 경로, 한글 폰트와 토스증권 로고를 구성합니다.
+	 * PDF 저장 경로, Markdown 저장 경로, 한글 폰트와 리포트 로고를 구성합니다.
 	 *
 	 * @param markdownStoragePath Markdown 문서 저장 경로
 	 * @param pdfStoragePath PDF 문서 저장 경로
 	 * @param fontResource PDF에 포함할 한글 폰트 리소스
+	 * @param tomasLogoResource PDF에 포함할 TOMAS 로고 리소스
 	 * @param tossKrSecuritiesLogoResource PDF에 포함할 토스증권 한글로고 리소스
 	 * @param tossEnSecuritiesLogoResource PDF에 포함할 토스증권 영어로고 리소스
 	 */
@@ -112,6 +133,7 @@ public class PdfConfig {
 		@Value("${reporting.markdown.storage-path:reports/markdown}") final String markdownStoragePath,
 		@Value("${reporting.pdf.storage-path:reports/pdf}") final String pdfStoragePath,
 		@Value("classpath:fonts/Pretendard-Regular.ttf") final Resource fontResource,
+		@Value("classpath:img/logo-tomas.png") final Resource tomasLogoResource,
 		@Value("classpath:img/logo-kr-toss-securities.png") final Resource tossKrSecuritiesLogoResource,
 		@Value("classpath:img/logo-en-toss-securities.png") final Resource tossEnSecuritiesLogoResource
 	) {
@@ -119,6 +141,7 @@ public class PdfConfig {
 		this.pdfStorageDirectory = toPath(pdfStoragePath);
 		this.fontBytes = loadFont(fontResource);
 		this.embeddedImageDataUris = Map.of(
+			Objects.requireNonNull(tomasLogoResource.getFilename()), toImageDataUri(tomasLogoResource),
 			Objects.requireNonNull(tossKrSecuritiesLogoResource.getFilename()), toImageDataUri(tossKrSecuritiesLogoResource),
 			Objects.requireNonNull(tossEnSecuritiesLogoResource.getFilename()), toImageDataUri(tossEnSecuritiesLogoResource));
 		this.htmlRenderer = createHtmlRenderer();
@@ -175,7 +198,7 @@ public class PdfConfig {
 			.escapeHtml(true)
 			.sanitizeUrls(true)
 			.attributeProviderFactory(context -> (node, tagName, attributes) -> {
-				if (node instanceof Link link && applyTextColor(link, attributes)) {
+				if (node instanceof Link link && applyLinkSemantics(link, attributes)) {
 					return;
 				}
 				if (!(node instanceof Image image)) {
@@ -184,6 +207,9 @@ public class PdfConfig {
 				final String dataUri = embeddedImageDataUris.get(image.getDestination());
 				if (dataUri != null) {
 					attributes.put("src", dataUri);
+				}
+				if (TomasMarkdownLogo.PATH.equals(image.getDestination())) {
+					attributes.put("class", "tomas-report-logo");
 				}
 				final Map<String, String> options = toImageOptions(image.getTitle());
 				if (!options.isEmpty()) {
@@ -210,6 +236,17 @@ public class PdfConfig {
 				}
 			})
 			.build();
+	}
+
+	/** 내부 링크 목적지를 문자 색상 또는 페이지 나눔 의미로 변환합니다. */
+	private static boolean applyLinkSemantics(final Link link, final Map<String, String> attributes) {
+		if (MarkdownPageBreak.DESTINATION.equals(link.getDestination())) {
+			attributes.remove("href");
+			attributes.remove("rel");
+			attributes.put("class", "markdown-page-break-marker");
+			return true;
+		}
+		return applyTextColor(link, attributes);
 	}
 
 	/** 색상용 Markdown 인라인을 링크가 아닌 CSS 문자 스타일로 변환합니다. */
@@ -269,7 +306,9 @@ public class PdfConfig {
 		if (markdown == null) {
 			throw new ReportingException(MARKDOWN_CONTENT_REQUIRED);
 		}
-		final String body = htmlRenderer.render(PARSER.parse(markdown));
+		final String body = htmlRenderer.render(PARSER.parse(markdown))
+			.replace("<p><a class=\"markdown-page-break-marker\">\u200B</a></p>",
+				"<div class=\"markdown-page-break\"></div>");
 		return DOCUMENT_TEMPLATE.replace("<!--MARKDOWN_BODY-->", body);
 	}
 

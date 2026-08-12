@@ -1,6 +1,5 @@
 package kr.ai.tomas.analysis.adapter.in.api;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,9 +9,10 @@ import kr.ai.tomas.analysis.application.port.in.FindReferenceRatesUseCase;
 import kr.ai.tomas.analysis.application.result.ReferenceRatesResult;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.common.annotation.NonProductionProfile;
 import lombok.RequiredArgsConstructor;
 
-@Profile("local")
+@NonProductionProfile
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/analysis")

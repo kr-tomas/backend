@@ -240,6 +240,28 @@ Optional<Order> findByUserIdAndStatusAndOrderType(
 
 생성자는 본 함수 매개변수 규칙과 분리한다. 생성자 인자가 4개 이상이면 Builder를 우선 사용한다. 단, Spring 의존성 주입, 설정 바인딩, JPA Entity 및 복합키, 불변 Request·Command·값 객체의 생성 계약은 예외로 할 수 있다.
 
+## **4.6 조건문 논리 연산자 줄바꿈 규칙**
+
+`if` 조건에서 `&&` 또는 `||` 논리 연산자가 3개 이상 사용되면 조건을 한 줄에 이어서 작성하지 않는다. 첫 번째 조건은 `if (`와 같은 줄에 작성하고, 이후 조건은 논리 연산자로 시작하는 별도 줄에 작성한다. 닫는 괄호는 마지막 조건 다음의 독립된 줄에 둔다.
+
+```java
+// 비권장
+if (fileName == null || fileName.isBlank() || contentType == null || contentType.isBlank()) {
+    throw new EmailException(EMAIL_ATTACHMENT_INVALID);
+}
+
+// 권장
+if (fileName == null
+    || fileName.isBlank()
+    || contentType == null
+    || contentType.isBlank()
+) {
+    throw new EmailException(EMAIL_ATTACHMENT_INVALID);
+}
+```
+
+논리 연산자가 2개 이하이고 한 줄의 의미가 명확하며 프로젝트의 줄 길이 제한을 넘지 않으면 한 줄로 작성할 수 있다. 다만 조건의 의미가 서로 다르거나 한눈에 읽기 어렵다면 연산자 개수와 관계없이 동일한 줄바꿈 형식을 적용한다.
+
 ------
 
 # **5. 함수 깊이 규칙**
@@ -369,6 +391,22 @@ public class StockOrderController {
 - 비즈니스 규칙 직접 구현
 - 트랜잭션 처리
 
+## **7.3 비운영 API 프로필 규칙**
+
+운영 환경에 제공하지 않는 API Controller에는 `@NonProductionProfile`을 사용한다.
+
+```java
+@NonProductionProfile
+@RestController
+public class DevelopmentApiController {
+}
+```
+
+- Controller에서 `@Profile` 문자열을 직접 선언하지 않는다.
+- 활성화할 비운영 환경은 `@NonProductionProfile`의 허용 목록에서 전역 관리한다.
+- 운영 안전성을 위해 `@Profile("!prod")`처럼 운영 프로필만 제외하는 조건은 사용하지 않는다.
+- 새로운 비운영 환경을 추가하거나 프로필 이름을 변경할 때에는 공통 어노테이션만 수정한다.
+
 ------
 
 # **8. Service 규칙**
@@ -424,6 +462,15 @@ Service: 트랜잭션 시작과 종료 담당
 # **9. Repository 규칙**
 
 Repository는 DB 접근만 담당한다.
+
+### UUID 저장 형식
+
+Java 코드에서는 UUID 타입을 유지하고, 데이터베이스에는 하이픈을 제거한 소문자 32자리 문자열로 저장한다.
+
+- UUID 컬럼은 CHAR(32)를 사용한다.
+- JPA 엔티티는 UuidWithoutHyphenConverter를 사용하여 UUID와 DB 문자열을 변환한다.
+- 애플리케이션과 도메인 계층에 DB 저장 형식 변환 로직을 두지 않는다.
+- 직접 SQL로 UUID 컬럼을 조회할 때에는 하이픈 없는 32자리 값을 사용한다.
 
 ```java
 public interface StockOrderRepository extends JpaRepository<StockOrder, Long> {
@@ -817,6 +864,7 @@ Client
 [ ] 함수 길이가 30줄 이하인가?
 [ ] 조건문과 반복문의 깊이가 1 depth 이하인가?
 [ ] 함수 매개변수가 3개 이상이면 Parameter Object로 묶었거나 명확한 예외 사유가 있는가?
+[ ] 조건문의 논리 연산자가 3개 이상이면 조건별로 줄바꿈했는가?
 [ ] Guard Clause를 적절히 사용했는가?
 [ ] 중복 코드가 존재하지 않는가?
 [ ] 트랜잭션 위치가 Service에 적절히 선언되었는가?
@@ -851,6 +899,7 @@ Client
 18. 직접 선언하는 모든 함수에 JavaDoc을 작성한다.
 19. 테스트의 주요 입력과 결과를 안전한 로그로 확인할 수 있게 한다.
 20. 이벤트 추적 식별자는 의미 단위 접근 함수를 통해 조회한다.
+21. 조건문의 논리 연산자가 3개 이상이면 조건별로 줄바꿈한다.
 ```
 
 # **21. 전략 패턴 규칙**
@@ -1192,6 +1241,30 @@ final Optional<SavedPdfDocument> existing = markdownToPdfPort.find(markdownFileN
 | 증권사 인증 토큰          | 100           | 토큰 자체 만료 검증 |
 
 정적 포맷 설정이나 전략 레지스트리처럼 애플리케이션 시작 시 크기가 확정되고 이후 증가하지 않는 불변 `Map`은 이 제한의 대상이 아니다.
+
+------
+
+# **26. 서비스 스키마와 감사 컬럼 규칙**
+
+업무 이력 테이블은 발행 또는 소유 서비스의 4자리 서비스 코드를 스키마명으로 사용한다.
+
+- 이벤트 로그는 `EVLG` 스키마에서 관리한다.
+- 이메일 발송 이력은 `EMAL` 스키마에서 관리한다.
+- JPA Entity는 `@Table(schema = "서비스코드")`로 소유 스키마를 명시한다.
+- SQL의 테이블, 외래키와 인덱스에도 스키마를 명시한다.
+
+상태가 변경되는 업무 이력 테이블에는 다음 감사 컬럼을 필수로 둔다.
+
+| 컬럼 | 타입 | 규칙 |
+| --- | --- | --- |
+| `created_at` | `TIMESTAMP WITH TIME ZONE` | 최초 INSERT 시각, 이후 변경 금지 |
+| `updated_at` | `TIMESTAMP WITH TIME ZONE` | INSERT 및 UPDATE 시 최종 변경 시각 |
+
+공통 JPA 감사 컬럼은 `AuditableEntity`를 상속하여 관리한다. 이벤트 로그처럼 발생·시작·완료
+시각을 자체 컬럼으로 기록하고 INSERT 위주로 관리하는 테이블은 상속 대상에서 제외한다.
+상태 기반 비동기 업무는
+요청 진입 시 준비 상태를 INSERT하고, 완료 또는 실패 시 동일 키의 행을 UPDATE한다.
+이메일 발송은 `PREPARING → SUCCESS` 또는 `PREPARING → FAILED` 전이만 사용한다.
 
 ------
 

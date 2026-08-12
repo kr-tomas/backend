@@ -1,22 +1,23 @@
 spring:
   application:
     name: tomas
-  datasource:
-    url: jdbc:h2:mem:tomas;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
-  sql:
-    init:
-      mode: always
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
-  h2:
-    console:
-      enabled: true
-      path: /h2
+
+email:
+  host: ${MAIL_HOST:localhost}
+  port: ${MAIL_PORT:1025}
+  username: ${MAIL_USERNAME:}
+  password: ${MAIL_PASSWORD:}
+  sender-address: ${MAIL_SENDER_ADDRESS:noreply@tomas.local}
+  sender-name: ${MAIL_SENDER_NAME:TOMAS}
+  auth: ${MAIL_SMTP_AUTH:false}
+  start-tls: ${MAIL_SMTP_START_TLS:false}
+  connection-timeout-millis: ${MAIL_SMTP_CONNECTION_TIMEOUT_MILLIS:5000}
+  read-timeout-millis: ${MAIL_SMTP_READ_TIMEOUT_MILLIS:5000}
+  write-timeout-millis: ${MAIL_SMTP_WRITE_TIMEOUT_MILLIS:5000}
 
 new-york-fed:
   base-url: https://markets.newyorkfed.org

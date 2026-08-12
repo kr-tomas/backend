@@ -52,12 +52,45 @@ class MarkdownContentTest {
 		assertInvalid(() -> MarkdownContent.create().heading(0, "제목"));
 		assertInvalid(() -> MarkdownContent.create().heading(7, "제목"));
 		assertInvalid(() -> MarkdownContent.create().paragraph(" "));
+		assertInvalid(() -> MarkdownContent.create().quote(" "));
 		assertInvalid(() -> MarkdownContent.create().paragraph((MarkdownInline)null));
 		assertInvalid(() -> MarkdownContent.create().quote((MarkdownInline)null));
 		assertInvalid(() -> MarkdownContent.create().add(null));
 		assertInvalid(() -> MarkdownContent.create().bulletList(null));
 		assertInvalid(() -> MarkdownContent.create().bulletList(List.of()));
 		assertInvalid(() -> MarkdownContent.create().bulletList(Arrays.asList("정상", null)));
+	}
+
+	@Test
+	void 문서에_A4_페이지를_교체하거나_추가한다() {
+		final MarkdownPage firstPage = MarkdownPage.a4().paragraph("첫 페이지");
+		final MarkdownPage secondPage = MarkdownPage.a4().paragraph("두 번째 페이지");
+		final MarkdownContent content = MarkdownContent.create()
+			.pageBreak()
+			.addPage(firstPage)
+			.addPage(secondPage);
+
+		assertThat(content.pages()).containsExactly(firstPage, secondPage);
+		assertThat(content.toMarkdown()).contains("첫 페이지", "두 번째 페이지");
+		assertInvalid(() -> MarkdownContent.create().addPage(null));
+		assertInvalid(() -> MarkdownContent.create().addPage(MarkdownPage.a4()));
+	}
+
+	@Test
+	void 시작과_끝_및_페이지_나눔_주변의_불필요한_빈_줄을_제거한다() {
+		final String markdown = MarkdownContent.create()
+			.add(MarkdownBlankLine.one())
+			.paragraph("첫 내용")
+			.add(MarkdownBlankLine.one())
+			.add(MarkdownBlankLine.one())
+			.add(MarkdownPageBreak.INSTANCE)
+			.add(MarkdownBlankLine.one())
+			.paragraph("다음 내용")
+			.add(MarkdownBlankLine.one())
+			.toMarkdown();
+
+		assertThat(markdown).isEqualTo("첫 내용\n\n[\u200B](tomas-page:break)\n\n다음 내용\n");
+		assertThat(markdown).doesNotContain("\n\n\n");
 	}
 
 	private void assertInvalid(final org.assertj.core.api.ThrowableAssert.ThrowingCallable callable) {

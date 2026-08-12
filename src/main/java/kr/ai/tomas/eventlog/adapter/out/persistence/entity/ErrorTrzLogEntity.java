@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @Entity
-@Table(name = "error_trz_log")
+@Table(name = "error_trz_log", schema = "EVLG")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ErrorTrzLogEntity {
 	@EmbeddedId
@@ -26,7 +26,8 @@ public class ErrorTrzLogEntity {
 	@MapsId
 	@OneToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumns({
-		@JoinColumn(name = "trz_event_id", referencedColumnName = "trz_event_id", nullable = false),
+		@JoinColumn(name = "trz_event_id", referencedColumnName = "trz_event_id", nullable = false,
+			columnDefinition = "CHAR(32)"),
 		@JoinColumn(name = "trz_tr_dt", referencedColumnName = "trz_tr_dt", nullable = false,
 			columnDefinition = "CHAR(8)"),
 		@JoinColumn(name = "trz_tr_tm", referencedColumnName = "trz_tr_tm", nullable = false,

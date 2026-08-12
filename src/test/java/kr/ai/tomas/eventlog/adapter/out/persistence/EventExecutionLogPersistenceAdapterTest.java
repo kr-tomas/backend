@@ -41,10 +41,10 @@ class EventExecutionLogPersistenceAdapterTest {
 
 	@BeforeEach
 	void setUp() {
-		jdbcTemplate.update("DELETE FROM error_trz_log");
-		jdbcTemplate.update("DELETE FROM trz_method_log");
-		jdbcTemplate.update("DELETE FROM trz_event_log");
-		jdbcTemplate.update("DELETE FROM org_event_log");
+		jdbcTemplate.update("DELETE FROM EVLG.error_trz_log");
+		jdbcTemplate.update("DELETE FROM EVLG.trz_method_log");
+		jdbcTemplate.update("DELETE FROM EVLG.trz_event_log");
+		jdbcTemplate.update("DELETE FROM EVLG.org_event_log");
 	}
 
 	@Test
@@ -52,14 +52,15 @@ class EventExecutionLogPersistenceAdapterTest {
 		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
 
 		final Map<String, Object> original = jdbcTemplate.queryForMap(
-			"SELECT * FROM org_event_log WHERE org_event_id = ?", ORIGINAL_ID);
+			"SELECT * FROM EVLG.org_event_log WHERE org_event_id = ?", UUID_VALUE);
 		assertThat(original)
+			.containsEntry("ORG_EVENT_ID", UUID_VALUE)
 			.containsEntry("TR_DT", "20260810")
 			.containsEntry("TR_TM", "12000012")
 			.containsEntry("SERVICE_CODE", "REPT")
 			.containsEntry("SEQUENCE_NUMBER", "00");
-		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_event_log", Long.class)).isZero();
-		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM error_trz_log", Long.class)).isZero();
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM EVLG.trz_event_log", Long.class)).isZero();
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM EVLG.error_trz_log", Long.class)).isZero();
 	}
 
 	@Test
@@ -67,13 +68,13 @@ class EventExecutionLogPersistenceAdapterTest {
 		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
 		adapter.save(eventLog("collect"));
 
-		assertThat(countByOriginalEventId("org_event_log")).isEqualTo(1L);
-		assertThat(countByOriginalEventId("trz_event_log")).isEqualTo(1L);
-		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_method_log", Long.class)).isEqualTo(1L);
+		assertThat(countByOriginalEventId("EVLG.org_event_log")).isEqualTo(1L);
+		assertThat(countByOriginalEventId("EVLG.trz_event_log")).isEqualTo(1L);
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM EVLG.trz_method_log", Long.class)).isEqualTo(1L);
 		final Map<String, Object> transaction = jdbcTemplate.queryForMap(
-			"SELECT * FROM trz_event_log WHERE org_event_id = ?", ORIGINAL_ID);
+			"SELECT * FROM EVLG.trz_event_log WHERE org_event_id = ?", UUID_VALUE);
 		assertThat(transaction)
-			.containsEntry("TRZ_EVENT_ID", ORIGINAL_ID)
+			.containsEntry("TRZ_EVENT_ID", UUID_VALUE)
 			.containsEntry("TRZ_TR_DT", "20260810")
 			.containsEntry("TRZ_TR_TM", "12000012")
 			.containsEntry("TRZ_SERVICE_CODE", "REPT")
@@ -95,10 +96,24 @@ class EventExecutionLogPersistenceAdapterTest {
 		adapter.saveTransaction(command);
 		adapter.saveTransaction(command);
 
-		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_event_log", Long.class)).isEqualTo(1L);
-		assertThat(jdbcTemplate.queryForMap("SELECT * FROM trz_event_log"))
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM EVLG.trz_event_log", Long.class)).isEqualTo(1L);
+		assertThat(jdbcTemplate.queryForMap("SELECT * FROM EVLG.trz_event_log"))
 			.containsEntry("EVENT_NAME", "PortfolioDataRequestedEvent")
 			.containsEntry("HANDLER_SERVICE_CODE", "REPT");
+	}
+
+	@Test
+	void 원거래가_없으면_거래_이벤트를_준비할_수_없다() {
+		final PrepareEventTransactionCommand command = PrepareEventTransactionCommand.builder()
+			.trace(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)))
+			.serviceCode(EventServiceCode.REPORTING)
+			.eventName("ReportEmailRequestedEvent")
+			.startedAt(STARTED_AT)
+			.build();
+
+		assertThatThrownBy(() -> adapter.saveTransaction(command))
+			.isInstanceOf(EventLogException.class)
+			.hasMessageContaining("원거래");
 	}
 
 	@Test
@@ -108,10 +123,10 @@ class EventExecutionLogPersistenceAdapterTest {
 		adapter.save(eventLog("second", 2));
 
 		final var transactions = jdbcTemplate.queryForList("""
-			SELECT * FROM trz_method_log
+			SELECT * FROM EVLG.trz_method_log
 			WHERE trz_event_id = ? AND sequence_number = ?
 			ORDER BY method_sequence_number
-			""", ORIGINAL_ID, "01");
+			""", UUID_VALUE, "01");
 		assertThat(transactions).hasSize(2);
 		assertThat(transactions).extracting(row -> row.get("TRZ_TR_TM"))
 			.containsOnly("12000012");
@@ -148,12 +163,12 @@ class EventExecutionLogPersistenceAdapterTest {
 		assertThat(method()).containsEntry("EXECUTION_STATUS", "FAILED");
 		final Map<String, Object> savedFailure = jdbcTemplate.queryForMap(
 			"""
-				SELECT * FROM error_trz_log
+				SELECT * FROM EVLG.error_trz_log
 				WHERE trz_event_id = ? AND trz_tr_dt = ? AND trz_tr_tm = ?
 				  AND sequence_number = ? AND method_sequence_number = ?
-				""", ORIGINAL_ID, "20260810", "12000012", "01", "01");
+				""", UUID_VALUE, "20260810", "12000012", "01", "01");
 		assertThat(savedFailure)
-			.containsEntry("TRZ_EVENT_ID", ORIGINAL_ID)
+			.containsEntry("TRZ_EVENT_ID", UUID_VALUE)
 			.containsEntry("TRZ_TR_DT", "20260810")
 			.containsEntry("TRZ_TR_TM", "12000012")
 			.containsEntry("SEQUENCE_NUMBER", "01")
@@ -177,11 +192,11 @@ class EventExecutionLogPersistenceAdapterTest {
 		adapter.save(failedEventLog(TRANSACTION_EVENT_ID, "firstFailure", failure));
 		adapter.save(failedEventLog(NEXT_TRANSACTION_EVENT_ID, "secondFailure", failure));
 
-		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_event_log", Long.class)).isEqualTo(2L);
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM EVLG.trz_event_log", Long.class)).isEqualTo(2L);
 		assertThat(jdbcTemplate.queryForObject(
-			"SELECT COUNT(*) FROM trz_method_log WHERE execution_status = 'FAILED'", Long.class)).isEqualTo(2L);
-		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM error_trz_log", Long.class)).isEqualTo(1L);
-		assertThat(jdbcTemplate.queryForMap("SELECT * FROM error_trz_log"))
+			"SELECT COUNT(*) FROM EVLG.trz_method_log WHERE execution_status = 'FAILED'", Long.class)).isEqualTo(2L);
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM EVLG.error_trz_log", Long.class)).isEqualTo(1L);
+		assertThat(jdbcTemplate.queryForMap("SELECT * FROM EVLG.error_trz_log"))
 			.containsEntry("SEQUENCE_NUMBER", "01")
 			.containsEntry("ERROR_MESSAGE", "동일한 실행 실패");
 	}
@@ -194,9 +209,9 @@ class EventExecutionLogPersistenceAdapterTest {
 			.isInstanceOf(EventLogException.class)
 			.hasMessageContaining("원거래");
 
-		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM org_event_log", Long.class)).isZero();
-		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_event_log", Long.class)).isZero();
-		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trz_method_log", Long.class)).isZero();
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM EVLG.org_event_log", Long.class)).isZero();
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM EVLG.trz_event_log", Long.class)).isZero();
+		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM EVLG.trz_method_log", Long.class)).isZero();
 	}
 
 	@Test
@@ -211,16 +226,16 @@ class EventExecutionLogPersistenceAdapterTest {
 			.isInstanceOf(EventLogException.class)
 			.hasMessageContaining("메서드");
 		assertThat(jdbcTemplate.queryForObject(
-			"SELECT COUNT(*) FROM trz_method_log WHERE sequence_number = '01'", Long.class)).isEqualTo(99L);
+			"SELECT COUNT(*) FROM EVLG.trz_method_log WHERE sequence_number = '01'", Long.class)).isEqualTo(99L);
 	}
 
 	private Map<String, Object> method() {
 		return jdbcTemplate.queryForMap(
 			"""
-				SELECT * FROM trz_method_log
+				SELECT * FROM EVLG.trz_method_log
 				WHERE trz_event_id = ? AND trz_tr_dt = ? AND trz_tr_tm = ?
 				  AND sequence_number = ? AND method_sequence_number = ?
-				""", ORIGINAL_ID, "20260810", "12000012", "01", "01");
+				""", UUID_VALUE, "20260810", "12000012", "01", "01");
 	}
 
 	private EventExecutionLog eventLog(final String eventName) {
@@ -268,6 +283,6 @@ class EventExecutionLogPersistenceAdapterTest {
 
 	private long countByOriginalEventId(final String tableName) {
 		return jdbcTemplate.queryForObject(
-			"SELECT COUNT(*) FROM " + tableName + " WHERE org_event_id = ?", Long.class, ORIGINAL_ID);
+			"SELECT COUNT(*) FROM " + tableName + " WHERE org_event_id = ?", Long.class, UUID_VALUE);
 	}
 }

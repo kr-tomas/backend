@@ -1,6 +1,5 @@
 package kr.ai.tomas.trading.adapter.in.api.account;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -9,13 +8,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.common.annotation.NonProductionProfile;
 import kr.ai.tomas.trading.application.command.FindAccountsCommand;
 import kr.ai.tomas.trading.application.port.in.FindAccountsUseCase;
 import kr.ai.tomas.trading.application.result.BrokerAccountsResult;
 import kr.ai.tomas.trading.domain.type.Broker;
 import lombok.RequiredArgsConstructor;
 
-@Profile("local")
+@NonProductionProfile
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/account")
