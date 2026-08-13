@@ -14,13 +14,21 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import kr.ai.tomas.trading.adapter.out.broker.toss.TossRequestFactory;
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
+import kr.ai.tomas.trading.adapter.out.broker.toss.TossApiExecutor;
+import kr.ai.tomas.trading.adapter.out.broker.toss.error.TossErrorTranslator;
+import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
+import kr.ai.tomas.trading.domain.exception.TradingException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -35,6 +43,10 @@ class TossAccountClientTest {
 	private RestTemplate restTemplate;
 	@Mock
 	private TossBrokerProperties properties;
+	@Spy
+	private TossRequestFactory requestFactory = new TossRequestFactory();
+	@Spy
+	private TossApiExecutor apiExecutor = new TossApiExecutor(new TossErrorTranslator());
 
 	/**
 	 * 토스증권 계좌 Client 테스트에 사용할 API 경로를 구성합니다.
@@ -94,6 +106,29 @@ class TossAccountClientTest {
 				.isEqualTo("Bearer access-token");
 			log.info("Verified account lookup request. hasAuthorization={}",
 				requestEntity.getHeaders().getFirst("Authorization") != null);
+		}
+
+		/**
+		 * 토스증권이 오류를 응답하면 트레이딩 예외로 변환하는지 검증합니다.
+		 */
+		@Test
+		void 토스증권이_오류를_응답하면_트레이딩_예외로_변환한다() {
+			/* given */
+			when(restTemplate.exchange(
+				eq(BASE_URL + PATH),
+				eq(HttpMethod.GET),
+				org.mockito.ArgumentMatchers.<HttpEntity<Void>>any(),
+				eq(TossAccountsResponse.class)
+			)).thenThrow(HttpClientErrorException.create(
+				HttpStatus.UNAUTHORIZED, "Unauthorized", null, null, null));
+			log.info("Testing account lookup failure. status={}", HttpStatus.UNAUTHORIZED.value());
+
+			/* when */
+			/* then */
+			assertThatThrownBy(() -> tossAccountClient.findAccounts("access-token"))
+				.isInstanceOf(TradingException.class)
+				.extracting("code")
+				.isEqualTo(TradingErrorCode.TOSS_AUTHENTICATION_FAILED.getCode());
 		}
 	}
 }

@@ -9,12 +9,19 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
+import kr.ai.tomas.trading.adapter.out.broker.toss.TossApiExecutor;
+import kr.ai.tomas.trading.adapter.out.broker.toss.error.TossErrorTranslator;
+import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
+import kr.ai.tomas.trading.domain.exception.TradingException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -29,6 +36,9 @@ class TossBrokerAuthTokenClientTest {
 
 	@Mock
 	private TossBrokerProperties properties;
+
+	@Spy
+	private TossApiExecutor apiExecutor = new TossApiExecutor(new TossErrorTranslator());
 
 	@Nested
 	@DisplayName("issue 메서드는")
@@ -75,6 +85,37 @@ class TossBrokerAuthTokenClientTest {
 				org.mockito.ArgumentMatchers.eq(TossIssueAuthTokenResponse.class)
 			);
 			log.info("Verified auth token API invocation without logging credentials or tokens.");
+		}
+
+		/**
+		 * 토스증권이 인증 오류를 응답하면 트레이딩 예외로 변환하는지 검증합니다.
+		 */
+		@Test
+		void 토스증권이_인증_오류를_응답하면_트레이딩_예외로_변환한다() {
+			/* given */
+			String baseUrl = "https://openapi.tossinvest.com";
+			String issueTokenPath = "/oauth2/token";
+
+			when(properties.getBaseUrl())
+				.thenReturn(baseUrl);
+
+			when(properties.getIssueTokenPath())
+				.thenReturn(issueTokenPath);
+
+			when(restTemplate.postForEntity(
+				org.mockito.ArgumentMatchers.eq(baseUrl + issueTokenPath),
+				org.mockito.ArgumentMatchers.any(HttpEntity.class),
+				org.mockito.ArgumentMatchers.eq(TossIssueAuthTokenResponse.class)
+			)).thenThrow(HttpClientErrorException.create(
+				HttpStatus.UNAUTHORIZED, "Unauthorized", null, null, null));
+			log.info("Testing auth token failure. status={}", HttpStatus.UNAUTHORIZED.value());
+
+			/* when */
+			/* then */
+			assertThatThrownBy(() -> tossBrokerAuthTokenClient.issue("client-id", "client-secret"))
+				.isInstanceOf(TradingException.class)
+				.extracting("code")
+				.isEqualTo(TradingErrorCode.TOSS_AUTHENTICATION_FAILED.getCode());
 		}
 	}
 }
