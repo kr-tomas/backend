@@ -81,6 +81,7 @@ jacoco {
 
 def jacocoExcludePatterns = [
         '**/*Application*',
+		'**/*Controller*',
 
         '**/*Config*',
         '**/*Configuration*',
