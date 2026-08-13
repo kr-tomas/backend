@@ -2,13 +2,10 @@ package kr.ai.tomas.trading.adapter.out.broker.toss.auth;
 
 import static kr.ai.tomas.trading.adapter.out.broker.toss.config.TossRestTemplateConfig.*;
 
-import java.util.Objects;
-
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClientException;
@@ -19,8 +16,8 @@ import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.annotation.EventTracePropagation;
 import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.retry.annotation.RetryableOperation;
+import kr.ai.tomas.trading.adapter.out.broker.toss.TossApiExecutor;
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
-import kr.ai.tomas.trading.adapter.out.broker.toss.error.TossErrorTranslator;
 
 @Client
 public class TossBrokerAuthTokenClient {
@@ -28,23 +25,23 @@ public class TossBrokerAuthTokenClient {
 
 	private final RestTemplate restTemplate;
 	private final TossBrokerProperties properties;
-	private final TossErrorTranslator errorTranslator;
+	private final TossApiExecutor apiExecutor;
 
 	/**
 	 * 토스증권 토큰 발급 Client를 생성합니다.
 	 *
 	 * @param restTemplate 토스증권 조회 전용 RestTemplate
 	 * @param properties 토스증권 연동 설정
-	 * @param errorTranslator 토스증권 오류 변환기
+	 * @param apiExecutor 토스증권 API 호출 실행기
 	 */
 	public TossBrokerAuthTokenClient(
 		@Qualifier(QUERY_REST_TEMPLATE) final RestTemplate restTemplate,
 		final TossBrokerProperties properties,
-		final TossErrorTranslator errorTranslator
+		final TossApiExecutor apiExecutor
 	) {
 		this.restTemplate = restTemplate;
 		this.properties = properties;
-		this.errorTranslator = errorTranslator;
+		this.apiExecutor = apiExecutor;
 	}
 
 	/**
@@ -62,17 +59,11 @@ public class TossBrokerAuthTokenClient {
 		final String clientId,
 		final String clientSecret
 	) {
-		try {
-			final ResponseEntity<TossIssueAuthTokenResponse> responseEntity = restTemplate.postForEntity(
-				properties.getBaseUrl() + properties.getIssueTokenPath(),
-				formRequestEntity(clientId, clientSecret),
-				TossIssueAuthTokenResponse.class
-			);
-
-			return Objects.requireNonNull(responseEntity.getBody());
-		} catch (RestClientException exception) {
-			throw errorTranslator.translate(exception);
-		}
+		return apiExecutor.execute(() -> restTemplate.postForEntity(
+			properties.getBaseUrl() + properties.getIssueTokenPath(),
+			formRequestEntity(clientId, clientSecret),
+			TossIssueAuthTokenResponse.class
+		));
 	}
 
 	/**

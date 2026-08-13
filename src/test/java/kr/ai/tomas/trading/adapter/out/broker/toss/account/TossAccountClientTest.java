@@ -25,6 +25,7 @@ import org.springframework.web.client.RestTemplate;
 
 import kr.ai.tomas.trading.adapter.out.broker.toss.TossRequestFactory;
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
+import kr.ai.tomas.trading.adapter.out.broker.toss.TossApiExecutor;
 import kr.ai.tomas.trading.adapter.out.broker.toss.error.TossErrorTranslator;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
@@ -45,7 +46,7 @@ class TossAccountClientTest {
 	@Spy
 	private TossRequestFactory requestFactory = new TossRequestFactory();
 	@Spy
-	private TossErrorTranslator errorTranslator = new TossErrorTranslator();
+	private TossApiExecutor apiExecutor = new TossApiExecutor(new TossErrorTranslator());
 
 	/**
 	 * 토스증권 계좌 Client 테스트에 사용할 API 경로를 구성합니다.

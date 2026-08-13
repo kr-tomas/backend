@@ -23,6 +23,7 @@ import org.springframework.web.client.RestTemplate;
 
 import kr.ai.tomas.trading.adapter.out.broker.toss.TossRequestFactory;
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
+import kr.ai.tomas.trading.adapter.out.broker.toss.TossApiExecutor;
 import kr.ai.tomas.trading.adapter.out.broker.toss.error.TossErrorTranslator;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
@@ -48,7 +49,7 @@ class TossBalanceClientTest {
 	private TossRequestFactory requestFactory = new TossRequestFactory();
 
 	@Spy
-	private TossErrorTranslator errorTranslator = new TossErrorTranslator();
+	private TossApiExecutor apiExecutor = new TossApiExecutor(new TossErrorTranslator());
 
 	/**
 	 * 통화 쿼리와 인증 및 계좌 헤더를 포함해 토스증권 API를 호출하는지 검증합니다.

@@ -2,11 +2,8 @@ package kr.ai.tomas.trading.adapter.out.broker.toss.balance;
 
 import static kr.ai.tomas.trading.adapter.out.broker.toss.config.TossRestTemplateConfig.*;
 
-import java.util.Objects;
-
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -16,16 +13,16 @@ import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.annotation.EventTracePropagation;
 import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.retry.annotation.RetryableOperation;
+import kr.ai.tomas.trading.adapter.out.broker.toss.TossApiExecutor;
 import kr.ai.tomas.trading.adapter.out.broker.toss.TossRequestFactory;
 import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
-import kr.ai.tomas.trading.adapter.out.broker.toss.error.TossErrorTranslator;
 
 @Client
 public class TossBalanceClient {
 	private final RestTemplate restTemplate;
 	private final TossBrokerProperties properties;
 	private final TossRequestFactory requestFactory;
-	private final TossErrorTranslator errorTranslator;
+	private final TossApiExecutor apiExecutor;
 
 	/**
 	 * 토스증권 매수 가능 금액 조회 Client를 생성합니다.
@@ -33,18 +30,18 @@ public class TossBalanceClient {
 	 * @param restTemplate 토스증권 조회 전용 RestTemplate
 	 * @param properties 토스증권 연동 설정
 	 * @param requestFactory 토스증권 요청 엔티티 팩토리
-	 * @param errorTranslator 토스증권 오류 변환기
+	 * @param apiExecutor 토스증권 API 호출 실행기
 	 */
 	public TossBalanceClient(
 		@Qualifier(QUERY_REST_TEMPLATE) final RestTemplate restTemplate,
 		final TossBrokerProperties properties,
 		final TossRequestFactory requestFactory,
-		final TossErrorTranslator errorTranslator
+		final TossApiExecutor apiExecutor
 	) {
 		this.restTemplate = restTemplate;
 		this.properties = properties;
 		this.requestFactory = requestFactory;
-		this.errorTranslator = errorTranslator;
+		this.apiExecutor = apiExecutor;
 	}
 
 	/**
@@ -63,17 +60,11 @@ public class TossBalanceClient {
 			.queryParam("currency", request.currency().name())
 			.toUriString();
 
-		try {
-			final ResponseEntity<TossBalanceResponse> responseEntity = restTemplate.exchange(
-				uri,
-				HttpMethod.GET,
-				requestFactory.accountScoped(request.accessToken(), request.accountSequence()),
-				TossBalanceResponse.class
-			);
-
-			return Objects.requireNonNull(responseEntity.getBody());
-		} catch (RestClientException exception) {
-			throw errorTranslator.translate(exception);
-		}
+		return apiExecutor.execute(() -> restTemplate.exchange(
+			uri,
+			HttpMethod.GET,
+			requestFactory.accountScoped(request.accessToken(), request.accountSequence()),
+			TossBalanceResponse.class
+		));
 	}
 }
