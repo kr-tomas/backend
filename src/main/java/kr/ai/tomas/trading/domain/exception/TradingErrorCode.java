@@ -36,7 +36,8 @@ public enum TradingErrorCode implements GlobalErrorCode {
 	CONDITIONAL_ORDER_NOT_FOUND("BROK00027", "조회할 조건 주문이 없습니다."),
 	UNSUPPORTED_RANKING_TYPE("BROK00028", "지원하지 않는 랭킹 유형입니다."),
 	UNSUPPORTED_RANKING_DURATION("BROK00029", "지원하지 않는 랭킹 기간입니다."),
-	TOSS_API_REQUEST_REJECTED("BROK00030", "증권사가 요청을 거부했습니다.");
+	TOSS_API_REQUEST_REJECTED("BROK00030", "증권사가 요청을 거부했습니다."),
+	ORDER_SIMULATION_FAILED("BROK00031", "모의 주문 실행에 실패했습니다.");
 
 	private final String code;
 	private final String message;

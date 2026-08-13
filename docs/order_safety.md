@@ -2,11 +2,12 @@
 
 주문 API는 실거래이고 Sandbox 환경이 없다. 실제 주문을 호출하는 코드(#14, #15, #16)를 작성하기 전에, 조회 API와 다른 안전장치를 먼저 구축한다(#25).
 
-## 실행 차단 스위치
+## 환경별 주문 실행
 
-- `broker.order.enabled`(환경변수 `BROKER_ORDER_ENABLED`, 기본값 `false`)가 `false`면 `OrderExecutionGuard.ensureEnabled()`가 진입 시점에 `ORDER_EXECUTION_DISABLED`를 던져 즉시 차단한다.
-- 증권사가 늘어나도 환경변수가 함께 늘어나지 않도록 `BrokerProperties`의 증권사 공통 설정을 그대로 재사용한다(증권사별 `toss.order.enabled` 같은 개별 스위치를 두지 않는다).
-- `local`, `dev` 프로필은 `false`로 고정되어 있다.
+- 운영 환경의 `OrderExecutionGuard`는 `broker.order.enabled`가 `true`일 때만 실제 주문을 실행한다.
+- `local`, `dev`에서는 `@NonProductionProfile`의 `NonProductionOrderExecutionGuard`가 실제 증권사 API를 호출하지 않는다.
+- 비운영 주문은 호출자가 제공한 모의 성공 응답을 99% 확률로 반환하고, 1% 확률로 `ORDER_SIMULATION_FAILED`를 발생시킨다.
+- 주문 기능은 `OrderExecutionGuard.execute(actualOrder, simulatedSuccess)`를 통해서만 주문을 실행한다.
 
 ## clientOrderId 멱등성
 
