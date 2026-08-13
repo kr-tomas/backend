@@ -31,10 +31,12 @@
 
 `TRAD.order_history`에 주문 요청과 결과를 저장한다.
 
-- 기본키는 `client_order_id`(멱등키)이며, 계좌번호와 인증 토큰은 저장하지 않는다 — `account_sequence`(계좌 순번)만 저장해 Toss API 호출 자체가 계좌번호를 요구하지 않는 기존 설계와 일관성을 유지한다.
-- `market`, `side`, `order_type`은 `VARCHAR`로 저장한다. 이 시점에는 #14의 주문 도메인 enum(`OrderSide`, `OrderType`, `OrderMarket`)이 존재하지 않으므로, 저장 포트가 특정 도메인 타입에 의존하지 않도록 방향을 유지한다. 호출 측이 `.name()`으로 변환해 전달한다.
+- 기본키는 `client_order_id`(멱등키)이며, 주문 확인에 필요한 실제 계좌번호를 최대 20자로 저장한다. 인증 토큰은 저장하지 않는다.
+- `market`은 `StockMarket`, `symbol`은 `Symbol`, `side`는 `OrderSide`, `order_type`은 `OrderType`으로 관리한다.
 - 처리 상태는 `status`(`OrderRequestStatus`: `READY` → `SUCCESS`/`FAILED`)로 관리하며, `EmailDeliveryStatus`/`EmailDeliveryHistoryEntity`의 준비→결과 갱신 패턴을 따른다. 이름을 `OrderStatus`로 짓지 않은 이유는 #14가 별도로 만들 체결/부분체결/취소 등 비즈니스 주문 상태와 겹치지 않기 위함이다.
 - `OrderHistoryPort`는 `prepare()`(신규 저장, 중복 시 예외)와 `complete()`(기존 행 갱신, 없으면 `ORDER_NOT_FOUND`)로 분리한다. 이메일 이력의 단일 `save()` upsert와 달리, 주문은 "동일 식별자 재요청은 거부되어야 함"이 핵심 요구사항이라 준비 단계에서 신규 삽입만 시도해야 하기 때문이다.
+
+전체 테이블과 컬럼 명세는 `docs/database_schema.md`를 참고한다.
 
 ## 이 이슈의 범위
 

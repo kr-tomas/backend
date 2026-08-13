@@ -18,6 +18,12 @@
 - [decision] 개발은 다른 AI Agent가 이어받을 수 있도록 완료된 프로세스 단위로 테스트 후 커밋하며, 서로 다른 작업 단위를 한 커밋에 섞지 않는다. — @codex, 2026-08-13
 - [decision] 커밋할 때 현재 진행 중인 이슈의 TODO를 최신 상태로 기록한다. PR은 사용자가 요청할 때만 생성하며, 생성 시 해당 이슈의 TODO만 제거하고 다른 이슈의 TODO는 유지한다. — @codex, 2026-08-13
 - [decision] 이슈 #25(주문 실행 안전장치)는 #14/#15/#16/#17의 공용 부품이다. `OrderExecutionGuard`(실행 차단), `ClientOrderId`(멱등키), `TossOrderApiExecutor`(재시도 없는 주문 전용 실행기), `OrderHistoryPort`/`OrderHistoryPersistenceAdapter`(`TRAD.order_history`)를 그대로 재사용하고, 같은 구조를 다시 만들지 않는다. 상세는 `docs/order_safety.md`. — @claude, 2026-08-14
+- [decision] 이슈 #30 계좌는 독립 `account` 모듈과 `ACCT` 스키마로 분리하고, `ManageAccountUseCase` → `ManageAccountService` → `AccountPort` → 영속 Adapter 헥사고날로 구성한다. — @codex, 2026-08-13
+- [decision] 계좌는 증권사에 등록된 `BROKERAGE` 계좌와 그 계좌를 논리적으로 분리한 `VIRTUAL` 계좌로 구분한다. 가상 계좌는 실제 계좌만 참조하며 거래 내역에는 실제 계좌번호를 저장한다. — @codex, 2026-08-13
+- [decision] 계좌번호는 최대 20자, 종목 심볼은 최대 6자로 제한하고 계좌 보유·거래 마켓은 enum으로 관리한다. — @codex, 2026-08-13
+- [decision] 범용 계좌 `attributes`는 제거하고, 토스증권 계좌 일련번호는 `ACCT.toss_brokerage_account` 상세 테이블에 명시적으로 저장한다. 키움증권·한국투자증권 전용 필드는 요구사항이 확인될 때 추가한다. — @codex, 2026-08-13
+- [decision] 주문 이력의 방향은 `OrderSide`, 주문 방식은 `OrderType` enum으로 관리하고, 종목은 `Symbol` 값 객체와 JPA `SymbolConverter`로 VARCHAR(6)에 저장한다. — @codex, 2026-08-13
+- [context] 전체 데이터베이스 테이블·컬럼·관계 명세는 `docs/database_schema.md`에서 관리하고 스키마 변경 시 함께 수정한다. — @codex, 2026-08-13
 
 ## 진행 중 / TODO
 <!-- 예: - [todo] 이메일 도메인 검증 정책 문서화 (#12) — @codex, 2026-08-13 -->
@@ -26,7 +32,7 @@
 - [todo] 이슈 #21 시세 조회 HTTP API와 문서 구현 및 `./gradlew test` 검증 완료. 원격 브랜치 반영이 남았다. — @codex, 2026-08-13
 - [context] 이슈 #23 토스증권 종목 정보 조회(종목 기본 정보·전체 상장 종목·투자 유의 종목), 공통 결과 변환과 종목 기본 정보·전체 상장 종목 캐시를 `feat/#23`에서 구현했다. HTTP API·문서 포함, `./gradlew test` 및 JaCoCo 100% 검증 통과. 신용거래·대차·공매도 등 수급 데이터는 범위 밖(후속 이슈). — @claude, 2026-08-14
 - [context] 이슈 #25 구현 완료(`ClientOrderId`, `OrderRequestStatus`, `OrderExecutionGuard`, `TossOrderApiExecutor`, `RecordOrderHistoryCommand`, `OrderHistoryPort`/`OrderHistoryPersistenceAdapter`/`OrderHistoryEntity`, `TRAD.order_history` 스키마). `./gradlew test` 및 JaCoCo 100% 통과. `@NonProductionProfile` 검증 진입점은 #14 범위. — @claude, 2026-08-14
-- [todo] 이슈 #30(계좌·보유 주식·거래 내역 테이블, 서브 계좌 지원) 생성됨. 회계용 일별 거래내역서(차변/대변)는 #30 이후 별도 이슈로 진행 예정. — @claude, 2026-08-14
+- [context] 이슈 #30 독립 계좌 모듈, 실제·가상 계좌, 토스 계좌 일련번호, 보유 주식·거래 내역 저장과 통합 테스트를 구현했다. 회계용 일별 거래내역서(차변/대변)는 별도 이슈 범위다. — @codex, 2026-08-13
 
 ## Gotcha (재발 방지)
 <!-- 예: - [gotcha] H2 인메모리라 재기동 시 미완료 이벤트 유실, 리스너는 멱등. — @claude, 2026-08-13 -->
