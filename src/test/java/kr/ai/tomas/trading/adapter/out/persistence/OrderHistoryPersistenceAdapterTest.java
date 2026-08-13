@@ -17,9 +17,13 @@ import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderHistoryEntity;
 import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderHistoryJpaRepository;
 import kr.ai.tomas.trading.application.command.RecordOrderHistoryCommand;
 import kr.ai.tomas.trading.domain.ClientOrderId;
+import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
+import kr.ai.tomas.trading.domain.type.OrderSide;
+import kr.ai.tomas.trading.domain.type.OrderType;
+import kr.ai.tomas.trading.domain.type.StockMarket;
 
 class OrderHistoryPersistenceAdapterTest {
 	private static final ClientOrderId CLIENT_ORDER_ID = new ClientOrderId("order-0001");
@@ -124,11 +128,11 @@ class OrderHistoryPersistenceAdapterTest {
 			.transactionDate("20260814")
 			.transactionTime("01164619")
 			.broker("TOSS")
-			.accountSequence(1)
-			.market("KOSPI")
-			.symbol("005930")
-			.side("BUY")
-			.orderType("LIMIT")
+			.accountNumber("12345678")
+			.market(StockMarket.KOSPI)
+			.symbol(new Symbol("005930"))
+			.side(OrderSide.BUY)
+			.orderType(OrderType.LIMIT)
 			.quantity(BigDecimal.TEN)
 			.price(BigDecimal.valueOf(70000))
 			.currency("KRW")
@@ -156,11 +160,11 @@ class OrderHistoryPersistenceAdapterTest {
 			.transactionDate("20260814")
 			.transactionTime("01164619")
 			.broker("TOSS")
-			.accountSequence(1)
+			.accountNumber("12345678")
 			.market("KOSPI")
-			.symbol("005930")
-			.side("BUY")
-			.orderType("LIMIT")
+			.symbol(new Symbol("005930"))
+			.side(OrderSide.BUY)
+			.orderType(OrderType.LIMIT)
 			.quantity(BigDecimal.TEN)
 			.price(BigDecimal.valueOf(70000))
 			.currency("KRW")

@@ -13,7 +13,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
+import kr.ai.tomas.trading.adapter.out.persistence.converter.SymbolConverter;
+import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
+import kr.ai.tomas.trading.domain.type.OrderSide;
+import kr.ai.tomas.trading.domain.type.OrderType;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -37,16 +41,19 @@ public class OrderHistoryEntity extends AuditableEntity {
 	private String transactionTime;
 	@Column(name = "broker", nullable = false, length = 20)
 	private String broker;
-	@Column(name = "account_sequence", nullable = false)
-	private int accountSequence;
-	@Column(name = "market", nullable = false, length = 20)
+	@Column(name = "account_number", nullable = false, length = 20)
+	private String accountNumber;
+	@Column(name = "market", nullable = false, length = 10)
 	private String market;
-	@Column(name = "symbol", nullable = false, length = 20)
-	private String symbol;
+	@Convert(converter = SymbolConverter.class)
+	@Column(name = "symbol", nullable = false, length = 6)
+	private Symbol symbol;
+	@Enumerated(EnumType.STRING)
 	@Column(name = "side", nullable = false, length = 10)
-	private String side;
+	private OrderSide side;
+	@Enumerated(EnumType.STRING)
 	@Column(name = "order_type", nullable = false, length = 10)
-	private String orderType;
+	private OrderType orderType;
 	@Column(name = "quantity", nullable = false, precision = 20, scale = 4)
 	private BigDecimal quantity;
 	@Column(name = "price", precision = 20, scale = 4)
@@ -70,11 +77,11 @@ public class OrderHistoryEntity extends AuditableEntity {
 		final String transactionDate,
 		final String transactionTime,
 		final String broker,
-		final int accountSequence,
+		final String accountNumber,
 		final String market,
-		final String symbol,
-		final String side,
-		final String orderType,
+		final Symbol symbol,
+		final OrderSide side,
+		final OrderType orderType,
 		final BigDecimal quantity,
 		final BigDecimal price,
 		final String currency
@@ -84,7 +91,7 @@ public class OrderHistoryEntity extends AuditableEntity {
 		this.transactionDate = transactionDate;
 		this.transactionTime = transactionTime;
 		this.broker = broker;
-		this.accountSequence = accountSequence;
+		this.accountNumber = accountNumber;
 		this.market = market;
 		this.symbol = symbol;
 		this.side = side;

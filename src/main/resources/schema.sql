@@ -121,9 +121,9 @@ CREATE TABLE IF NOT EXISTS TRAD.order_history (
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     broker VARCHAR(20) NOT NULL,
-    account_sequence INTEGER NOT NULL,
-    market VARCHAR(20) NOT NULL,
-    symbol VARCHAR(20) NOT NULL,
+    account_number VARCHAR(20) NOT NULL,
+    market VARCHAR(10) NOT NULL,
+    symbol VARCHAR(6) NOT NULL,
     side VARCHAR(10) NOT NULL,
     order_type VARCHAR(10) NOT NULL,
     quantity NUMERIC(20,4) NOT NULL,
@@ -136,7 +136,11 @@ CREATE TABLE IF NOT EXISTS TRAD.order_history (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT ck_order_history_status
-        CHECK (status IN ('READY', 'SUCCESS', 'FAILED'))
+        CHECK (status IN ('READY', 'SUCCESS', 'FAILED')),
+    CONSTRAINT ck_order_history_order_type
+        CHECK (order_type IN ('LIMIT', 'MARKET')),
+    CONSTRAINT ck_order_history_side
+        CHECK (side IN ('BUY', 'SELL'))
 );
 
 CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_status

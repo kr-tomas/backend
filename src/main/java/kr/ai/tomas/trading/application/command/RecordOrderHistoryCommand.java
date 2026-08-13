@@ -5,7 +5,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 import kr.ai.tomas.trading.domain.ClientOrderId;
+import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
+import kr.ai.tomas.trading.domain.type.OrderSide;
+import kr.ai.tomas.trading.domain.type.OrderType;
+import kr.ai.tomas.trading.domain.type.StockMarket;
 import lombok.Builder;
 
 /** 주문 이력 저장 명령 모음입니다. */
@@ -16,8 +20,6 @@ public final class RecordOrderHistoryCommand {
 	/**
 	 * 주문 이력을 준비 상태로 최초 저장하기 위한 명령입니다.
 	 *
-	 * <p>{@code market}, {@code side}, {@code orderType}은 증권사·주문 도메인 enum이 아닌 문자열로 받는다.
-	 * 이 포트는 향후 주문 도메인 타입에 의존하지 않고, 호출 측이 {@code name()}으로 변환해 전달한다.
 	 */
 	@Builder
 	public record Prepare(
@@ -26,11 +28,11 @@ public final class RecordOrderHistoryCommand {
 		String transactionDate,
 		String transactionTime,
 		String broker,
-		int accountSequence,
-		String market,
-		String symbol,
-		String side,
-		String orderType,
+		String accountNumber,
+		StockMarket market,
+		Symbol symbol,
+		OrderSide side,
+		OrderType orderType,
 		BigDecimal quantity,
 		BigDecimal price,
 		String currency
