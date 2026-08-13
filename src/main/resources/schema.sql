@@ -115,6 +115,7 @@ CREATE INDEX IF NOT EXISTS EMAL.idx_email_delivery_history_domain
 
 CREATE SCHEMA IF NOT EXISTS TRAD;
 
+
 CREATE TABLE IF NOT EXISTS TRAD.order_history (
     client_order_id VARCHAR(64) PRIMARY KEY,
     org_event_id CHAR(32) NOT NULL,
