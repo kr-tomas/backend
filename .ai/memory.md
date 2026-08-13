@@ -15,11 +15,13 @@
 - [decision] 외부 API Client의 오류 변환·응답 본문 검증은 Client마다 try/catch 하지 않고 증권사별 Executor(`TossApiExecutor`)에 모은다. — @claude, 2026-08-13
 - [decision] `@NonProductionProfile`과 이를 사용하는 클래스는 별도 단위 테스트 없이 컨벤션으로 관리하고, 공통 어노테이션·Controller·Config는 JaCoCo 제외 패턴으로 관리한다. — @codex, 2026-08-13
 - [decision] 개발은 다른 AI Agent가 이어받을 수 있도록 완료된 프로세스 단위로 테스트 후 커밋하며, 서로 다른 작업 단위를 한 커밋에 섞지 않는다. — @codex, 2026-08-13
+- [decision] 커밋할 때 현재 진행 중인 이슈의 TODO를 최신 상태로 기록한다. PR은 사용자가 요청할 때만 생성하며, 생성 시 해당 이슈의 TODO만 제거하고 다른 이슈의 TODO는 유지한다. — @codex, 2026-08-13
 
 ## 진행 중 / TODO
 <!-- 예: - [todo] 이메일 도메인 검증 정책 문서화 (#12) — @codex, 2026-08-13 -->
 - [context] 시장 운영 정보(KR/US) 도메인·UseCase·토스 캘린더 연동·조회 API와 테스트·문서가 구현되었고 `./gradlew test` 및 JaCoCo 100% 검증을 통과했다. — @codex, 2026-08-13
 - [context] 이슈 #21 토스증권 시세 조회(현재가·캔들·체결·호가·가격 제한), 공통 결과 변환과 현재가·캔들 캐시를 `feat/#21`에서 구현했다. — @codex, 2026-08-13
+- [todo] 이슈 #21 시세 조회 HTTP API와 문서를 구현하고 검증한다. — @codex, 2026-08-13
 
 ## Gotcha (재발 방지)
 <!-- 예: - [gotcha] H2 인메모리라 재기동 시 미완료 이벤트 유실, 리스너는 멱등. — @claude, 2026-08-13 -->
