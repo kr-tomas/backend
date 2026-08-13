@@ -4,7 +4,7 @@
 
 ## 구성요소
 
-- `ClockConfig`: 시스템 기본 타임존을 사용하는 `Clock` Bean
+- `ClockConfig`: 한국 타임존(`Asia/Seoul`)을 사용하는 `Clock` Bean
 
 ## 사용 예시
 
@@ -25,8 +25,6 @@ public class ReportService {
 Clock fixedClock = Clock.fixed(instant, ZoneId.of("Asia/Seoul"));
 ```
 
-## 의존성 및 이동
+## 의존성
 
 - 외부 의존성: Spring Context
-- 대상 시스템의 기준 시간대가 고정되어야 하면 `Clock.systemDefaultZone()`을 명시적인 `ZoneId`로 변경합니다.
-
