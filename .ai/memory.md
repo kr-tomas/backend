@@ -10,6 +10,7 @@
 
 ## 결정 로그
 <!-- 예: - [decision] 이벤트 발행은 ReliableEventPublisher만 사용. — @claude, 2026-08-13 -->
+- [decision] 애플리케이션 공통 `Clock`은 서버 타임존과 무관하게 `Asia/Seoul`을 사용한다. — @codex, 2026-08-13
 - [decision] `CLAUDE.md`에 `.ai/` 협업 규칙 준수를 명시. 작업 전 `AGENTS.md`·`.ai/README.md`·`.ai/memory.md` 필독. — @claude, 2026-08-13
 - [decision] 증권사 공통 설정은 `broker.*`(주문 토글, 타임아웃), 증권사 전용은 `broker.<증권사>.*`에 둔다. 증권사가 늘어도 환경변수가 늘지 않게 한다. — @claude, 2026-08-13
 - [decision] 외부 API Client의 오류 변환·응답 본문 검증은 Client마다 try/catch 하지 않고 증권사별 Executor(`TossApiExecutor`)에 모은다. — @claude, 2026-08-13
