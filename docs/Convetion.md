@@ -406,6 +406,8 @@ public class DevelopmentApiController {
 - 활성화할 비운영 환경은 `@NonProductionProfile`의 허용 목록에서 전역 관리한다.
 - 운영 안전성을 위해 `@Profile("!prod")`처럼 운영 프로필만 제외하는 조건은 사용하지 않는다.
 - 새로운 비운영 환경을 추가하거나 프로필 이름을 변경할 때에는 공통 어노테이션만 수정한다.
+- `@NonProductionProfile`과 이를 사용하는 클래스는 별도 단위 테스트를 작성하지 않고 이 컨벤션으로 관리한다.
+- 공통 어노테이션은 JaCoCo `**/annotation/**`, 적용 Controller는 `**/*Controller*`, Config는 `**/*Config*` 제외 패턴을 적용한다.
 
 ------
 
