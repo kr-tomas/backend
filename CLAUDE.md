@@ -6,6 +6,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 TOMAS(Trading Operations & Market Analytics System)는 증권사 API와 AI를 결합해 시장 분석, 포트폴리오 평가, 리포트(Markdown → PDF) 생성 및 이메일 전송을 자동화하는 Spring Boot 애플리케이션이다. Java 21 / Spring Boot 4.1 / Spring Modulith 2.1 / Gradle 기반이며, 현재는 단일 프로세스 모듈형 모놀리식이다.
 
+## AI Agent 협업 규칙 (필수)
+
+이 저장소는 여러 AI Agent와 사람이 같은 규칙·같은 메모리로 협업한다. **작업을 시작하기 전에 루트 `AGENTS.md`와 `.ai/README.md`, `.ai/memory.md`를 반드시 먼저 읽고 그 규칙을 따른다.**
+
+- 규칙 충돌 시 우선순위: `AGENTS.md` > `CLAUDE.md` > `.ai/memory.md` > 에이전트 기본값.
+- 아키텍처 결정, 규칙 변경, 재발 방지 사항, "다음에 이어서 할 일"이 생기면 `.ai/memory.md`에 한 줄로 append 한다. 포맷은 `- [분류] 내용 — @agent, YYYY-MM-DD`, 분류는 `decision | assumption | todo | gotcha | context`, 서명은 `@claude`.
+- 과거 항목은 삭제하지 않고 `~~취소~~ (사유, 날짜)`로 표시한다. 근거·대안이 긴 결정은 `.ai/decisions/YYYY-MM-DD-slug.md`로 분리한다.
+- `.ai/` 하위는 Git에 커밋해 공유한다(`.ai/scratch/` 제외). 토큰·개인정보·실계좌 키는 기재하지 않는다.
+- 세션 한정 잡담이나 이미 코드·Git 이력에 남는 사실은 `.ai/memory.md`에 적지 않는다.
+
 ## 빌드 및 실행
 
 ```shell
@@ -121,6 +131,7 @@ CreatePortfolioReportService → PortfolioDataRequestedEvent
 
 ## 참고 문서
 
+- `AGENTS.md`, `.ai/README.md`, `.ai/memory.md` — AI Agent 공용 규칙과 공유 메모리 (작업 전 필독)
 - `docs/adr/` — 아키텍처 결정 기록 (0001 모듈형 헥사고날, 0002 모듈 통신·외부 연동, 0003 Port/Adapter 경계 및 명명 규칙, 0004 Persistence, 0005 EDA, 0006 Infrastructure 경계)
 - `docs/Convetion.md` — 코드 컨벤션 정본
 - `docs/event_process.md` — 이벤트 추적/재시도/로그 구조

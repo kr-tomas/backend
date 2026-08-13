@@ -31,3 +31,13 @@ Use `Type(#issue): 제목`, for example `Feat(#12): 이메일 도메인 검증 �
 ## Event Processing
 
 Long-running work returns `202 Accepted` with a `requestId`, then continues through events. Publish events through `ReliableEventPublisher.publish()` or `publishAsync()`, not directly through `ApplicationEventPublisher`.
+
+## AI Agent 협업 (`.ai/`)
+
+프로젝트 루트의 `.ai/` 폴더는 모든 AI Agent(Claude Code, Codex CLI 등)와 사람이 공유하는 협업 공간이다. 작업을 시작하기 전에 반드시 `.ai/README.md`와 `.ai/memory.md`를 먼저 읽고, 새로운 결정·전제·후속 작업이 생기면 `.ai/memory.md`에 append 한다.
+
+- 위치: 항상 프로젝트 루트의 `.ai/`. 하위로 이동 금지.
+- 공유: `.ai/` 하위 파일은 Git에 커밋해 팀·에이전트가 공유한다(`scratch/` 제외).
+- 메모리: `.ai/memory.md`는 공유 장기 메모리다. 포맷은 `- [분류] 내용 — @agent, YYYY-MM-DD`, 분류는 `decision | assumption | todo | gotcha | context`.
+- 우선순위: 규칙 충돌 시 `AGENTS.md` > `CLAUDE.md` > `.ai/memory.md` > 에이전트 기본값.
+- 금지: 토큰·개인정보·실계좌 키 등 비밀 정보는 기재하지 않는다.
