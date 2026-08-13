@@ -14,6 +14,30 @@
 
 모든 Caffeine 캐시는 `maximumSize=1000`을 적용한다. 현재가·캔들만 캐시하고 실시간성이 높은 체결·호가와 조회 비용이 낮은 가격 제한은 직접 조회한다.
 
+## HTTP API
+
+비운영 환경에서 `/api/v1/trading/market-data` 경로로 제공한다.
+
+| 기능 | 메서드와 경로 | 요청 파라미터 |
+|---|---|---|
+| 현재가 | `GET /prices` | `symbols` 필수, 쉼표 구분 또는 반복 파라미터 |
+| 캔들 | `GET /candles/{symbol}` | `interval` 필수, `count=200`, `before` 선택, `adjusted=true` |
+| 최근 체결 | `GET /trades/{symbol}` | `count=50` |
+| 호가 | `GET /orderbook/{symbol}` | 없음 |
+| 가격 제한 | `GET /price-limits/{symbol}` | 없음 |
+
+요청 예시는 다음과 같다.
+
+```http
+GET /api/v1/trading/market-data/prices?symbols=005930,AAPL
+GET /api/v1/trading/market-data/candles/AAPL?interval=1m&count=100&before=2026-08-13T09:30:00-04:00
+GET /api/v1/trading/market-data/trades/AAPL?count=50
+GET /api/v1/trading/market-data/orderbook/AAPL
+GET /api/v1/trading/market-data/price-limits/005930
+```
+
+응답의 통화 코드는 `KRW` 또는 `USD`, 시각은 ISO-8601 형식이다. 캔들 응답의 `nextBefore`는 다음 페이지의 `before` 값으로 사용할 수 있다.
+
 ## 검증과 오류
 
 - 심볼은 영문 대·소문자, 숫자, `.`, `-`만 허용하며 대문자로 정규화한다.
