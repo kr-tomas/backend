@@ -12,7 +12,6 @@ import kr.ai.tomas.trading.domain.type.CandleInterval;
 public final class MarketDataCommand {
 	private static final int MAX_SYMBOL_COUNT = 200;
 	private static final int MAX_CANDLE_COUNT = 200;
-	private static final int MAX_TRADE_COUNT = 50;
 
 	private MarketDataCommand() {
 	}
@@ -41,11 +40,6 @@ public final class MarketDataCommand {
 	}
 
 	public record Trades(Symbol symbol, int count) {
-		public Trades {
-			if (count < 1 || count > MAX_TRADE_COUNT) {
-				throw new TradingException(TradingErrorCode.TOSS_API_REQUEST_REJECTED);
-			}
-		}
 	}
 
 	public record Orderbook(Symbol symbol) {

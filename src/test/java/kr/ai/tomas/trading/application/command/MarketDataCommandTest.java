@@ -31,15 +31,6 @@ class MarketDataCommandTest {
 			TradingErrorCode.CANDLE_COUNT_EXCEEDED);
 	}
 
-	@Test
-	void 체결은_최대_50개까지_허용한다() {
-		assertThat(new MarketDataCommand.Trades(new Symbol("AAPL"), 50).count()).isEqualTo(50);
-		assertCode(() -> new MarketDataCommand.Trades(new Symbol("AAPL"), 0),
-			TradingErrorCode.TOSS_API_REQUEST_REJECTED);
-		assertCode(() -> new MarketDataCommand.Trades(new Symbol("AAPL"), 51),
-			TradingErrorCode.TOSS_API_REQUEST_REJECTED);
-	}
-
 	private void assertCode(
 		final org.assertj.core.api.ThrowableAssert.ThrowingCallable callable,
 		final TradingErrorCode errorCode
