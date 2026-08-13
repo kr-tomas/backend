@@ -39,5 +39,6 @@ Long-running work returns `202 Accepted` with a `requestId`, then continues thro
 - 위치: 항상 프로젝트 루트의 `.ai/`. 하위로 이동 금지.
 - 공유: `.ai/` 하위 파일은 Git에 커밋해 팀·에이전트가 공유한다(`scratch/` 제외).
 - 메모리: `.ai/memory.md`는 공유 장기 메모리다. 포맷은 `- [분류] 내용 — @agent, YYYY-MM-DD`, 분류는 `decision | assumption | todo | gotcha | context`.
+- 커밋: 다른 AI Agent가 이어받을 수 있도록 완료된 프로세스 단위로 테스트 후 커밋하고, 서로 다른 작업 단위를 한 커밋에 섞지 않는다.
 - 우선순위: 규칙 충돌 시 `AGENTS.md` > `CLAUDE.md` > `.ai/memory.md` > 에이전트 기본값.
 - 금지: 토큰·개인정보·실계좌 키 등 비밀 정보는 기재하지 않는다.
