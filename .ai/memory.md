@@ -19,6 +19,7 @@
 - [decision] 커밋할 때 현재 진행 중인 이슈의 TODO를 최신 상태로 기록한다. PR은 사용자가 요청할 때만 생성하며, 생성 시 해당 이슈의 TODO만 제거하고 다른 이슈의 TODO는 유지한다. — @codex, 2026-08-13
 - [decision] 이슈 #25(주문 실행 안전장치)는 #14/#15/#16/#17의 공용 부품이다. `OrderExecutionGuard`(실행 차단), `ClientOrderId`(멱등키), `TossOrderApiExecutor`(재시도 없는 주문 전용 실행기), `OrderHistoryPort`/`OrderHistoryPersistenceAdapter`(`TRAD.order_history`)를 그대로 재사용하고, 같은 구조를 다시 만들지 않는다. 상세는 `docs/order_safety.md`. — @claude, 2026-08-14
 - [decision] 주문은 운영 환경에서만 실제 API를 호출한다. `local`·`dev`에서는 `@NonProductionProfile` 가드가 실제 호출을 생략하고 99% 성공 응답, 1% `ORDER_SIMULATION_FAILED`를 반환한다. — @codex, 2026-08-13
+- [decision] 주식 주문은 `POST /api/v1/trading/orders`로 동기 접수한 뒤 `202 Accepted`를 반환한다. 이력은 실제 API 또는 모의 주문 전에 `READY`, 결과 수신 후 `SUCCESS`/`FAILED`로 갱신한다. — @codex, 2026-08-13
 - [decision] 이슈 #30 계좌는 독립 `account` 모듈과 `ACCT` 스키마로 분리하고, `ManageAccountUseCase` → `ManageAccountService` → `AccountPort` → 영속 Adapter 헥사고날로 구성한다. — @codex, 2026-08-13
 - [decision] 계좌는 증권사에 등록된 `BROKERAGE` 계좌와 그 계좌를 논리적으로 분리한 `VIRTUAL` 계좌로 구분한다. 가상 계좌는 실제 계좌만 참조하며 거래 내역에는 실제 계좌번호를 저장한다. — @codex, 2026-08-13
 - [decision] 계좌번호는 최대 20자, 종목 심볼은 최대 6자로 제한하고 계좌 보유·거래 마켓은 enum으로 관리한다. — @codex, 2026-08-13

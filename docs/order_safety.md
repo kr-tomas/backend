@@ -38,8 +38,8 @@
 - `OrderHistoryPort`는 `prepare()`(신규 저장, 중복 시 예외)와 `complete()`(기존 행 갱신, 없으면 `ORDER_NOT_FOUND`)로 분리한다. 이메일 이력의 단일 `save()` upsert와 달리, 주문은 "동일 식별자 재요청은 거부되어야 함"이 핵심 요구사항이라 준비 단계에서 신규 삽입만 시도해야 하기 때문이다.
 
 전체 테이블과 컬럼 명세는 `docs/database_schema.md`를 참고한다.
+주문 API 요청·응답 명세는 `docs/order_api.md`를 참고한다.
 
 ## 이 이슈의 범위
 
-- 실제 주문 호출 흐름과 도메인 커맨드는 #14가 만든다. #25는 #14가 조립해 쓸 부품(실행 차단 가드, `ClientOrderId` 값 객체, `TossOrderApiExecutor`, `OrderHistoryPort`/Entity/Adapter)만 준비한다.
-- 최초 검증용 진입점(`@NonProductionProfile` Controller)은 #14 구현 시점에 적용될 정책이며 이 이슈에 포함하지 않는다.
+- 주문 실행 흐름과 `POST /api/v1/trading/orders`는 #14에서 구현한다.
