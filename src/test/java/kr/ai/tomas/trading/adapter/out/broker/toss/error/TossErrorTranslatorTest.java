@@ -71,6 +71,7 @@ class TossErrorTranslatorTest {
 	@CsvSource({
 		"401,'',TOSS_AUTHENTICATION_FAILED",
 		"403,'not-json',TOSS_AUTHENTICATION_FAILED",
+		"400,'null',TOSS_API_REQUEST_REJECTED",
 		"429,'{}',TOSS_RATE_LIMIT_EXCEEDED",
 		"400,'{\"error\":{\"code\":\"unknown-code\"}}',TOSS_API_REQUEST_REJECTED",
 		"409,'{\"error\":null}',TOSS_API_REQUEST_REJECTED",
