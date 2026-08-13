@@ -56,9 +56,9 @@ public class TossMarketDataClient {
 			.queryParam("symbol", command.symbol().value())
 			.queryParam("interval", command.interval().code())
 			.queryParam("count", command.count())
-			.queryParamIfPresent("before", java.util.Optional.ofNullable(command.before()))
 			.queryParam("adjusted", command.adjusted())
-			.toUriString();
+			.toUriString()
+			+ (command.before() == null ? "" : "&before=" + command.before().toString().replace("+", "%2B"));
 		return exchange(uri, accessToken, TossCandlesResponse.class);
 	}
 

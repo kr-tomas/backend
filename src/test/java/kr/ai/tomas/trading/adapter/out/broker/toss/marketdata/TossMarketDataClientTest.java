@@ -60,7 +60,7 @@ class TossMarketDataClientTest {
 		when(properties.getFindCandlesPath()).thenReturn("/api/v1/candles");
 		final TossCandlesResponse expected = mock(TossCandlesResponse.class);
 		final OffsetDateTime before = OffsetDateTime.parse("2026-03-25T09:00:00+09:00");
-		stub("/api/v1/candles?symbol=005930&interval=1m&count=100&before=2026-03-25T09:00+09:00&adjusted=true",
+		stub("/api/v1/candles?symbol=005930&interval=1m&count=100&adjusted=true&before=2026-03-25T09:00%2B09:00",
 			expected, TossCandlesResponse.class);
 
 		assertThat(client.findCandles("token", new MarketDataCommand.Candles(
