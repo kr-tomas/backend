@@ -36,7 +36,7 @@ class ClientOrderIdTest {
 	@Test
 	void 최대_길이를_초과하면_예외를_던진다() {
 		/* given */
-		final String tooLong = "a".repeat(65);
+		final String tooLong = "a".repeat(37);
 
 		assertThatThrownBy(() -> new ClientOrderId(tooLong))
 			.isInstanceOf(TradingException.class)
