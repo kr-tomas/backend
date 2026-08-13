@@ -1,0 +1,112 @@
+package kr.ai.tomas.trading.adapter.out.persistence.entity;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import kr.ai.tomas.common.persistence.AuditableEntity;
+import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
+import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+/** TRAD 스키마에 저장되는 주문 요청·결과 이력입니다. */
+@Getter
+@Entity
+@Table(name = "order_history", schema = "TRAD")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class OrderHistoryEntity extends AuditableEntity {
+	@Id
+	@Column(name = "client_order_id", nullable = false, length = 64)
+	private String clientOrderId;
+	@Convert(converter = UuidWithoutHyphenConverter.class)
+	@Column(name = "org_event_id", nullable = false, columnDefinition = "CHAR(32)")
+	private UUID originalEventId;
+	@Column(name = "tr_dt", nullable = false, columnDefinition = "CHAR(8)")
+	private String transactionDate;
+	@Column(name = "tr_tm", nullable = false, columnDefinition = "CHAR(8)")
+	private String transactionTime;
+	@Column(name = "broker", nullable = false, length = 20)
+	private String broker;
+	@Column(name = "account_sequence", nullable = false)
+	private int accountSequence;
+	@Column(name = "market", nullable = false, length = 20)
+	private String market;
+	@Column(name = "symbol", nullable = false, length = 20)
+	private String symbol;
+	@Column(name = "side", nullable = false, length = 10)
+	private String side;
+	@Column(name = "order_type", nullable = false, length = 10)
+	private String orderType;
+	@Column(name = "quantity", nullable = false, precision = 20, scale = 4)
+	private BigDecimal quantity;
+	@Column(name = "price", precision = 20, scale = 4)
+	private BigDecimal price;
+	@Column(name = "currency", nullable = false, length = 3)
+	private String currency;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "status", nullable = false, length = 10)
+	private OrderRequestStatus status;
+	@Column(name = "broker_order_id", length = 50)
+	private String brokerOrderId;
+	@Column(name = "error_code", columnDefinition = "CHAR(9)")
+	private String errorCode;
+	@Column(name = "completed_at")
+	private Instant completedAt;
+
+	@Builder
+	public OrderHistoryEntity(
+		final String clientOrderId,
+		final UUID originalEventId,
+		final String transactionDate,
+		final String transactionTime,
+		final String broker,
+		final int accountSequence,
+		final String market,
+		final String symbol,
+		final String side,
+		final String orderType,
+		final BigDecimal quantity,
+		final BigDecimal price,
+		final String currency
+	) {
+		this.clientOrderId = clientOrderId;
+		this.originalEventId = originalEventId;
+		this.transactionDate = transactionDate;
+		this.transactionTime = transactionTime;
+		this.broker = broker;
+		this.accountSequence = accountSequence;
+		this.market = market;
+		this.symbol = symbol;
+		this.side = side;
+		this.orderType = orderType;
+		this.quantity = quantity;
+		this.price = price;
+		this.currency = currency;
+		this.status = OrderRequestStatus.READY;
+	}
+
+	/** 준비 중 이력을 주문 성공 상태로 변경합니다. */
+	public void markSuccess(final String brokerOrderId, final Instant completedAt) {
+		this.status = OrderRequestStatus.SUCCESS;
+		this.brokerOrderId = brokerOrderId;
+		this.errorCode = null;
+		this.completedAt = completedAt;
+	}
+
+	/** 준비 중 이력을 주문 실패 상태로 변경합니다. */
+	public void markFailure(final String errorCode, final Instant completedAt) {
+		this.status = OrderRequestStatus.FAILED;
+		this.errorCode = errorCode;
+		this.completedAt = completedAt;
+	}
+}

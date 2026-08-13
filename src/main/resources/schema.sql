@@ -112,3 +112,35 @@ CREATE INDEX IF NOT EXISTS EMAL.idx_email_delivery_history_status
 
 CREATE INDEX IF NOT EXISTS EMAL.idx_email_delivery_history_domain
     ON EMAL.email_delivery_history (email_domain);
+
+CREATE SCHEMA IF NOT EXISTS TRAD;
+
+CREATE TABLE IF NOT EXISTS TRAD.order_history (
+    client_order_id VARCHAR(64) PRIMARY KEY,
+    org_event_id CHAR(32) NOT NULL,
+    tr_dt CHAR(8) NOT NULL,
+    tr_tm CHAR(8) NOT NULL,
+    broker VARCHAR(20) NOT NULL,
+    account_sequence INTEGER NOT NULL,
+    market VARCHAR(20) NOT NULL,
+    symbol VARCHAR(20) NOT NULL,
+    side VARCHAR(10) NOT NULL,
+    order_type VARCHAR(10) NOT NULL,
+    quantity NUMERIC(20,4) NOT NULL,
+    price NUMERIC(20,4),
+    currency VARCHAR(3) NOT NULL,
+    status VARCHAR(10) NOT NULL,
+    broker_order_id VARCHAR(50),
+    error_code CHAR(9),
+    completed_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT ck_order_history_status
+        CHECK (status IN ('READY', 'SUCCESS', 'FAILED'))
+);
+
+CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_status
+    ON TRAD.order_history (status);
+
+CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_org_event
+    ON TRAD.order_history (org_event_id);
