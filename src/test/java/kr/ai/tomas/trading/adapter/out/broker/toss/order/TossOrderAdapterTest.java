@@ -145,7 +145,7 @@ class TossOrderAdapterTest {
 
 	private BrokerOrderAmendmentCommand amendmentCommand() {
 		return new BrokerOrderAmendmentCommand(1, "original-order", OrderType.LIMIT,
-			BigDecimal.ONE, BigDecimal.valueOf(70000), new ClientOrderId("order-001"));
+			BigDecimal.ONE, BigDecimal.valueOf(70000));
 	}
 
 	private AuthTokenResult token() {

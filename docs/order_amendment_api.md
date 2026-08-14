@@ -27,13 +27,13 @@
 ```json
 {
   "orgEventId": "2026081400000000TRAD...00",
-  "requestId": "TOSS20260814000000001A0001ABCDEFGHI",
   "originalOrderId": "original-order-id",
-  "amendedOrderId": "amended-order-id",
+  "orderId": "toss-amended-order-id",
   "status": "SUCCESS",
   "acceptedAt": "2026-08-14T00:00:00Z"
 }
 ```
 
-정정 요청은 `TRAD.order_amendment_history`에 `READY`로 먼저 저장한 뒤 `SUCCESS` 또는 `FAILED`로 갱신한다. 응답이 없거나 5xx이면 재시도하지 않고 `ORDER_RESULT_UNCERTAIN`으로 기록한다.
-동일 `orderId`는 한 번만 정정할 수 있으며 동시 요청도 DB 유일 제약으로 차단한다. 이후 다시 정정하려면 응답의 `amendedOrderId`를 사용한다.
+정정 요청은 기존 `TRAD.order_history` 행의 정정 상태를 `READY`로 변경한 뒤 `SUCCESS` 또는 `FAILED`로 갱신한다. 응답이 없거나 5xx이면 재시도하지 않고 `ORDER_RESULT_UNCERTAIN`으로 기록한다.
+응답의 `orderId`는 애플리케이션이 생성한 ID가 아니라 토스증권이 정정 성공 시 새로 발급한 주문 ID다. 정정 성공 후 `broker_order_id`를 이 값으로 교체하고 기존 값은 `original_broker_order_id`에 보관한다.
+동일 원주문의 동시 정정은 비관적 잠금으로 차단하며, 성공한 정정 주문을 다시 정정할 때는 새 `orderId`를 사용한다.

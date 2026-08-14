@@ -160,6 +160,7 @@
 | `tr_dt`, `tr_tm` | `CHAR(8)` | Y | 주문 요청 일자와 시각 |
 | `broker` | `VARCHAR(20)` | Y | 주문을 전달한 증권사 코드 |
 | `account_number` | `VARCHAR(20)` | Y | 증권사에 등록된 실제 계좌번호 |
+| `account_sequence` | `INTEGER` | N | 정정 API에 사용하는 증권사 계좌 순번 |
 | `market` | `VARCHAR(10)` | Y | `StockMarket` enum 값 |
 | `symbol` | `VARCHAR(6)` | Y | `Symbol` 값 객체. 종목 심볼 |
 | `side` | `VARCHAR(10)` | Y | `OrderSide`: `BUY` 매수, `SELL` 매도 |
@@ -168,35 +169,21 @@
 | `price` | `NUMERIC(20,4)` | N | 주문 가격. 시장가 주문은 `NULL` 가능 |
 | `currency` | `VARCHAR(3)` | Y | 주문 통화 |
 | `status` | `VARCHAR(10)` | Y | 요청 처리 상태: `READY`, `SUCCESS`, `FAILED` |
-| `broker_order_id` | `VARCHAR(50)` | N | 증권사가 발급한 주문 ID |
+| `broker_order_id` | `VARCHAR(100)` | N | 현재 유효한 토스증권 주문 ID. 정정 성공 시 새 ID로 교체 |
+| `original_broker_order_id` | `VARCHAR(100)` | N | 직전 정정 대상 토스증권 주문 ID |
+| `amendment_org_event_id` | `CHAR(32)` | N | 최근 정정을 시작한 원거래 UUID |
+| `amendment_tr_dt`, `amendment_tr_tm` | `CHAR(8)` | N | 최근 정정 요청 일자와 시각 |
+| `amendment_order_type` | `VARCHAR(10)` | N | 요청한 정정 주문 유형 |
+| `amendment_quantity` | `NUMERIC(20,4)` | N | 요청한 정정 수량 |
+| `amendment_price` | `NUMERIC(20,4)` | N | 요청한 정정 가격 |
+| `amendment_status` | `VARCHAR(10)` | N | 최근 정정 처리 상태: `READY`, `SUCCESS`, `FAILED` |
+| `amendment_error_code` | `CHAR(9)` | N | 최근 정정 실패 코드 |
+| `amendment_completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 최근 정정 처리 완료 시각 |
 | `error_code` | `CHAR(9)` | N | 주문 실패 코드 |
 | `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 주문 요청 처리 완료 시각 |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
 
 `side`는 체결 상태가 아니라 매수/매도 방향이며 `OrderSide` enum으로 관리한다.
-
-## `TRAD.order_amendment_history`
-
-주문 정정 요청과 처리 결과를 저장한다. `client_order_id`를 정정 요청 식별자로 사용하며 원주문과 새 정정 주문 ID를 함께 보관한다.
-
-| 컬럼 | 타입 | 필수 | 설명 |
-|---|---|---:|---|
-| `client_order_id` | `VARCHAR(36)` | Y | 서버가 생성한 정정 요청 멱등키이자 PK |
-| `org_event_id` | `CHAR(32)` | Y | 정정을 시작한 원거래 UUID |
-| `tr_dt`, `tr_tm` | `CHAR(8)` | Y | 정정 요청 일자와 시각 |
-| `broker` | `VARCHAR(20)` | Y | 증권사 코드 |
-| `account_sequence` | `INTEGER` | Y | 증권사 계좌 순번. 실제 계좌번호는 저장하지 않음 |
-| `original_order_id` | `VARCHAR(100)` | Y | 정정 대상 원주문 ID |
-| `order_type` | `VARCHAR(10)` | Y | 변경할 주문 유형 |
-| `quantity` | `NUMERIC(20,4)` | N | 변경할 수량 |
-| `price` | `NUMERIC(20,4)` | N | 변경할 가격 |
-| `status` | `VARCHAR(10)` | Y | 처리 상태: `READY`, `SUCCESS`, `FAILED` |
-| `amended_order_id` | `VARCHAR(100)` | N | 증권사가 새로 발급한 정정 주문 ID |
-| `error_code` | `CHAR(9)` | N | 정정 실패 코드 |
-| `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 정정 처리 완료 시각 |
-| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
-
-`original_order_id`는 유일해야 한다. 동일 원주문에 대한 중복·동시 정정을 DB에서 원자적으로 차단하며, 추가 정정은 새로 발급된 `amended_order_id`를 다음 원주문 ID로 사용한다.
 
 ## 변경 규칙
 

@@ -9,18 +9,16 @@ import lombok.Builder;
 @Builder
 public record AmendStockOrderResponse(
 	String orgEventId,
-	String requestId,
 	String originalOrderId,
-	String amendedOrderId,
+	String orderId,
 	OrderRequestStatus status,
 	Instant acceptedAt
 ) {
 	static AmendStockOrderResponse from(final StockOrderAmendmentResult result) {
 		return AmendStockOrderResponse.builder()
 			.orgEventId(result.orgEventId())
-			.requestId(result.requestId())
 			.originalOrderId(result.originalOrderId())
-			.amendedOrderId(result.amendedOrderId())
+			.orderId(result.orderId())
 			.status(result.status())
 			.acceptedAt(result.acceptedAt())
 			.build();

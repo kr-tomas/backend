@@ -88,7 +88,7 @@ public class TossOrderAdapter implements BrokerOrderPort, BrokerOrderAmendmentPo
 	}
 
 	private BrokerOrderAmendmentResult simulatedAmendment(final BrokerOrderAmendmentCommand command) {
-		final UUID id = UUID.nameUUIDFromBytes(command.requestId().value().getBytes(StandardCharsets.UTF_8));
+		final UUID id = UUID.nameUUIDFromBytes(command.originalOrderId().getBytes(StandardCharsets.UTF_8));
 		return new BrokerOrderAmendmentResult("SIM-" + id);
 	}
 }
