@@ -20,5 +20,4 @@ public interface OrderHistoryJpaRepository extends JpaRepository<OrderHistoryEnt
 	@Query("select history from OrderHistoryEntity history where history.brokerOrderId = :brokerOrderId")
 	Optional<OrderHistoryEntity> findByBrokerOrderIdForUpdate(@Param("brokerOrderId") String brokerOrderId);
 
-	Optional<OrderHistoryEntity> findByOriginalBrokerOrderId(String originalBrokerOrderId);
 }

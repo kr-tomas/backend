@@ -197,7 +197,6 @@ CREATE TABLE IF NOT EXISTS TRAD.order_history (
     tr_tm CHAR(8) NOT NULL,
     broker VARCHAR(20) NOT NULL,
     account_number VARCHAR(20) NOT NULL,
-    account_sequence INTEGER,
     market VARCHAR(10) NOT NULL,
     symbol VARCHAR(6) NOT NULL,
     side VARCHAR(10) NOT NULL,
@@ -207,16 +206,6 @@ CREATE TABLE IF NOT EXISTS TRAD.order_history (
     currency VARCHAR(3) NOT NULL,
     status VARCHAR(10) NOT NULL,
     broker_order_id VARCHAR(100),
-    original_broker_order_id VARCHAR(100),
-    amendment_org_event_id CHAR(32),
-    amendment_tr_dt CHAR(8),
-    amendment_tr_tm CHAR(8),
-    amendment_order_type VARCHAR(10),
-    amendment_quantity NUMERIC(20,4),
-    amendment_price NUMERIC(20,4),
-    amendment_status VARCHAR(10),
-    amendment_error_code CHAR(9),
-    amendment_completed_at TIMESTAMP WITH TIME ZONE,
     error_code CHAR(9),
     completed_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -227,14 +216,8 @@ CREATE TABLE IF NOT EXISTS TRAD.order_history (
         CHECK (order_type IN ('LIMIT', 'MARKET')),
     CONSTRAINT ck_order_history_side
         CHECK (side IN ('BUY', 'SELL')),
-    CONSTRAINT ck_order_history_amendment_status
-        CHECK (amendment_status IS NULL OR amendment_status IN ('READY', 'SUCCESS', 'FAILED')),
-    CONSTRAINT ck_order_history_amendment_order_type
-        CHECK (amendment_order_type IS NULL OR amendment_order_type IN ('LIMIT', 'MARKET')),
     CONSTRAINT uk_order_history_broker_order_id
-        UNIQUE (broker_order_id),
-    CONSTRAINT uk_order_history_original_broker_order_id
-        UNIQUE (original_broker_order_id)
+        UNIQUE (broker_order_id)
 );
 
 CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_status
@@ -243,5 +226,31 @@ CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_status
 CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_org_event
     ON TRAD.order_history (org_event_id);
 
-CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_original_broker_order
-    ON TRAD.order_history (original_broker_order_id);
+CREATE TABLE IF NOT EXISTS TRAD.order_amendment_history (
+    client_order_id VARCHAR(36) PRIMARY KEY,
+    org_event_id CHAR(32) NOT NULL,
+    tr_dt CHAR(8) NOT NULL,
+    tr_tm CHAR(8) NOT NULL,
+    account_sequence INTEGER NOT NULL,
+    original_broker_order_id VARCHAR(100) NOT NULL,
+    amended_broker_order_id VARCHAR(100),
+    order_type VARCHAR(10) NOT NULL,
+    quantity NUMERIC(20,4),
+    price NUMERIC(20,4),
+    status VARCHAR(10) NOT NULL,
+    error_code CHAR(9),
+    completed_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_order_amendment_history_order
+        FOREIGN KEY (client_order_id) REFERENCES TRAD.order_history (client_order_id),
+    CONSTRAINT ck_order_amendment_history_status
+        CHECK (status IN ('READY', 'SUCCESS', 'FAILED')),
+    CONSTRAINT ck_order_amendment_history_order_type
+        CHECK (order_type IN ('LIMIT', 'MARKET')),
+    CONSTRAINT uk_order_amendment_original_broker_order
+        UNIQUE (original_broker_order_id)
+);
+
+CREATE INDEX IF NOT EXISTS TRAD.idx_order_amendment_org_event
+    ON TRAD.order_amendment_history (org_event_id);

@@ -15,7 +15,7 @@ import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.event.EventTraceContext;
 import kr.ai.tomas.trading.application.command.AmendStockOrderCommand;
 import kr.ai.tomas.trading.application.port.out.BrokerOrderAmendmentPort;
-import kr.ai.tomas.trading.application.port.out.OrderHistoryPort;
+import kr.ai.tomas.trading.application.port.out.OrderAmendmentHistoryPort;
 import kr.ai.tomas.trading.application.result.BrokerOrderAmendmentResult;
 import kr.ai.tomas.trading.application.result.BrokerOrderDetails;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
@@ -28,7 +28,7 @@ import kr.ai.tomas.trading.domain.type.OrderType;
 class AmendStockOrderServiceTest {
 	private static final Instant NOW = Instant.parse("2026-08-14T00:00:00Z");
 	private final BrokerOrderAmendmentPort amendmentPort = mock(BrokerOrderAmendmentPort.class);
-	private final OrderHistoryPort historyPort = mock(OrderHistoryPort.class);
+	private final OrderAmendmentHistoryPort historyPort = mock(OrderAmendmentHistoryPort.class);
 	private final EventTraceContext traceContext = new EventTraceContext();
 	private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 	private final AmendStockOrderService service = new AmendStockOrderService(
@@ -47,8 +47,8 @@ class AmendStockOrderServiceTest {
 		assertThat(result.originalOrderId()).isEqualTo("original-order");
 		assertThat(result.orderId()).isEqualTo("amended-order");
 		assertThat(result.status()).isEqualTo(OrderRequestStatus.SUCCESS);
-		verify(historyPort).prepareAmendment(any());
-		verify(historyPort).completeAmendment(argThat(history -> history.status() == OrderRequestStatus.SUCCESS));
+		verify(historyPort).prepare(any());
+		verify(historyPort).complete(argThat(history -> history.status() == OrderRequestStatus.SUCCESS));
 	}
 
 	@Test
@@ -63,7 +63,7 @@ class AmendStockOrderServiceTest {
 			.isEqualTo(TradingErrorCode.ORDER_AMENDMENT_NOT_ALLOWED.getCode());
 		traceContext.pop();
 
-		verify(historyPort).completeAmendment(argThat(history -> history.status() == OrderRequestStatus.FAILED
+		verify(historyPort).complete(argThat(history -> history.status() == OrderRequestStatus.FAILED
 			&& history.errorCode().equals(TradingErrorCode.ORDER_AMENDMENT_NOT_ALLOWED.getCode())));
 		verify(amendmentPort, never()).amendOrder(any());
 	}

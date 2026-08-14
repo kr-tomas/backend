@@ -20,7 +20,4 @@ public interface OrderHistoryPort {
 	 */
 	void complete(RecordOrderHistoryCommand.Complete command);
 
-	void prepareAmendment(RecordOrderHistoryCommand.PrepareAmendment command);
-
-	void completeAmendment(RecordOrderHistoryCommand.CompleteAmendment command);
 }

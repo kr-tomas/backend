@@ -160,7 +160,6 @@
 | `tr_dt`, `tr_tm` | `CHAR(8)` | Y | 주문 요청 일자와 시각 |
 | `broker` | `VARCHAR(20)` | Y | 주문을 전달한 증권사 코드 |
 | `account_number` | `VARCHAR(20)` | Y | 증권사에 등록된 실제 계좌번호 |
-| `account_sequence` | `INTEGER` | N | 정정 API에 사용하는 증권사 계좌 순번 |
 | `market` | `VARCHAR(10)` | Y | `StockMarket` enum 값 |
 | `symbol` | `VARCHAR(6)` | Y | `Symbol` 값 객체. 종목 심볼 |
 | `side` | `VARCHAR(10)` | Y | `OrderSide`: `BUY` 매수, `SELL` 매도 |
@@ -170,20 +169,31 @@
 | `currency` | `VARCHAR(3)` | Y | 주문 통화 |
 | `status` | `VARCHAR(10)` | Y | 요청 처리 상태: `READY`, `SUCCESS`, `FAILED` |
 | `broker_order_id` | `VARCHAR(100)` | N | 현재 유효한 토스증권 주문 ID. 정정 성공 시 새 ID로 교체 |
-| `original_broker_order_id` | `VARCHAR(100)` | N | 직전 정정 대상 토스증권 주문 ID |
-| `amendment_org_event_id` | `CHAR(32)` | N | 최근 정정을 시작한 원거래 UUID |
-| `amendment_tr_dt`, `amendment_tr_tm` | `CHAR(8)` | N | 최근 정정 요청 일자와 시각 |
-| `amendment_order_type` | `VARCHAR(10)` | N | 요청한 정정 주문 유형 |
-| `amendment_quantity` | `NUMERIC(20,4)` | N | 요청한 정정 수량 |
-| `amendment_price` | `NUMERIC(20,4)` | N | 요청한 정정 가격 |
-| `amendment_status` | `VARCHAR(10)` | N | 최근 정정 처리 상태: `READY`, `SUCCESS`, `FAILED` |
-| `amendment_error_code` | `CHAR(9)` | N | 최근 정정 실패 코드 |
-| `amendment_completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 최근 정정 처리 완료 시각 |
 | `error_code` | `CHAR(9)` | N | 주문 실패 코드 |
 | `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 주문 요청 처리 완료 시각 |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
 
 `side`는 체결 상태가 아니라 매수/매도 방향이며 `OrderSide` enum으로 관리한다.
+
+## `TRAD.order_amendment_history`
+
+`TRAD.order_history`와 기본키를 공유하는 1:1 주문 정정 이력이다. 주문 테이블에는 현재 유효한 토스증권 주문 ID만 유지하고, 정정 전후 ID와 처리 상태는 이 테이블에 분리한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `client_order_id` | `VARCHAR(36)` | Y | 주문 이력 PK이자 FK. 주문과 정정의 1:1 관계 |
+| `org_event_id` | `CHAR(32)` | Y | 최근 정정을 시작한 원거래 UUID |
+| `tr_dt`, `tr_tm` | `CHAR(8)` | Y | 최근 정정 요청 일자와 시각 |
+| `account_sequence` | `INTEGER` | Y | 토스증권 계좌 순번 |
+| `original_broker_order_id` | `VARCHAR(100)` | Y | 정정 대상 토스증권 주문 ID |
+| `amended_broker_order_id` | `VARCHAR(100)` | N | 정정 성공 시 토스증권이 새로 발급한 주문 ID |
+| `order_type` | `VARCHAR(10)` | Y | 정정 주문 유형 |
+| `quantity` | `NUMERIC(20,4)` | N | 정정 수량 |
+| `price` | `NUMERIC(20,4)` | N | 정정 가격 |
+| `status` | `VARCHAR(10)` | Y | 처리 상태: `READY`, `SUCCESS`, `FAILED` |
+| `error_code` | `CHAR(9)` | N | 정정 실패 코드 |
+| `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 정정 처리 완료 시각 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
 
 ## 변경 규칙
 

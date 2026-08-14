@@ -44,8 +44,6 @@ public class OrderHistoryEntity extends AuditableEntity {
 	private String broker;
 	@Column(name = "account_number", nullable = false, length = 20)
 	private String accountNumber;
-	@Column(name = "account_sequence")
-	private Integer accountSequence;
 	@Column(name = "market", nullable = false, length = 10)
 	private String market;
 	@Convert(converter = SymbolConverter.class)
@@ -69,29 +67,6 @@ public class OrderHistoryEntity extends AuditableEntity {
 	private OrderRequestStatus status;
 	@Column(name = "broker_order_id", length = 100)
 	private String brokerOrderId;
-	@Column(name = "original_broker_order_id", length = 100)
-	private String originalBrokerOrderId;
-	@Column(name = "amendment_org_event_id", columnDefinition = "CHAR(32)")
-	@Convert(converter = UuidWithoutHyphenConverter.class)
-	private UUID amendmentOriginalEventId;
-	@Column(name = "amendment_tr_dt", columnDefinition = "CHAR(8)")
-	private String amendmentTransactionDate;
-	@Column(name = "amendment_tr_tm", columnDefinition = "CHAR(8)")
-	private String amendmentTransactionTime;
-	@Enumerated(EnumType.STRING)
-	@Column(name = "amendment_order_type", length = 10)
-	private OrderType amendmentOrderType;
-	@Column(name = "amendment_quantity", precision = 20, scale = 4)
-	private BigDecimal amendmentQuantity;
-	@Column(name = "amendment_price", precision = 20, scale = 4)
-	private BigDecimal amendmentPrice;
-	@Enumerated(EnumType.STRING)
-	@Column(name = "amendment_status", length = 10)
-	private OrderRequestStatus amendmentStatus;
-	@Column(name = "amendment_error_code", columnDefinition = "CHAR(9)")
-	private String amendmentErrorCode;
-	@Column(name = "amendment_completed_at")
-	private Instant amendmentCompletedAt;
 	@Column(name = "error_code", columnDefinition = "CHAR(9)")
 	private String errorCode;
 	@Column(name = "completed_at")
@@ -144,48 +119,7 @@ public class OrderHistoryEntity extends AuditableEntity {
 		this.completedAt = completedAt;
 	}
 
-	public void prepareAmendment(
-		final UUID originalEventId,
-		final String transactionDate,
-		final String transactionTime,
-		final int accountSequence,
-		final String originalBrokerOrderId,
-		final OrderType orderType,
-		final BigDecimal quantity,
-		final BigDecimal price
-	) {
-		this.amendmentOriginalEventId = originalEventId;
-		this.amendmentTransactionDate = transactionDate;
-		this.amendmentTransactionTime = transactionTime;
-		this.accountSequence = accountSequence;
-		this.originalBrokerOrderId = originalBrokerOrderId;
-		this.amendmentOrderType = orderType;
-		this.amendmentQuantity = quantity;
-		this.amendmentPrice = price;
-		this.amendmentStatus = OrderRequestStatus.READY;
-		this.amendmentErrorCode = null;
-		this.amendmentCompletedAt = null;
-	}
-
-	public boolean canPrepareAmendment() {
-		return amendmentStatus == null || amendmentStatus == OrderRequestStatus.SUCCESS;
-	}
-
-	public void markAmendmentSuccess(final String amendedBrokerOrderId, final Instant completedAt) {
+	public void replaceBrokerOrderId(final String amendedBrokerOrderId) {
 		this.brokerOrderId = amendedBrokerOrderId;
-		this.orderType = amendmentOrderType;
-		if (amendmentQuantity != null) {
-			this.quantity = amendmentQuantity;
-		}
-		this.price = amendmentPrice;
-		this.amendmentStatus = OrderRequestStatus.SUCCESS;
-		this.amendmentErrorCode = null;
-		this.amendmentCompletedAt = completedAt;
-	}
-
-	public void markAmendmentFailure(final String errorCode, final Instant completedAt) {
-		this.amendmentStatus = OrderRequestStatus.FAILED;
-		this.amendmentErrorCode = errorCode;
-		this.amendmentCompletedAt = completedAt;
 	}
 }

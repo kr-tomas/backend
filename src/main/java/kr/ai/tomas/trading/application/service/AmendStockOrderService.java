@@ -14,7 +14,7 @@ import kr.ai.tomas.trading.application.command.BrokerOrderAmendmentCommand;
 import kr.ai.tomas.trading.application.command.RecordOrderHistoryCommand;
 import kr.ai.tomas.trading.application.port.in.AmendStockOrderUseCase;
 import kr.ai.tomas.trading.application.port.out.BrokerOrderAmendmentPort;
-import kr.ai.tomas.trading.application.port.out.OrderHistoryPort;
+import kr.ai.tomas.trading.application.port.out.OrderAmendmentHistoryPort;
 import kr.ai.tomas.trading.application.result.BrokerOrderAmendmentResult;
 import kr.ai.tomas.trading.application.result.BrokerOrderDetails;
 import kr.ai.tomas.trading.application.result.StockOrderAmendmentResult;
@@ -28,7 +28,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AmendStockOrderService implements AmendStockOrderUseCase {
 	private final BrokerOrderAmendmentPort amendmentPort;
-	private final OrderHistoryPort historyPort;
+	private final OrderAmendmentHistoryPort historyPort;
 	private final EventTraceContext eventTraceContext;
 	private final Clock clock;
 
@@ -36,17 +36,17 @@ public class AmendStockOrderService implements AmendStockOrderUseCase {
 	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public StockOrderAmendmentResult amendOrder(final AmendStockOrderCommand command) {
 		final EventTrace trace = eventTraceContext.current();
-		historyPort.prepareAmendment(prepare(command, trace));
+		historyPort.prepare(prepare(command, trace));
 		try {
 			validateAmendableOrder(command);
 			final BrokerOrderAmendmentResult brokerResult = amendmentPort.amendOrder(toBrokerCommand(command));
 			final Instant acceptedAt = Instant.now(clock);
-			historyPort.completeAmendment(complete(command.originalOrderId(), OrderRequestStatus.SUCCESS,
+			historyPort.complete(complete(command.originalOrderId(), OrderRequestStatus.SUCCESS,
 				brokerResult.amendedOrderId(), null, acceptedAt));
 			return new StockOrderAmendmentResult(trace.orgEventIdValue(), command.originalOrderId(),
 				brokerResult.amendedOrderId(), OrderRequestStatus.SUCCESS, acceptedAt);
 		} catch (final TradingException exception) {
-			historyPort.completeAmendment(complete(command.originalOrderId(), OrderRequestStatus.FAILED,
+			historyPort.complete(complete(command.originalOrderId(), OrderRequestStatus.FAILED,
 				null, exception.getCode(), Instant.now(clock)));
 			throw exception;
 		}

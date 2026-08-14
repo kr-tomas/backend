@@ -3,7 +3,6 @@ package kr.ai.tomas.trading.adapter.out.persistence;
 import static kr.ai.tomas.trading.domain.exception.TradingErrorCode.*;
 
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.transaction.annotation.Transactional;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
@@ -12,7 +11,6 @@ import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderHistoryJpaRep
 import kr.ai.tomas.trading.application.command.RecordOrderHistoryCommand;
 import kr.ai.tomas.trading.application.port.out.OrderHistoryPort;
 import kr.ai.tomas.trading.domain.exception.TradingException;
-import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
 import lombok.RequiredArgsConstructor;
 
 /** 주문 요청과 결과 이력을 TRAD 스키마에 저장하는 Out Adapter입니다. */
@@ -40,46 +38,6 @@ public class OrderHistoryPersistenceAdapter implements OrderHistoryPort {
 			default -> throw new TradingException(ORDER_REQUEST_INVALID);
 		}
 		historyRepository.saveAndFlush(history);
-	}
-
-	@Override
-	@Transactional
-	public void prepareAmendment(final RecordOrderHistoryCommand.PrepareAmendment command) {
-		final OrderHistoryEntity history = findByBrokerOrderIdForUpdate(command.originalBrokerOrderId());
-		if (!history.canPrepareAmendment()) {
-			throw new TradingException(DUPLICATE_ORDER_AMENDMENT);
-		}
-		history.prepareAmendment(command.originalEventId(), command.transactionDate(), command.transactionTime(),
-			command.accountSequence(), command.originalBrokerOrderId(), command.orderType(),
-			command.quantity(), command.price());
-		try {
-			historyRepository.saveAndFlush(history);
-		} catch (final DataIntegrityViolationException exception) {
-			throw new TradingException(DUPLICATE_ORDER_AMENDMENT, exception);
-		}
-	}
-
-	@Override
-	public void completeAmendment(final RecordOrderHistoryCommand.CompleteAmendment command) {
-		final OrderHistoryEntity history = findByOriginalBrokerOrderId(command.originalBrokerOrderId());
-		if (command.status() == OrderRequestStatus.SUCCESS) {
-			history.markAmendmentSuccess(command.amendedBrokerOrderId(), command.completedAt());
-		} else if (command.status() == OrderRequestStatus.FAILED) {
-			history.markAmendmentFailure(command.errorCode(), command.completedAt());
-		} else {
-			throw new TradingException(ORDER_REQUEST_INVALID);
-		}
-		historyRepository.saveAndFlush(history);
-	}
-
-	private OrderHistoryEntity findByBrokerOrderIdForUpdate(final String brokerOrderId) {
-		return historyRepository.findByBrokerOrderIdForUpdate(brokerOrderId)
-			.orElseThrow(() -> new TradingException(ORDER_NOT_FOUND));
-	}
-
-	private OrderHistoryEntity findByOriginalBrokerOrderId(final String originalBrokerOrderId) {
-		return historyRepository.findByOriginalBrokerOrderId(originalBrokerOrderId)
-			.orElseThrow(() -> new TradingException(ORDER_NOT_FOUND));
 	}
 
 	/** 준비 상태 이력 Entity를 생성합니다. */
