@@ -28,8 +28,9 @@
 - [context] 전체 데이터베이스 테이블·컬럼·관계 명세는 `docs/database_schema.md`에서 관리하고 스키마 변경 시 함께 수정한다. — @codex, 2026-08-13
 - [decision] `ClientOrderId`는 서버가 `broker.code()(4자) + CompactUuid.compact(orgEventId)(32자)`로 생성한다. `OrderHistoryEntity.clientOrderId`는 `@Id` 제약상 `AttributeConverter`를 쓸 수 없어 raw `String`으로 저장하고, Adapter 경계(`OrderHistoryPersistenceAdapter`)에서 `.value()`로 변환한다. — @claude, 2026-08-14
 - [decision] `AccountEntity.accountId`는 `ManageAccountCommand`에서 받지 않고 `AccountPersistenceAdapter`가 `UUID.randomUUID()`로 생성해 반환한다. `ManageAccountUseCase`의 register 계열 메서드는 `void`가 아닌 생성된 `UUID`를 반환한다. — @claude, 2026-08-14
-- [decision] `AccountHoldingEntity`는 surrogate PK 없이 `(accountId, market, symbol)` 복합키를 `@IdClass(AccountHoldingId.class)`(record)로 사용한다. — @claude, 2026-08-14
+- [decision] ~~`AccountHoldingEntity`는 surrogate PK 없이 `(accountId, market, symbol)` 복합키를 `@IdClass(AccountHoldingId.class)`(record)로 사용한다.~~ PR #31 리뷰에 따라 `@EmbeddedId`로 변경했다. (2026-08-14) — @claude, 2026-08-14
 - [decision] `Currency`(`common.currency`)는 account 모듈 전 엔티티·Command와 `trading.OrderHistoryEntity`/`RecordOrderHistoryCommand`까지 전역 적용했다(`@Enumerated(STRING)`, raw `String` 폐지). — @claude, 2026-08-14
+- [decision] PR #31 리뷰에 따라 `ClientOrderId`는 `broker code(4) + yyyyMMddHHmmss(14) + UUID 기반 난수(18)`의 36자로 생성하고 `OrderHistoryEntity`에 `@EmbeddedId`로 저장한다. `AccountHoldingEntity`도 `(accountId, market, symbol)`을 `@EmbeddedId`로 사용한다. — @codex, 2026-08-14
 
 ## 진행 중 / TODO
 <!-- 예: - [todo] 이메일 도메인 검증 정책 문서화 (#12) — @codex, 2026-08-13 -->

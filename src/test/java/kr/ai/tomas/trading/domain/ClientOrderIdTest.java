@@ -2,7 +2,9 @@ package kr.ai.tomas.trading.domain;
 
 import static org.assertj.core.api.Assertions.*;
 
-import java.util.UUID;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,15 +17,17 @@ import kr.ai.tomas.trading.domain.type.Broker;
 
 class ClientOrderIdTest {
 	@Test
-	void 증권사코드와_원거래이벤트ID로_멱등키를_생성한다() {
+	void 증권사코드와_생성시각과_난수로_멱등키를_생성한다() {
 		/* given */
-		final UUID orgEventId = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+		final Clock clock = Clock.fixed(Instant.parse("2026-08-14T09:30:15Z"), ZoneOffset.UTC);
 
 		/* when */
-		final ClientOrderId clientOrderId = ClientOrderId.of(Broker.TOSS, orgEventId);
+		final ClientOrderId clientOrderId = ClientOrderId.of(Broker.TOSS, clock);
 
 		/* then */
-		assertThat(clientOrderId.value()).isEqualTo("TOSS" + "a".repeat(32));
+		assertThat(clientOrderId.value())
+			.hasSize(36)
+			.startsWith("TOSS20260814093015");
 	}
 
 	@Test

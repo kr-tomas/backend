@@ -98,11 +98,20 @@ public class AccountPersistenceAdapter implements AccountPort {
 		final AccountEntity brokerageAccount = account.getAccountType() == AccountType.BROKERAGE
 			? account
 			: findAccount(CompactUuid.hyphenate(account.getBrokerageAccountId()));
-		transactionRepository.saveAndFlush(new AccountTransactionEntity(
-			command.transactionId(), command.accountId(), brokerageAccount.getAccountNumber(),
-			command.brokerTransactionId(), command.transactionType(), command.market(), command.symbol(),
-			command.quantity(), command.unitPrice(), command.amount(), command.currency(), command.transactedAt()
-		));
+		transactionRepository.saveAndFlush(AccountTransactionEntity.builder()
+			.transactionId(command.transactionId())
+			.accountId(command.accountId())
+			.accountNumber(brokerageAccount.getAccountNumber())
+			.brokerTransactionId(command.brokerTransactionId())
+			.transactionType(command.transactionType())
+			.market(command.market())
+			.symbol(command.symbol())
+			.quantity(command.quantity())
+			.unitPrice(command.unitPrice())
+			.amount(command.amount())
+			.currency(command.currency())
+			.transactedAt(command.transactedAt())
+			.build());
 	}
 
 	private AccountEntity findAccount(final UUID accountId) {

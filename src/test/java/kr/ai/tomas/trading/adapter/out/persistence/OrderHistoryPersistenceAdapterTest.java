@@ -42,7 +42,7 @@ class OrderHistoryPersistenceAdapterTest {
 		/* then */
 		final ArgumentCaptor<OrderHistoryEntity> captor = ArgumentCaptor.forClass(OrderHistoryEntity.class);
 		verify(repository).saveAndFlush(captor.capture());
-		assertThat(captor.getValue().getClientOrderId()).isEqualTo(CLIENT_ORDER_ID.value());
+		assertThat(captor.getValue().getClientOrderId()).isEqualTo(CLIENT_ORDER_ID);
 		assertThat(captor.getValue().getStatus()).isEqualTo(OrderRequestStatus.READY);
 	}
 
@@ -66,7 +66,7 @@ class OrderHistoryPersistenceAdapterTest {
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 		final OrderHistoryEntity ready = readyEntity();
-		when(repository.findById(CLIENT_ORDER_ID.value())).thenReturn(Optional.of(ready));
+		when(repository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.of(ready));
 
 		/* when */
 		adapter.complete(completeCommand(OrderRequestStatus.SUCCESS, "broker-order-1", null));
@@ -83,7 +83,7 @@ class OrderHistoryPersistenceAdapterTest {
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 		final OrderHistoryEntity ready = readyEntity();
-		when(repository.findById(CLIENT_ORDER_ID.value())).thenReturn(Optional.of(ready));
+		when(repository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.of(ready));
 
 		/* when */
 		adapter.complete(completeCommand(OrderRequestStatus.FAILED, null, "BROK00030"));
@@ -99,7 +99,7 @@ class OrderHistoryPersistenceAdapterTest {
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 		final OrderHistoryEntity ready = readyEntity();
-		when(repository.findById(CLIENT_ORDER_ID.value())).thenReturn(Optional.of(ready));
+		when(repository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.of(ready));
 
 		/* when, then */
 		assertThatThrownBy(() -> adapter.complete(completeCommand(OrderRequestStatus.READY, null, null)))
@@ -113,7 +113,7 @@ class OrderHistoryPersistenceAdapterTest {
 		/* given */
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
-		when(repository.findById(CLIENT_ORDER_ID.value())).thenReturn(Optional.empty());
+		when(repository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.empty());
 
 		/* when, then */
 		assertThatThrownBy(() -> adapter.complete(completeCommand(OrderRequestStatus.SUCCESS, "broker-order-1", null)))
@@ -156,7 +156,7 @@ class OrderHistoryPersistenceAdapterTest {
 
 	private OrderHistoryEntity readyEntity() {
 		return OrderHistoryEntity.builder()
-			.clientOrderId(CLIENT_ORDER_ID.value())
+			.clientOrderId(CLIENT_ORDER_ID)
 			.originalEventId(ORG_EVENT_ID)
 			.transactionDate("20260814")
 			.transactionTime("01164619")

@@ -30,7 +30,7 @@ public class OrderHistoryPersistenceAdapter implements OrderHistoryPort {
 
 	@Override
 	public void complete(final RecordOrderHistoryCommand.Complete command) {
-		final OrderHistoryEntity history = historyRepository.findById(command.clientOrderId().value())
+		final OrderHistoryEntity history = historyRepository.findById(command.clientOrderId())
 			.orElseThrow(() -> new TradingException(ORDER_NOT_FOUND));
 		switch (command.status()) {
 			case SUCCESS -> history.markSuccess(command.brokerOrderId(), command.completedAt());
@@ -43,7 +43,7 @@ public class OrderHistoryPersistenceAdapter implements OrderHistoryPort {
 	/** 준비 상태 이력 Entity를 생성합니다. */
 	private OrderHistoryEntity toHistoryEntity(final RecordOrderHistoryCommand.Prepare command) {
 		return OrderHistoryEntity.builder()
-			.clientOrderId(command.clientOrderId().value())
+			.clientOrderId(command.clientOrderId())
 			.originalEventId(command.originalEventId())
 			.transactionDate(command.transactionDate())
 			.transactionTime(command.transactionTime())

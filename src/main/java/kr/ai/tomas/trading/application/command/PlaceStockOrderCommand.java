@@ -25,9 +25,18 @@ public record PlaceStockOrderCommand(
 	Currency currency
 ) {
 	public PlaceStockOrderCommand {
-		if (broker == null || accountNumber == null || accountNumber.isBlank() || accountNumber.length() > 20
-			|| accountSequence < 1 || market == null || symbol == null || side == null || orderType == null
-			|| quantity == null || quantity.signum() <= 0 || currency == null) {
+		if (broker == null
+			|| accountNumber == null
+			|| accountNumber.isBlank()
+			|| accountNumber.length() > 20
+			|| accountSequence < 1
+			|| market == null
+			|| symbol == null
+			|| side == null
+			|| orderType == null
+			|| quantity == null
+			|| quantity.signum() <= 0
+			|| currency == null) {
 			throw new TradingException(TradingErrorCode.ORDER_REQUEST_INVALID);
 		}
 		if ((orderType == OrderType.LIMIT && (price == null || price.signum() <= 0))

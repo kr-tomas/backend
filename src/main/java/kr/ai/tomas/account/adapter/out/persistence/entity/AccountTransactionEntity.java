@@ -15,6 +15,7 @@ import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.CompactUuid;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -52,6 +53,7 @@ public class AccountTransactionEntity extends AuditableEntity {
 	@Column(name = "transacted_at", nullable = false)
 	private Instant transactedAt;
 
+	@Builder
 	public AccountTransactionEntity(
 		final UUID transactionId,
 		final UUID accountId,

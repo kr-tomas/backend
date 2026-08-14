@@ -118,7 +118,6 @@
 
 | 컬럼 | 타입 | 필수 | 설명 |
 |---|---|---:|---|
-| `holding_id` | `CHAR(32)` | Y | 보유 내역 UUID |
 | `account_id` | `CHAR(32)` | Y | 보유 주식을 소유한 계좌 ID |
 | `market` | `VARCHAR(10)` | Y | `Market` enum 값 |
 | `symbol` | `VARCHAR(6)` | Y | 종목 심볼. 최대 6자 |
@@ -127,7 +126,7 @@
 | `currency` | `VARCHAR(3)` | Y | 가격 통화 |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
 
-- 계좌·마켓·심볼 조합은 한 건만 존재한다.
+- PK는 계좌·마켓·심볼 조합이다.
 - 마켓 값: `KOSPI`, `KOSDAQ`, `NYSE`, `NASDAQ`, `AMEX`, `KR_ETC`, `US_ETC`.
 
 ## `ACCT.account_transaction`
@@ -156,7 +155,7 @@
 
 | 컬럼 | 타입 | 필수 | 설명 |
 |---|---|---:|---|
-| `client_order_id` | `VARCHAR(64)` | Y | 호출자가 생성한 주문 멱등키이자 PK |
+| `client_order_id` | `VARCHAR(36)` | Y | 서버가 생성한 주문 멱등키이자 PK |
 | `org_event_id` | `CHAR(32)` | Y | 주문을 시작한 원거래 UUID |
 | `tr_dt`, `tr_tm` | `CHAR(8)` | Y | 주문 요청 일자와 시각 |
 | `broker` | `VARCHAR(20)` | Y | 주문을 전달한 증권사 코드 |

@@ -45,7 +45,9 @@ class PlaceStockOrderServiceTest {
 		final var result = service.placeOrder(command());
 		traceContext.pop();
 
-		assertThat(result.requestId()).isEqualTo("TOSS" + "a".repeat(32));
+		assertThat(result.requestId())
+			.hasSize(36)
+			.startsWith("TOSS20260813000000");
 		assertThat(result.brokerOrderId()).isEqualTo("broker-order-1");
 		assertThat(result.orderStatus()).isEqualTo(OrderRequestStatus.SUCCESS);
 		assertThat(result.acceptedAt()).isEqualTo(NOW);

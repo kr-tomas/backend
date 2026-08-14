@@ -6,15 +6,16 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
+import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
 import kr.ai.tomas.trading.adapter.out.persistence.converter.SymbolConverter;
+import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
 import kr.ai.tomas.trading.domain.type.OrderSide;
@@ -30,9 +31,8 @@ import lombok.NoArgsConstructor;
 @Table(name = "order_history", schema = "TRAD")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OrderHistoryEntity extends AuditableEntity {
-	@Id
-	@Column(name = "client_order_id", nullable = false, length = 36)
-	private String clientOrderId;
+	@EmbeddedId
+	private ClientOrderId clientOrderId;
 	@Convert(converter = UuidWithoutHyphenConverter.class)
 	@Column(name = "org_event_id", nullable = false, columnDefinition = "CHAR(32)")
 	private UUID originalEventId;
@@ -74,7 +74,7 @@ public class OrderHistoryEntity extends AuditableEntity {
 
 	@Builder
 	public OrderHistoryEntity(
-		final String clientOrderId,
+		final ClientOrderId clientOrderId,
 		final UUID originalEventId,
 		final String transactionDate,
 		final String transactionTime,
