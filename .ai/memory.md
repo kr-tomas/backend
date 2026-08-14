@@ -26,6 +26,10 @@
 - [decision] 범용 계좌 `attributes`는 제거하고, 토스증권 계좌 일련번호는 `ACCT.toss_brokerage_account` 상세 테이블에 명시적으로 저장한다. 키움증권·한국투자증권 전용 필드는 요구사항이 확인될 때 추가한다. — @codex, 2026-08-13
 - [decision] 주문 이력의 방향은 `OrderSide`, 주문 방식은 `OrderType` enum으로 관리하고, 종목은 `Symbol` 값 객체와 JPA `SymbolConverter`로 VARCHAR(6)에 저장한다. — @codex, 2026-08-13
 - [context] 전체 데이터베이스 테이블·컬럼·관계 명세는 `docs/database_schema.md`에서 관리하고 스키마 변경 시 함께 수정한다. — @codex, 2026-08-13
+- [decision] `ClientOrderId`는 서버가 `broker.code()(4자) + CompactUuid.compact(orgEventId)(32자)`로 생성한다. `OrderHistoryEntity.clientOrderId`는 `@Id` 제약상 `AttributeConverter`를 쓸 수 없어 raw `String`으로 저장하고, Adapter 경계(`OrderHistoryPersistenceAdapter`)에서 `.value()`로 변환한다. — @claude, 2026-08-14
+- [decision] `AccountEntity.accountId`는 `ManageAccountCommand`에서 받지 않고 `AccountPersistenceAdapter`가 `UUID.randomUUID()`로 생성해 반환한다. `ManageAccountUseCase`의 register 계열 메서드는 `void`가 아닌 생성된 `UUID`를 반환한다. — @claude, 2026-08-14
+- [decision] `AccountHoldingEntity`는 surrogate PK 없이 `(accountId, market, symbol)` 복합키를 `@IdClass(AccountHoldingId.class)`(record)로 사용한다. — @claude, 2026-08-14
+- [decision] `Currency`(`common.currency`)는 account 모듈 전 엔티티·Command와 `trading.OrderHistoryEntity`/`RecordOrderHistoryCommand`까지 전역 적용했다(`@Enumerated(STRING)`, raw `String` 폐지). — @claude, 2026-08-14
 
 ## 진행 중 / TODO
 <!-- 예: - [todo] 이메일 도메인 검증 정책 문서화 (#12) — @codex, 2026-08-13 -->
@@ -38,3 +42,4 @@
 
 ## Gotcha (재발 방지)
 <!-- 예: - [gotcha] H2 인메모리라 재기동 시 미완료 이벤트 유실, 리스너는 멱등. — @claude, 2026-08-13 -->
+- [gotcha] Hibernate는 `@Id` 필드에 `AttributeConverter`(`@Convert`)를 금지한다("'AttributeConverter' not allowed for attribute ... annotated '@jakarta.persistence.Id'", `ApplicationContext` 로딩 자체가 실패). 값 객체를 PK로 쓰려면 엔티티 필드는 raw 타입(`String` 등)으로 두고 Adapter 경계에서 변환한다(`AccountEntity.accountId` 패턴 참고). — @claude, 2026-08-14

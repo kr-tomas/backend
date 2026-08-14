@@ -17,6 +17,7 @@ import kr.ai.tomas.trading.application.port.out.BrokerOrderPort;
 import kr.ai.tomas.trading.application.port.out.OrderHistoryPort;
 import kr.ai.tomas.trading.application.result.BrokerOrderResult;
 import kr.ai.tomas.trading.application.result.StockOrderResult;
+import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.exception.TradingException;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
 import lombok.RequiredArgsConstructor;
@@ -34,16 +35,17 @@ public class PlaceStockOrderService implements PlaceStockOrderUseCase {
 	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public StockOrderResult placeOrder(final PlaceStockOrderCommand command) {
 		final EventTrace trace = eventTraceContext.current();
-		orderHistoryPort.prepare(prepare(command, trace));
+		final ClientOrderId clientOrderId = ClientOrderId.of(command.broker(), trace.orgEventId().uuid());
+		orderHistoryPort.prepare(prepare(command, trace, clientOrderId));
 		try {
-			final BrokerOrderResult brokerResult = brokerOrderPort.placeOrder(toBrokerCommand(command));
+			final BrokerOrderResult brokerResult = brokerOrderPort.placeOrder(toBrokerCommand(command, clientOrderId));
 			final Instant acceptedAt = Instant.now(clock);
-			orderHistoryPort.complete(complete(command, OrderRequestStatus.SUCCESS,
+			orderHistoryPort.complete(complete(clientOrderId, OrderRequestStatus.SUCCESS,
 				brokerResult.brokerOrderId(), null, acceptedAt));
-			return new StockOrderResult(trace.orgEventIdValue(), command.clientOrderId().value(),
+			return new StockOrderResult(trace.orgEventIdValue(), clientOrderId.value(),
 				brokerResult.brokerOrderId(), OrderRequestStatus.SUCCESS, acceptedAt);
 		} catch (final TradingException exception) {
-			orderHistoryPort.complete(complete(command, OrderRequestStatus.FAILED,
+			orderHistoryPort.complete(complete(clientOrderId, OrderRequestStatus.FAILED,
 				null, exception.getCode(), Instant.now(clock)));
 			throw exception;
 		}
@@ -51,10 +53,11 @@ public class PlaceStockOrderService implements PlaceStockOrderUseCase {
 
 	private RecordOrderHistoryCommand.Prepare prepare(
 		final PlaceStockOrderCommand command,
-		final EventTrace trace
+		final EventTrace trace,
+		final ClientOrderId clientOrderId
 	) {
 		return RecordOrderHistoryCommand.Prepare.builder()
-			.clientOrderId(command.clientOrderId())
+			.clientOrderId(clientOrderId)
 			.originalEventId(trace.orgEventId().uuid())
 			.transactionDate(trace.orgEventId().transactionDate())
 			.transactionTime(trace.orgEventId().transactionTime())
@@ -66,24 +69,24 @@ public class PlaceStockOrderService implements PlaceStockOrderUseCase {
 			.orderType(command.orderType())
 			.quantity(command.quantity())
 			.price(command.price())
-			.currency(command.currency().name())
+			.currency(command.currency())
 			.build();
 	}
 
-	private BrokerOrderCommand toBrokerCommand(final PlaceStockOrderCommand command) {
+	private BrokerOrderCommand toBrokerCommand(final PlaceStockOrderCommand command, final ClientOrderId clientOrderId) {
 		return new BrokerOrderCommand(command.accountSequence(), command.symbol(), command.side(),
-			command.orderType(), command.quantity(), command.price(), command.clientOrderId());
+			command.orderType(), command.quantity(), command.price(), clientOrderId);
 	}
 
 	private RecordOrderHistoryCommand.Complete complete(
-		final PlaceStockOrderCommand command,
+		final ClientOrderId clientOrderId,
 		final OrderRequestStatus status,
 		final String brokerOrderId,
 		final String errorCode,
 		final Instant completedAt
 	) {
 		return RecordOrderHistoryCommand.Complete.builder()
-			.clientOrderId(command.clientOrderId())
+			.clientOrderId(clientOrderId)
 			.status(status)
 			.brokerOrderId(brokerOrderId)
 			.errorCode(errorCode)

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
@@ -35,7 +36,7 @@ public final class RecordOrderHistoryCommand {
 		OrderType orderType,
 		BigDecimal quantity,
 		BigDecimal price,
-		String currency
+		Currency currency
 	) {
 	}
 

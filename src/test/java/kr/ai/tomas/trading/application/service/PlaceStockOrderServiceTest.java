@@ -20,7 +20,6 @@ import kr.ai.tomas.trading.application.command.RecordOrderHistoryCommand;
 import kr.ai.tomas.trading.application.port.out.BrokerOrderPort;
 import kr.ai.tomas.trading.application.port.out.OrderHistoryPort;
 import kr.ai.tomas.trading.application.result.BrokerOrderResult;
-import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
@@ -46,7 +45,7 @@ class PlaceStockOrderServiceTest {
 		final var result = service.placeOrder(command());
 		traceContext.pop();
 
-		assertThat(result.requestId()).isEqualTo("order-001");
+		assertThat(result.requestId()).isEqualTo("TOSS" + "a".repeat(32));
 		assertThat(result.brokerOrderId()).isEqualTo("broker-order-1");
 		assertThat(result.orderStatus()).isEqualTo(OrderRequestStatus.SUCCESS);
 		assertThat(result.acceptedAt()).isEqualTo(NOW);
@@ -77,7 +76,7 @@ class PlaceStockOrderServiceTest {
 	private PlaceStockOrderCommand command() {
 		return new PlaceStockOrderCommand(Broker.TOSS, "1234567890", 1, StockMarket.KOSPI,
 			new Symbol("005930"), OrderSide.BUY, OrderType.LIMIT, BigDecimal.ONE,
-			BigDecimal.valueOf(70000), Currency.KRW, new ClientOrderId("order-001"));
+			BigDecimal.valueOf(70000), Currency.KRW);
 	}
 
 	private EventTrace trace() {

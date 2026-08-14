@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import kr.ai.tomas.account.domain.type.Market;
+import kr.ai.tomas.common.currency.Currency;
 import lombok.Builder;
 
 /** 실제 증권사 계좌와 가상 계좌의 자산 이력을 저장하는 명령 모음입니다. */
@@ -14,33 +15,30 @@ public final class ManageAccountCommand {
 
 	@Builder
 	public record RegisterBrokerage(
-		UUID accountId,
 		String broker,
 		String accountNumber,
 		String accountName,
 		BigDecimal registeredAmount,
-		String currency
+		Currency currency
 	) {
 	}
 
 	@Builder
 	public record RegisterTossBrokerage(
-		UUID accountId,
 		String accountNumber,
 		int accountSequence,
 		String accountName,
 		BigDecimal registeredAmount,
-		String currency
+		Currency currency
 	) {
 	}
 
 	@Builder
 	public record RegisterVirtual(
-		UUID accountId,
 		UUID brokerageAccountId,
 		String accountName,
 		BigDecimal registeredAmount,
-		String currency
+		Currency currency
 	) {
 	}
 
@@ -51,7 +49,7 @@ public final class ManageAccountCommand {
 		String symbol,
 		BigDecimal quantity,
 		BigDecimal averagePrice,
-		String currency
+		Currency currency
 	) {
 	}
 
@@ -66,7 +64,7 @@ public final class ManageAccountCommand {
 		BigDecimal quantity,
 		BigDecimal unitPrice,
 		BigDecimal amount,
-		String currency,
+		Currency currency,
 		Instant transactedAt
 	) {
 	}

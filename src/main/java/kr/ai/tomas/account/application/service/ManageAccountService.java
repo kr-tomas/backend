@@ -1,5 +1,7 @@
 package kr.ai.tomas.account.application.service;
 
+import java.util.UUID;
+
 import org.springframework.transaction.annotation.Transactional;
 
 import kr.ai.tomas.account.application.command.ManageAccountCommand;
@@ -16,18 +18,18 @@ public class ManageAccountService implements ManageAccountUseCase {
 	private final AccountPort accountPort;
 
 	@Override
-	public void registerBrokerage(final ManageAccountCommand.RegisterBrokerage command) {
-		accountPort.registerBrokerage(command);
+	public UUID registerBrokerage(final ManageAccountCommand.RegisterBrokerage command) {
+		return accountPort.registerBrokerage(command);
 	}
 
 	@Override
-	public void registerTossBrokerage(final ManageAccountCommand.RegisterTossBrokerage command) {
-		accountPort.registerTossBrokerage(command);
+	public UUID registerTossBrokerage(final ManageAccountCommand.RegisterTossBrokerage command) {
+		return accountPort.registerTossBrokerage(command);
 	}
 
 	@Override
-	public void registerVirtual(final ManageAccountCommand.RegisterVirtual command) {
-		accountPort.registerVirtual(command);
+	public UUID registerVirtual(final ManageAccountCommand.RegisterVirtual command) {
+		return accountPort.registerVirtual(command);
 	}
 
 	@Override

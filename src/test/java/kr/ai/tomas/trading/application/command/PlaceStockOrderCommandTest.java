@@ -10,7 +10,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
 import kr.ai.tomas.common.currency.Currency;
-import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
@@ -46,7 +45,7 @@ class PlaceStockOrderCommandTest {
 	@Test
 	void 필수값이나_수량이_올바르지_않으면_예외를_던진다() {
 		assertInvalid(() -> new PlaceStockOrderCommand(Broker.TOSS, " ", 0, null, null, null, null,
-			BigDecimal.ZERO, null, null, null));
+			BigDecimal.ZERO, null, null));
 	}
 
 	private PlaceStockOrderCommand limitOrder() {
@@ -60,7 +59,7 @@ class PlaceStockOrderCommandTest {
 		final Currency currency
 	) {
 		return new PlaceStockOrderCommand(Broker.TOSS, "1234567890", 1, market, new Symbol("005930"),
-			OrderSide.BUY, orderType, BigDecimal.ONE, price, currency, new ClientOrderId("order-001"));
+			OrderSide.BUY, orderType, BigDecimal.ONE, price, currency);
 	}
 
 	private void assertInvalid(final ThrowingCallable callable) {

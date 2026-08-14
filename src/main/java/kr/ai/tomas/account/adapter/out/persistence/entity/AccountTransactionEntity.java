@@ -11,7 +11,9 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import kr.ai.tomas.account.domain.type.Market;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
+import kr.ai.tomas.common.persistence.CompactUuid;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -44,8 +46,9 @@ public class AccountTransactionEntity extends AuditableEntity {
 	private BigDecimal unitPrice;
 	@Column(name = "amount", nullable = false, precision = 20, scale = 4)
 	private BigDecimal amount;
+	@Enumerated(EnumType.STRING)
 	@Column(name = "currency", nullable = false, length = 3)
-	private String currency;
+	private Currency currency;
 	@Column(name = "transacted_at", nullable = false)
 	private Instant transactedAt;
 
@@ -60,11 +63,11 @@ public class AccountTransactionEntity extends AuditableEntity {
 		final BigDecimal quantity,
 		final BigDecimal unitPrice,
 		final BigDecimal amount,
-		final String currency,
+		final Currency currency,
 		final Instant transactedAt
 	) {
-		this.transactionId = compact(transactionId);
-		this.accountId = compact(accountId);
+		this.transactionId = CompactUuid.compact(transactionId);
+		this.accountId = CompactUuid.compact(accountId);
 		this.accountNumber = accountNumber;
 		this.brokerTransactionId = brokerTransactionId;
 		this.transactionType = transactionType;
@@ -75,9 +78,5 @@ public class AccountTransactionEntity extends AuditableEntity {
 		this.amount = amount;
 		this.currency = currency;
 		this.transactedAt = transactedAt;
-	}
-
-	private String compact(final UUID id) {
-		return id.toString().replace("-", "");
 	}
 }

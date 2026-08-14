@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.trading.application.command.PlaceStockOrderCommand;
-import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.type.Broker;
 import kr.ai.tomas.trading.domain.type.OrderSide;
@@ -21,11 +20,10 @@ public record PlaceStockOrderRequest(
 	OrderType orderType,
 	BigDecimal quantity,
 	BigDecimal price,
-	Currency currency,
-	String requestId
+	Currency currency
 ) {
 	PlaceStockOrderCommand toCommand() {
 		return new PlaceStockOrderCommand(Broker.from(broker), accountNumber, accountSequenceNumber,
-			market, new Symbol(symbol), side, orderType, quantity, price, currency, new ClientOrderId(requestId));
+			market, new Symbol(symbol), side, orderType, quantity, price, currency);
 	}
 }

@@ -11,6 +11,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
 import kr.ai.tomas.trading.adapter.out.persistence.converter.SymbolConverter;
@@ -30,7 +31,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OrderHistoryEntity extends AuditableEntity {
 	@Id
-	@Column(name = "client_order_id", nullable = false, length = 64)
+	@Column(name = "client_order_id", nullable = false, length = 36)
 	private String clientOrderId;
 	@Convert(converter = UuidWithoutHyphenConverter.class)
 	@Column(name = "org_event_id", nullable = false, columnDefinition = "CHAR(32)")
@@ -58,8 +59,9 @@ public class OrderHistoryEntity extends AuditableEntity {
 	private BigDecimal quantity;
 	@Column(name = "price", precision = 20, scale = 4)
 	private BigDecimal price;
+	@Enumerated(EnumType.STRING)
 	@Column(name = "currency", nullable = false, length = 3)
-	private String currency;
+	private Currency currency;
 	@Enumerated(EnumType.STRING)
 	@Column(name = "status", nullable = false, length = 10)
 	private OrderRequestStatus status;
@@ -84,7 +86,7 @@ public class OrderHistoryEntity extends AuditableEntity {
 		final OrderType orderType,
 		final BigDecimal quantity,
 		final BigDecimal price,
-		final String currency
+		final Currency currency
 	) {
 		this.clientOrderId = clientOrderId;
 		this.originalEventId = originalEventId;

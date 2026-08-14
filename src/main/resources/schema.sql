@@ -152,7 +152,6 @@ CREATE TABLE IF NOT EXISTS ACCT.toss_brokerage_account (
 );
 
 CREATE TABLE IF NOT EXISTS ACCT.account_holding (
-    holding_id CHAR(32) PRIMARY KEY,
     account_id CHAR(32) NOT NULL,
     market VARCHAR(10) NOT NULL,
     symbol VARCHAR(6) NOT NULL,
@@ -161,9 +160,9 @@ CREATE TABLE IF NOT EXISTS ACCT.account_holding (
     currency VARCHAR(3) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (account_id, market, symbol),
     CONSTRAINT fk_account_holding_account
-        FOREIGN KEY (account_id) REFERENCES ACCT.account (account_id),
-    CONSTRAINT uq_account_holding_symbol UNIQUE (account_id, market, symbol)
+        FOREIGN KEY (account_id) REFERENCES ACCT.account (account_id)
 );
 
 CREATE TABLE IF NOT EXISTS ACCT.account_transaction (
@@ -192,7 +191,7 @@ CREATE INDEX IF NOT EXISTS ACCT.idx_account_transaction_account_date
     ON ACCT.account_transaction (account_id, transacted_at);
 
 CREATE TABLE IF NOT EXISTS TRAD.order_history (
-    client_order_id VARCHAR(64) PRIMARY KEY,
+    client_order_id VARCHAR(36) PRIMARY KEY,
     org_event_id CHAR(32) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,

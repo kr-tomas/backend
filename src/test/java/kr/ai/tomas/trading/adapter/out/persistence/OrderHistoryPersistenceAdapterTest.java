@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderHistoryEntity;
 import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderHistoryJpaRepository;
 import kr.ai.tomas.trading.application.command.RecordOrderHistoryCommand;
@@ -41,7 +42,7 @@ class OrderHistoryPersistenceAdapterTest {
 		/* then */
 		final ArgumentCaptor<OrderHistoryEntity> captor = ArgumentCaptor.forClass(OrderHistoryEntity.class);
 		verify(repository).saveAndFlush(captor.capture());
-		assertThat(captor.getValue().getClientOrderId()).isEqualTo("order-0001");
+		assertThat(captor.getValue().getClientOrderId()).isEqualTo(CLIENT_ORDER_ID.value());
 		assertThat(captor.getValue().getStatus()).isEqualTo(OrderRequestStatus.READY);
 	}
 
@@ -65,7 +66,7 @@ class OrderHistoryPersistenceAdapterTest {
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 		final OrderHistoryEntity ready = readyEntity();
-		when(repository.findById("order-0001")).thenReturn(Optional.of(ready));
+		when(repository.findById(CLIENT_ORDER_ID.value())).thenReturn(Optional.of(ready));
 
 		/* when */
 		adapter.complete(completeCommand(OrderRequestStatus.SUCCESS, "broker-order-1", null));
@@ -82,7 +83,7 @@ class OrderHistoryPersistenceAdapterTest {
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 		final OrderHistoryEntity ready = readyEntity();
-		when(repository.findById("order-0001")).thenReturn(Optional.of(ready));
+		when(repository.findById(CLIENT_ORDER_ID.value())).thenReturn(Optional.of(ready));
 
 		/* when */
 		adapter.complete(completeCommand(OrderRequestStatus.FAILED, null, "BROK00030"));
@@ -98,7 +99,7 @@ class OrderHistoryPersistenceAdapterTest {
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 		final OrderHistoryEntity ready = readyEntity();
-		when(repository.findById("order-0001")).thenReturn(Optional.of(ready));
+		when(repository.findById(CLIENT_ORDER_ID.value())).thenReturn(Optional.of(ready));
 
 		/* when, then */
 		assertThatThrownBy(() -> adapter.complete(completeCommand(OrderRequestStatus.READY, null, null)))
@@ -112,7 +113,7 @@ class OrderHistoryPersistenceAdapterTest {
 		/* given */
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
-		when(repository.findById("order-0001")).thenReturn(Optional.empty());
+		when(repository.findById(CLIENT_ORDER_ID.value())).thenReturn(Optional.empty());
 
 		/* when, then */
 		assertThatThrownBy(() -> adapter.complete(completeCommand(OrderRequestStatus.SUCCESS, "broker-order-1", null)))
@@ -135,7 +136,7 @@ class OrderHistoryPersistenceAdapterTest {
 			.orderType(OrderType.LIMIT)
 			.quantity(BigDecimal.TEN)
 			.price(BigDecimal.valueOf(70000))
-			.currency("KRW")
+			.currency(Currency.KRW)
 			.build();
 	}
 
@@ -155,7 +156,7 @@ class OrderHistoryPersistenceAdapterTest {
 
 	private OrderHistoryEntity readyEntity() {
 		return OrderHistoryEntity.builder()
-			.clientOrderId("order-0001")
+			.clientOrderId(CLIENT_ORDER_ID.value())
 			.originalEventId(ORG_EVENT_ID)
 			.transactionDate("20260814")
 			.transactionTime("01164619")
@@ -167,7 +168,7 @@ class OrderHistoryPersistenceAdapterTest {
 			.orderType(OrderType.LIMIT)
 			.quantity(BigDecimal.TEN)
 			.price(BigDecimal.valueOf(70000))
-			.currency("KRW")
+			.currency(Currency.KRW)
 			.build();
 	}
 }

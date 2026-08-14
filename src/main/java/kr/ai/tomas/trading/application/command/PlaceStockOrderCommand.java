@@ -3,7 +3,6 @@ package kr.ai.tomas.trading.application.command;
 import java.math.BigDecimal;
 
 import kr.ai.tomas.common.currency.Currency;
-import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
@@ -23,8 +22,7 @@ public record PlaceStockOrderCommand(
 	OrderType orderType,
 	BigDecimal quantity,
 	BigDecimal price,
-	Currency currency,
-	ClientOrderId clientOrderId
+	Currency currency
 ) {
 	public PlaceStockOrderCommand {
 		if (broker == null || accountNumber == null || accountNumber.isBlank() || accountNumber.length() > 20

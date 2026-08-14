@@ -2,6 +2,8 @@ package kr.ai.tomas.trading.domain;
 
 import static org.assertj.core.api.Assertions.*;
 
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -9,8 +11,21 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
+import kr.ai.tomas.trading.domain.type.Broker;
 
 class ClientOrderIdTest {
+	@Test
+	void 증권사코드와_원거래이벤트ID로_멱등키를_생성한다() {
+		/* given */
+		final UUID orgEventId = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+
+		/* when */
+		final ClientOrderId clientOrderId = ClientOrderId.of(Broker.TOSS, orgEventId);
+
+		/* then */
+		assertThat(clientOrderId.value()).isEqualTo("TOSS" + "a".repeat(32));
+	}
+
 	@Test
 	void 허용된_문자로만_구성되면_생성된다() {
 		/* given */

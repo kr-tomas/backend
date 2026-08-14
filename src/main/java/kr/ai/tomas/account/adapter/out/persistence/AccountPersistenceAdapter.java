@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import kr.ai.tomas.account.adapter.out.persistence.entity.AccountEntity;
 import kr.ai.tomas.account.adapter.out.persistence.entity.AccountHoldingEntity;
+import kr.ai.tomas.account.adapter.out.persistence.entity.AccountHoldingId;
 import kr.ai.tomas.account.adapter.out.persistence.entity.AccountTransactionEntity;
 import kr.ai.tomas.account.adapter.out.persistence.entity.TossBrokerageAccountEntity;
 import kr.ai.tomas.account.adapter.out.persistence.repository.AccountHoldingJpaRepository;
@@ -18,6 +19,7 @@ import kr.ai.tomas.account.domain.exception.AccountException;
 import kr.ai.tomas.account.domain.type.AccountType;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.common.persistence.CompactUuid;
 import lombok.RequiredArgsConstructor;
 
 /** 실제 증권사 계좌와 가상 계좌의 자산 이력을 ACCT 스키마에 저장합니다. */
@@ -30,21 +32,24 @@ public class AccountPersistenceAdapter implements AccountPort {
 	private final TossBrokerageAccountJpaRepository tossAccountRepository;
 
 	@Override
-	public void registerBrokerage(final ManageAccountCommand.RegisterBrokerage command) {
+	public UUID registerBrokerage(final ManageAccountCommand.RegisterBrokerage command) {
+		final UUID accountId = UUID.randomUUID();
 		accountRepository.saveAndFlush(AccountEntity.brokerage(
-			command.accountId(),
+			accountId,
 			command.broker(),
 			command.accountNumber(),
 			command.accountName(),
 			command.registeredAmount(),
 			command.currency()
 		));
+		return accountId;
 	}
 
 	@Override
-	public void registerTossBrokerage(final ManageAccountCommand.RegisterTossBrokerage command) {
+	public UUID registerTossBrokerage(final ManageAccountCommand.RegisterTossBrokerage command) {
+		final UUID accountId = UUID.randomUUID();
 		accountRepository.saveAndFlush(AccountEntity.brokerage(
-			command.accountId(),
+			accountId,
 			"TOSS",
 			command.accountNumber(),
 			command.accountName(),
@@ -52,31 +57,35 @@ public class AccountPersistenceAdapter implements AccountPort {
 			command.currency()
 		));
 		tossAccountRepository.save(new TossBrokerageAccountEntity(
-			compact(command.accountId()), command.accountSequence()));
+			CompactUuid.compact(accountId), command.accountSequence()));
+		return accountId;
 	}
 
 	@Override
-	public void registerVirtual(final ManageAccountCommand.RegisterVirtual command) {
+	public UUID registerVirtual(final ManageAccountCommand.RegisterVirtual command) {
 		final AccountEntity brokerageAccount = findAccount(command.brokerageAccountId());
 		if (brokerageAccount.getAccountType() != AccountType.BROKERAGE) {
 			throw new AccountException(BROKERAGE_ACCOUNT_REQUIRED);
 		}
+		final UUID accountId = UUID.randomUUID();
 		accountRepository.save(AccountEntity.virtual(
-			command.accountId(),
+			accountId,
 			command.brokerageAccountId(),
 			command.accountName(),
 			command.registeredAmount(),
 			command.currency()
 		));
+		return accountId;
 	}
 
 	@Override
 	public void saveHolding(final ManageAccountCommand.SaveHolding command) {
 		findAccount(command.accountId());
-		final AccountHoldingEntity holding = holdingRepository
-			.findByAccountIdAndMarketAndSymbol(compact(command.accountId()), command.market(), command.symbol())
+		final AccountHoldingId holdingId = new AccountHoldingId(
+			CompactUuid.compact(command.accountId()), command.market(), command.symbol());
+		final AccountHoldingEntity holding = holdingRepository.findById(holdingId)
 			.orElseGet(() -> new AccountHoldingEntity(
-				UUID.randomUUID(), command.accountId(), command.market(), command.symbol(),
+				command.accountId(), command.market(), command.symbol(),
 				command.quantity(), command.averagePrice(), command.currency()
 			));
 		holding.update(command.quantity(), command.averagePrice(), command.currency());
@@ -88,7 +97,7 @@ public class AccountPersistenceAdapter implements AccountPort {
 		final AccountEntity account = findAccount(command.accountId());
 		final AccountEntity brokerageAccount = account.getAccountType() == AccountType.BROKERAGE
 			? account
-			: findAccount(UUID.fromString(hyphenate(account.getBrokerageAccountId())));
+			: findAccount(CompactUuid.hyphenate(account.getBrokerageAccountId()));
 		transactionRepository.saveAndFlush(new AccountTransactionEntity(
 			command.transactionId(), command.accountId(), brokerageAccount.getAccountNumber(),
 			command.brokerTransactionId(), command.transactionType(), command.market(), command.symbol(),
@@ -97,16 +106,7 @@ public class AccountPersistenceAdapter implements AccountPort {
 	}
 
 	private AccountEntity findAccount(final UUID accountId) {
-		return accountRepository.findById(compact(accountId))
+		return accountRepository.findById(CompactUuid.compact(accountId))
 			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
-	}
-
-	private String compact(final UUID id) {
-		return id.toString().replace("-", "");
-	}
-
-	private String hyphenate(final String id) {
-		return "%s-%s-%s-%s-%s".formatted(
-			id.substring(0, 8), id.substring(8, 12), id.substring(12, 16), id.substring(16, 20), id.substring(20));
 	}
 }

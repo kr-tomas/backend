@@ -10,7 +10,9 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import kr.ai.tomas.account.domain.type.AccountType;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
+import kr.ai.tomas.common.persistence.CompactUuid;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -37,8 +39,9 @@ public class AccountEntity extends AuditableEntity {
 	private String accountName;
 	@Column(name = "registered_amount", nullable = false, precision = 20, scale = 4)
 	private BigDecimal registeredAmount;
+	@Enumerated(EnumType.STRING)
 	@Column(name = "currency", nullable = false, length = 3)
-	private String currency;
+	private Currency currency;
 
 	public static AccountEntity brokerage(
 		final UUID accountId,
@@ -46,7 +49,7 @@ public class AccountEntity extends AuditableEntity {
 		final String accountNumber,
 		final String accountName,
 		final BigDecimal registeredAmount,
-		final String currency
+		final Currency currency
 	) {
 		return new AccountEntity(accountId, null, AccountType.BROKERAGE, broker, accountNumber,
 			accountName, registeredAmount, currency);
@@ -57,7 +60,7 @@ public class AccountEntity extends AuditableEntity {
 		final UUID brokerageAccountId,
 		final String accountName,
 		final BigDecimal registeredAmount,
-		final String currency
+		final Currency currency
 	) {
 		return new AccountEntity(accountId, brokerageAccountId, AccountType.VIRTUAL, null, null,
 			accountName, registeredAmount, currency);
@@ -71,19 +74,15 @@ public class AccountEntity extends AuditableEntity {
 		final String accountNumber,
 		final String accountName,
 		final BigDecimal registeredAmount,
-		final String currency
+		final Currency currency
 	) {
-		this.accountId = compact(accountId);
-		this.brokerageAccountId = compact(brokerageAccountId);
+		this.accountId = CompactUuid.compact(accountId);
+		this.brokerageAccountId = CompactUuid.compact(brokerageAccountId);
 		this.accountType = accountType;
 		this.broker = broker;
 		this.accountNumber = accountNumber;
 		this.accountName = accountName;
 		this.registeredAmount = registeredAmount;
 		this.currency = currency;
-	}
-
-	private static String compact(final UUID id) {
-		return id == null ? null : id.toString().replace("-", "");
 	}
 }
