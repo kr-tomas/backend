@@ -105,13 +105,19 @@ public final class MarkdownText implements MarkdownInline {
 	private static String requireUrl(final String url) {
 		try {
 			final URI uri = new URI(url);
-			if (!uri.isAbsolute() || !URL_SCHEMES.contains(uri.getScheme().toLowerCase()) || uri.getHost() == null) {
+			if (hasInvalidUrl(uri)) {
 				throw new ReportingException(INVALID_MARKDOWN_LINK);
 			}
 			return uri.toASCIIString().replace("(", "%28").replace(")", "%29");
 		} catch (final URISyntaxException | NullPointerException exception) {
 			throw new ReportingException(INVALID_MARKDOWN_LINK, exception);
 		}
+	}
+
+	private static boolean hasInvalidUrl(final URI uri) {
+		return !uri.isAbsolute()
+			|| !URL_SCHEMES.contains(uri.getScheme().toLowerCase())
+			|| uri.getHost() == null;
 	}
 
 	private static String escape(final String value) {

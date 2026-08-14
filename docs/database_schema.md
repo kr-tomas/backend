@@ -1,0 +1,182 @@
+# 데이터베이스 테이블 명세
+
+`src/main/resources/schema.sql`을 기준으로 TOMAS가 직접 관리하는 테이블을 설명한다. Java의 UUID는 데이터베이스에 하이픈 없는 소문자 `CHAR(32)`로 저장한다.
+
+## 스키마 관계
+
+- `EVLG`: 이벤트와 메서드 실행 로그
+- `EMAL`: 이메일 발송 이력
+- `ACCT`: 실제 증권사 계좌, 가상 계좌, 보유 주식, 거래 내역
+- `TRAD`: 주문 요청과 처리 결과 이력
+
+## `EVLG.org_event_log`
+
+원거래 이벤트의 최초 진입 정보를 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `org_event_id` | `CHAR(32)` | Y | 원거래 UUID |
+| `tr_dt` | `CHAR(8)` | Y | 거래 일자 `yyyyMMdd` |
+| `tr_tm` | `CHAR(8)` | Y | 거래 시각 |
+| `service_code` | `CHAR(4)` | Y | 최초 요청을 소유한 서비스 코드 |
+| `sequence_number` | `CHAR(2)` | Y | 원거래 순번. 항상 `00` |
+
+- PK: `org_event_id`, `tr_dt`, `tr_tm`
+
+## `EVLG.trz_event_log`
+
+원거래에서 발생한 후속 이벤트를 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `org_event_id`, `org_tr_dt`, `org_tr_tm` | `CHAR` | Y | 원거래 식별자와 일시 |
+| `trz_event_id`, `trz_tr_dt`, `trz_tr_tm` | `CHAR` | Y | 후속 거래 식별자와 일시 |
+| `trz_service_code` | `CHAR(4)` | Y | 후속 이벤트 발행 서비스 |
+| `sequence_number` | `CHAR(2)` | Y | 후속 이벤트 순번. `00` 불가 |
+| `handler_service_code` | `CHAR(4)` | Y | 이벤트 처리 서비스 |
+| `event_name` | `VARCHAR(150)` | Y | 이벤트 클래스명 |
+| `started_at` | `TIMESTAMP WITH TIME ZONE` | Y | 처리 시작 시각 |
+
+## `EVLG.trz_method_log`
+
+후속 이벤트 처리 중 실행된 메서드와 소요 시간을 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `trz_event_id`, `trz_tr_dt`, `trz_tr_tm`, `sequence_number` | `CHAR` | Y | 후속 거래 식별자 |
+| `method_sequence_number` | `CHAR(2)` | Y | 메서드 실행 순번 `01`~`99` |
+| `service_code` | `CHAR(4)` | Y | 실행 서비스 코드 |
+| `method_signature` | `VARCHAR(500)` | Y | 실행 메서드 시그니처 |
+| `span_id`, `parent_span_id` | `CHAR(32)` | 조건부 | 호출 추적 식별자 |
+| `retry_attempt` | `INTEGER` | Y | 재시도 횟수 |
+| `execution_status` | `VARCHAR(10)` | Y | `SUCCESS`, `FAILED` |
+| `started_at`, `completed_at` | `TIMESTAMP WITH TIME ZONE` | Y | 시작·완료 시각 |
+| `elapsed_ms` | `BIGINT` | Y | 실행 시간(ms) |
+
+## `EVLG.error_trz_log`
+
+실패한 메서드 실행의 예외 상세를 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| 거래·메서드 식별 컬럼 | `CHAR` | Y | `trz_method_log` FK |
+| `error_code` | `CHAR(9)` | Y | 프로젝트 오류 코드 |
+| `exception_type` | `VARCHAR(255)` | Y | 예외 클래스명 |
+| `error_message` | `VARCHAR(2000)` | N | 예외 메시지 |
+| `stack_trace` | `CLOB` | Y | 스택 트레이스 |
+
+## `EMAL.email_delivery_history`
+
+이메일 발송 준비와 최종 결과를 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `org_event_id`, `tr_dt`, `tr_tm` | `CHAR` | Y | 원거래 식별자와 일시 |
+| `delivery_status` | `VARCHAR(10)` | Y | `PREPARING`, `SUCCESS`, `FAILED` |
+| `error_code` | `CHAR(9)` | N | 발송 실패 코드 |
+| `masked_local_part` | `VARCHAR(64)` | Y | 마스킹된 이메일 로컬 파트 |
+| `email_domain` | `VARCHAR(253)` | Y | 이메일 도메인 |
+| `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 발송 완료 시각 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
+## `ACCT.account`
+
+증권사에 실제 등록된 계좌와 이를 논리적으로 분리한 가상 계좌를 함께 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `account_id` | `CHAR(32)` | Y | 시스템 계좌 UUID |
+| `brokerage_account_id` | `CHAR(32)` | 조건부 | 가상 계좌가 참조하는 실제 계좌 ID |
+| `account_type` | `VARCHAR(10)` | Y | `BROKERAGE` 또는 `VIRTUAL` |
+| `broker` | `VARCHAR(20)` | 조건부 | 실제 계좌의 증권사 코드 |
+| `account_number` | `VARCHAR(20)` | 조건부 | 실제 증권사 계좌번호. 최대 20자 |
+| `account_name` | `VARCHAR(100)` | Y | 계좌 표시명 또는 가상 계좌명 |
+| `registered_amount` | `NUMERIC(20,4)` | Y | 시스템에 등록한 금액. 실제 잔액과 다를 수 있음 |
+| `currency` | `VARCHAR(3)` | Y | ISO 통화 코드 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
+- `BROKERAGE`: `broker`, `account_number` 필수. `brokerage_account_id`는 `NULL`.
+- `VIRTUAL`: `brokerage_account_id` 필수. `broker`, `account_number`는 `NULL`.
+- 실제 증권사 계좌는 `broker`, `account_number` 조합으로 유일하다.
+- 가상 계좌는 다른 가상 계좌를 상위 계좌로 사용할 수 없다. 애플리케이션에서 검증한다.
+
+## `ACCT.toss_brokerage_account`
+
+토스증권 실제 계좌에만 필요한 계좌 일련번호를 저장한다. 다른 증권사의 전용 필드는 실제 요구사항을 확인한 뒤 별도 상세 테이블로 추가한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `account_id` | `CHAR(32)` | Y | `ACCT.account`의 토스증권 실제 계좌 ID |
+| `account_sequence` | `INTEGER` | Y | 토스증권 API의 `accountSeq`. 1 이상의 계좌 일련번호 |
+
+- PK/FK: `account_id`
+- `account_sequence`는 유일하다.
+
+## `ACCT.account_holding`
+
+실제 또는 가상 계좌 단위의 현재 보유 주식을 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `account_id` | `CHAR(32)` | Y | 보유 주식을 소유한 계좌 ID |
+| `market` | `VARCHAR(10)` | Y | `Market` enum 값 |
+| `symbol` | `VARCHAR(6)` | Y | 종목 심볼. 최대 6자 |
+| `quantity` | `NUMERIC(20,4)` | Y | 보유 수량 |
+| `average_price` | `NUMERIC(20,4)` | Y | 평균 매수가 |
+| `currency` | `VARCHAR(3)` | Y | 가격 통화 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
+- PK는 계좌·마켓·심볼 조합이다.
+- 마켓 값: `KOSPI`, `KOSDAQ`, `NYSE`, `NASDAQ`, `AMEX`, `KR_ETC`, `US_ETC`.
+
+## `ACCT.account_transaction`
+
+실제 또는 가상 계좌에서 발생한 거래를 저장한다. 가상 계좌 거래라도 증권사 확인에 필요한 실제 계좌번호를 `account_number`에 함께 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `transaction_id` | `CHAR(32)` | Y | 거래 UUID |
+| `account_id` | `CHAR(32)` | Y | 거래를 귀속할 실제 또는 가상 계좌 ID |
+| `account_number` | `VARCHAR(20)` | Y | 증권사에 등록된 실제 계좌번호 |
+| `broker_transaction_id` | `VARCHAR(100)` | N | 증권사가 발급한 거래 식별자 |
+| `transaction_type` | `VARCHAR(30)` | Y | 거래 종류. 입출금·매수·매도 등 |
+| `market` | `VARCHAR(10)` | N | 주식 거래의 `Market` enum 값 |
+| `symbol` | `VARCHAR(6)` | N | 주식 거래 종목 심볼 |
+| `quantity` | `NUMERIC(20,4)` | N | 거래 수량 |
+| `unit_price` | `NUMERIC(20,4)` | N | 단가 |
+| `amount` | `NUMERIC(20,4)` | Y | 총 거래 금액 |
+| `currency` | `VARCHAR(3)` | Y | 거래 통화 |
+| `transacted_at` | `TIMESTAMP WITH TIME ZONE` | Y | 거래 발생 시각 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
+## `TRAD.order_history`
+
+증권사 주문 요청과 처리 결과를 저장한다. 주문 결과가 불확실한 경우에도 동일 `client_order_id`로 재주문하지 않고 이 테이블과 주문 조회 API를 통해 상태를 확인한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `client_order_id` | `VARCHAR(36)` | Y | 서버가 생성한 주문 멱등키이자 PK |
+| `org_event_id` | `CHAR(32)` | Y | 주문을 시작한 원거래 UUID |
+| `tr_dt`, `tr_tm` | `CHAR(8)` | Y | 주문 요청 일자와 시각 |
+| `broker` | `VARCHAR(20)` | Y | 주문을 전달한 증권사 코드 |
+| `account_number` | `VARCHAR(20)` | Y | 증권사에 등록된 실제 계좌번호 |
+| `market` | `VARCHAR(10)` | Y | `StockMarket` enum 값 |
+| `symbol` | `VARCHAR(6)` | Y | `Symbol` 값 객체. 종목 심볼 |
+| `side` | `VARCHAR(10)` | Y | `OrderSide`: `BUY` 매수, `SELL` 매도 |
+| `order_type` | `VARCHAR(10)` | Y | `OrderType`: `LIMIT` 지정가, `MARKET` 시장가 |
+| `quantity` | `NUMERIC(20,4)` | Y | 주문 수량 |
+| `price` | `NUMERIC(20,4)` | N | 주문 가격. 시장가 주문은 `NULL` 가능 |
+| `currency` | `VARCHAR(3)` | Y | 주문 통화 |
+| `status` | `VARCHAR(10)` | Y | 요청 처리 상태: `READY`, `SUCCESS`, `FAILED` |
+| `broker_order_id` | `VARCHAR(50)` | N | 증권사가 발급한 주문 ID |
+| `error_code` | `CHAR(9)` | N | 주문 실패 코드 |
+| `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 주문 요청 처리 완료 시각 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
+`side`는 체결 상태가 아니라 매수/매도 방향이며 `OrderSide` enum으로 관리한다.
+
+## 변경 규칙
+
+- 테이블 변경은 `src/main/resources/schema.sql`, JPA Entity, 이 문서를 함께 수정한다.
+- enum 값 변경 시 Java enum과 데이터베이스 `CHECK` 제약을 함께 수정한다.
+- 전체 계좌번호는 로그에 남기지 않는다. 이력 테이블 저장은 업무상 추적이 필요한 경우로 제한한다.

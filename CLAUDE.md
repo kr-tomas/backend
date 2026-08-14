@@ -32,7 +32,7 @@ SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
 ./gradlew build
 ```
 
-- 별도의 lint/formatter 플러그인은 없다. 스타일은 `docs/Convetion.md`(네이버 Java 컨벤션 기반, 탭 들여쓰기)를 따른다.
+- 별도의 lint/formatter 플러그인은 없다. 스타일은 `docs/convetion.md`(네이버 Java 컨벤션 기반, 탭 들여쓰기)를 따른다.
 - JaCoCo 라인 커버리지 기준은 **100%** 이며 미달 시 빌드가 실패한다. 제외 패턴은 `build.gradle`의 `jacocoExcludePatterns` 참고 (Config, Request/Response, Dto, Command, Result, Exception, ErrorCode, annotation, logging 등).
 - HTML 리포트: `build/reports/jacoco/test/html/index.html`
 - `TomasApplicationTests`가 Modulith 경계 검증(`modules.verify()`)과 `docs/spring-modulith` 문서 생성을 수행한다. 모듈 경계를 어기면 이 테스트가 실패한다.
@@ -105,7 +105,7 @@ CreatePortfolioReportService → PortfolioDataRequestedEvent
 
 ## 코드 컨벤션 요약
 
-`docs/Convetion.md`가 정본이며, 자주 걸리는 항목은 다음과 같다.
+`docs/convetion.md`가 정본이며, 자주 걸리는 항목은 다음과 같다.
 
 - 직접 선언하는 모든 함수에 JavaDoc을 작성한다. 모듈 간 이벤트 클래스에는 송신/수신 서비스를 `{@code 모듈명 - 컴포넌트명}` 텍스트로 명시한다(다른 모듈에 `{@link}` 컴파일 의존성을 만들지 않는다).
 - 함수는 주석·빈 줄 제외 최대 30줄, 조건문/반복문 깊이는 1 depth 이하, 직접 매개변수는 최대 2개(초과 시 Command/Request/Criteria 등 Parameter Object로 묶는다).
@@ -133,7 +133,7 @@ CreatePortfolioReportService → PortfolioDataRequestedEvent
 
 - `AGENTS.md`, `.ai/README.md`, `.ai/memory.md` — AI Agent 공용 규칙과 공유 메모리 (작업 전 필독)
 - `docs/adr/` — 아키텍처 결정 기록 (0001 모듈형 헥사고날, 0002 모듈 통신·외부 연동, 0003 Port/Adapter 경계 및 명명 규칙, 0004 Persistence, 0005 EDA, 0006 Infrastructure 경계)
-- `docs/Convetion.md` — 코드 컨벤션 정본
+- `docs/convetion.md` — 코드 컨벤션 정본
 - `docs/event_process.md` — 이벤트 추적/재시도/로그 구조
 - `docs/test/` — 테스트·TDD 가이드, JaCoCo 가이드
 - 패키지별 `README.md` (`common/annotation`, `common/event`, `common/retry`, `common/time`, `reporting/markdown`)

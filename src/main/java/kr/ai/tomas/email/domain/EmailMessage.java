@@ -40,14 +40,7 @@ public record EmailMessage(
 	 * @throws EmailException 수신자, 제목 또는 본문이 비어 있는 경우
 	 */
 	public EmailMessage {
-		if (recipients == null
-			|| recipients.isEmpty()
-			|| recipients.stream().anyMatch(Objects::isNull)
-			|| subject == null
-			|| subject.isBlank()
-			|| body == null
-			|| body.isBlank()
-		) {
+		if (hasInvalidMessage(recipients, subject, body)) {
 			throw new EmailException(EMAIL_MESSAGE_INVALID);
 		}
 		if (attachments != null && attachments.stream().anyMatch(Objects::isNull)) {
@@ -65,5 +58,21 @@ public record EmailMessage(
 		}
 		subject = subject.strip();
 		attachments = attachments == null ? List.of() : List.copyOf(attachments);
+	}
+
+	private static boolean hasInvalidMessage(
+		final List<EmailAddress> recipients,
+		final String subject,
+		final String body
+	) {
+		return hasInvalidRecipients(recipients)
+			|| subject == null
+			|| subject.isBlank()
+			|| body == null
+			|| body.isBlank();
+	}
+
+	private static boolean hasInvalidRecipients(final List<EmailAddress> recipients) {
+		return recipients == null || recipients.isEmpty() || recipients.stream().anyMatch(Objects::isNull);
 	}
 }

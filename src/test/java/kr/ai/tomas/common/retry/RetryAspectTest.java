@@ -156,6 +156,16 @@ class RetryAspectTest {
 	}
 
 	@Test
+	void 최대_지연시간이_초기_지연시간보다_작으면_허용하지_않는다() {
+		final ProceedingJoinPoint joinPoint = joinPoint(String.class);
+
+		assertThatThrownBy(() -> aspect(delay -> { }).retry(joinPoint,
+			retry(new RetrySettings(1, 0, 2_000, 1.0, 1_000, RetryExecutionMode.SYNC))))
+			.isInstanceOf(RetryException.class)
+			.hasFieldOrPropertyWithValue("code", "RETR00001");
+	}
+
+	@Test
 	void 재시도_대기_인터럽트는_스레드_상태를_보존한다() throws Throwable {
 		final ProceedingJoinPoint joinPoint = joinPoint(String.class);
 		when(joinPoint.proceed()).thenThrow(serverError());

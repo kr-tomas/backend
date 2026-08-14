@@ -131,19 +131,42 @@ public class RetryAspect {
 
 	/** 어노테이션의 횟수와 지연 설정을 검증합니다. */
 	private void validate(final RetryableOperation retry) {
-		final boolean unlimited = retry.retryCount() == RetryableOperation.UNLIMITED;
-		if (retry.retryCount() < RetryableOperation.UNLIMITED
-			|| (unlimited && retry.mode() != RetryExecutionMode.ASYNC)
-			|| retry.immediateRetryCount() < 0
-			|| (!unlimited && retry.immediateRetryCount() > retry.retryCount())
-			|| retry.initialDelayMillis() < 0
-			|| retry.delayMultiplier() < 1.0
-			|| retry.maxDelayMillis() < retry.initialDelayMillis()
-			|| (!retry.retryOnAnyException()
-				&& retry.retryableStatusCodes().length == 0
-				&& retry.retryableExceptions().length == 0)) {
+		if (hasInvalidRetryConfiguration(retry)) {
 			throw new RetryException(RETRY_CONFIGURATION_INVALID);
 		}
+	}
+
+	private boolean hasInvalidRetryConfiguration(final RetryableOperation retry) {
+		return hasInvalidRetryCount(retry)
+			|| hasInvalidImmediateRetryCount(retry)
+			|| hasInvalidDelay(retry)
+			|| hasNoRetryTarget(retry);
+	}
+
+	private boolean hasInvalidRetryCount(final RetryableOperation retry) {
+		return retry.retryCount() < RetryableOperation.UNLIMITED
+			|| (isUnlimited(retry) && retry.mode() != RetryExecutionMode.ASYNC);
+	}
+
+	private boolean hasInvalidImmediateRetryCount(final RetryableOperation retry) {
+		return retry.immediateRetryCount() < 0
+			|| (!isUnlimited(retry) && retry.immediateRetryCount() > retry.retryCount());
+	}
+
+	private boolean hasInvalidDelay(final RetryableOperation retry) {
+		return retry.initialDelayMillis() < 0
+			|| retry.delayMultiplier() < 1.0
+			|| retry.maxDelayMillis() < retry.initialDelayMillis();
+	}
+
+	private boolean hasNoRetryTarget(final RetryableOperation retry) {
+		return !retry.retryOnAnyException()
+			&& retry.retryableStatusCodes().length == 0
+			&& retry.retryableExceptions().length == 0;
+	}
+
+	private boolean isUnlimited(final RetryableOperation retry) {
+		return retry.retryCount() == RetryableOperation.UNLIMITED;
 	}
 
 	/** 비동기 재시도 함수가 CompletableFuture 반환 계약을 지키는지 검증합니다. */

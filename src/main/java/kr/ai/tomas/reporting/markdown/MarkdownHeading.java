@@ -10,11 +10,15 @@ public final class MarkdownHeading implements MarkdownElement {
 	private final String text;
 
 	private MarkdownHeading(final int level, final String text) {
-		if (level < 1 || level > 6 || text == null || text.isBlank()) {
+		if (hasInvalidHeading(level, text)) {
 			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
 		}
 		this.level = level;
 		this.text = text;
+	}
+
+	private static boolean hasInvalidHeading(final int level, final String text) {
+		return level < 1 || level > 6 || text == null || text.isBlank();
 	}
 
 	public static MarkdownHeading of(final int level, final String text) {

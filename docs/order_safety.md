@@ -1,0 +1,45 @@
+# 토스증권 주문 실행 안전장치
+
+주문 API는 실거래이고 Sandbox 환경이 없다. 실제 주문을 호출하는 코드(#14, #15, #16)를 작성하기 전에, 조회 API와 다른 안전장치를 먼저 구축한다(#25).
+
+## 환경별 주문 실행
+
+- 운영 환경의 `OrderExecutionGuard`는 `broker.order.enabled`가 `true`일 때만 실제 주문을 실행한다.
+- `local`, `dev`에서는 `@NonProductionProfile`의 `NonProductionOrderExecutionGuard`가 실제 증권사 API를 호출하지 않는다.
+- 비운영 주문은 호출자가 제공한 모의 성공 응답을 99% 확률로 반환하고, 1% 확률로 `ORDER_SIMULATION_FAILED`를 발생시킨다.
+- 주문 기능은 `OrderExecutionGuard.execute(actualOrder, simulatedSuccess)`를 통해서만 주문을 실행한다.
+
+## clientOrderId 멱등성
+
+- 서버가 `ClientOrderIdGenerator`로 생성한다. 증권사 코드(4자) + 생성 시각(`yyyyMMddHHmmss`, 14자) + 밀리초(3자) + Base36 노드 ID(2자) + Base36 시퀀스(4자) + SecureRandom Base36 난수(9자) = 36자다. `app.node-id`를 지정하지 않으면 `HOSTNAME` 환경변수의 해시를 사용한다.
+- 중복 방지는 `TRAD.order_history.client_order_id`를 단일 기본키로 두고, 저장 시 DB 유니크 제약 위반(`DataIntegrityViolationException`)을 `DUPLICATE_ORDER_REQUEST`로 변환하는 방식으로 구현한다.
+- 별도의 분산 락이나 메모리 캐시가 필요 없다 — DB 트랜잭션 수준에서 원자성이 보장되므로 애플리케이션 재시작 이후에도, 동시 요청 사이에서도 동일하게 동작한다.
+
+## 주문 전용 재시도 정책
+
+주문 API는 프로젝트에서 `@RetryableOperation`을 사용하지 않는 유일한 지점이다. `TossOrderApiExecutor`가 재시도 없이 다음 기준으로 분기한다.
+
+| 상황 | 처리 | 이유 |
+|---|---|---|
+| 타임아웃/연결 실패 (`ResourceAccessException`) | `ORDER_RESULT_UNCERTAIN` | 응답을 받지 못했을 뿐 증권사에는 이미 접수됐을 수 있다. 재시도하면 이중 접수 위험이 있다. |
+| 5xx 응답 | `ORDER_RESULT_UNCERTAIN` | 서버가 주문을 처리한 뒤 응답 직전에 실패했을 가능성을 배제할 수 없다. |
+| 4xx 응답 | 기존 `TossErrorTranslator`로 위임 (예: `DUPLICATE_ORDER_REQUEST`, `ORDER_CONFIRM_HIGH_VALUE_REQUIRED`, `ORDER_MAX_AMOUNT_EXCEEDED`, `ORDER_OUTSIDE_REGULAR_HOURS`) | 증권사가 요청을 명확히 거부한 것이므로 재시도 대상이 아니다. |
+| 그 외 호출 실패 (직렬화 등) | 기존 `TossErrorTranslator`로 위임 | 응답 여부와 무관한 클라이언트 측 오류. |
+
+`ORDER_RESULT_UNCERTAIN`이 발생한 주문은 주문 조회 API로 실제 상태를 확인하는 별도 절차(#17)를 거쳐야 하며, 이 이슈에서는 처리 흐름을 정의하지 않는다. 주문 전용 RestTemplate(`ORDER_REST_TEMPLATE`, 읽기 타임아웃 15초)을 사용한다.
+
+## 주문 이력 테이블
+
+`TRAD.order_history`에 주문 요청과 결과를 저장한다.
+
+- 기본키는 `client_order_id`(멱등키)이며, 주문 확인에 필요한 실제 계좌번호를 최대 20자로 저장한다. 인증 토큰은 저장하지 않는다.
+- `market`은 `StockMarket`, `symbol`은 `Symbol`, `side`는 `OrderSide`, `order_type`은 `OrderType`으로 관리한다.
+- 처리 상태는 `status`(`OrderRequestStatus`: `READY` → `SUCCESS`/`FAILED`)로 관리하며, `EmailDeliveryStatus`/`EmailDeliveryHistoryEntity`의 준비→결과 갱신 패턴을 따른다. 이름을 `OrderStatus`로 짓지 않은 이유는 #14가 별도로 만들 체결/부분체결/취소 등 비즈니스 주문 상태와 겹치지 않기 위함이다.
+- `OrderHistoryPort`는 `prepare()`(신규 저장, 중복 시 예외)와 `complete()`(기존 행 갱신, 없으면 `ORDER_NOT_FOUND`)로 분리한다. 이메일 이력의 단일 `save()` upsert와 달리, 주문은 "동일 식별자 재요청은 거부되어야 함"이 핵심 요구사항이라 준비 단계에서 신규 삽입만 시도해야 하기 때문이다.
+
+전체 테이블과 컬럼 명세는 `docs/database_schema.md`를 참고한다.
+주문 API 요청·응답 명세는 `docs/order_api.md`를 참고한다.
+
+## 이 이슈의 범위
+
+- 주문 실행 흐름과 `POST /api/v1/trading/orders`는 #14에서 구현한다.

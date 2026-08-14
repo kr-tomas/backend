@@ -16,7 +16,7 @@ Keep module internals organized as `adapter.in → application.port.in → appli
 
 ## Coding Style & Naming Conventions
 
-Follow `docs/Convetion.md`, the Naver Java conventions, and existing tab indentation. No formatter or linter is configured, so preserve nearby formatting manually. Use role-based suffixes such as `Controller`, `Service`, `Repository`, `Client`, `Config`, `Request`, `Response`, and `Exception`. Annotate beans with `@UseCase`, `@Adapter`, or `@Client`; use `@NonProductionProfile` for non-production beans.
+Follow `docs/convetion.md`, the Naver Java conventions, and existing tab indentation. No formatter or linter is configured, so preserve nearby formatting manually. Use role-based suffixes such as `Controller`, `Service`, `Repository`, `Client`, `Config`, `Request`, `Response`, and `Exception`. Annotate beans with `@UseCase`, `@Adapter`, or `@Client`; use `@NonProductionProfile` for non-production beans.
 
 Only expose cross-module APIs through `application.port.in`, `application.command`, `application.result`, or `event`. Do not import another module's domain, service, adapter, persistence, or outbound-port internals.
 

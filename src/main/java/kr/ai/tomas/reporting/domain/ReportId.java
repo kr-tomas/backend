@@ -21,13 +21,16 @@ public record ReportId(String value) {
 			throw new ReportingException(REPORT_ID_REQUIRED);
 		}
 		value = value.strip();
-		if (value.length() > MAX_LENGTH
-			|| value.equals(".")
-			|| value.equals("..")
-			|| !PATTERN.matcher(value).matches()
-		) {
+		if (hasInvalidFormat(value)) {
 			throw new ReportingException(INVALID_REPORT_ID);
 		}
+	}
+
+	private static boolean hasInvalidFormat(final String value) {
+		return value.length() > MAX_LENGTH
+			|| value.equals(".")
+			|| value.equals("..")
+			|| !PATTERN.matcher(value).matches();
 	}
 
 	/** 리포트 식별자를 PDF 파일명으로 변환합니다. */

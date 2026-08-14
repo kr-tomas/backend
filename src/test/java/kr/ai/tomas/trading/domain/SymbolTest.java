@@ -18,7 +18,7 @@ class SymbolTest {
 
 	@ParameterizedTest
 	@NullAndEmptySource
-	@ValueSource(strings = {" ", "AAPL,MSFT", "AAPL/US", "삼성전자"})
+	@ValueSource(strings = {" ", "AAPL,MSFT", "AAPL/US", "삼성전자", "ABCDEFG"})
 	void 지원하지_않는_심볼을_거부한다(final String value) {
 		assertThatThrownBy(() -> new Symbol(value))
 			.isInstanceOf(TradingException.class)

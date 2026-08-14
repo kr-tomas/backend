@@ -112,3 +112,114 @@ CREATE INDEX IF NOT EXISTS EMAL.idx_email_delivery_history_status
 
 CREATE INDEX IF NOT EXISTS EMAL.idx_email_delivery_history_domain
     ON EMAL.email_delivery_history (email_domain);
+
+CREATE SCHEMA IF NOT EXISTS TRAD;
+
+CREATE SCHEMA IF NOT EXISTS ACCT;
+
+CREATE TABLE IF NOT EXISTS ACCT.account (
+    account_id CHAR(32) PRIMARY KEY,
+    brokerage_account_id CHAR(32),
+    account_type VARCHAR(10) NOT NULL,
+    broker VARCHAR(20),
+    account_number VARCHAR(20),
+    account_name VARCHAR(100) NOT NULL,
+    registered_amount NUMERIC(20,4) NOT NULL,
+    currency VARCHAR(3) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_account_brokerage
+        FOREIGN KEY (brokerage_account_id) REFERENCES ACCT.account (account_id),
+    CONSTRAINT ck_account_type CHECK (account_type IN ('BROKERAGE', 'VIRTUAL')),
+    CONSTRAINT ck_account_brokerage_fields CHECK (
+        (account_type = 'BROKERAGE' AND brokerage_account_id IS NULL
+            AND broker IS NOT NULL AND account_number IS NOT NULL)
+        OR
+        (account_type = 'VIRTUAL' AND brokerage_account_id IS NOT NULL
+            AND broker IS NULL AND account_number IS NULL)
+    ),
+    CONSTRAINT uq_account_name UNIQUE (brokerage_account_id, account_name),
+    CONSTRAINT uq_brokerage_account UNIQUE (broker, account_number)
+);
+
+CREATE TABLE IF NOT EXISTS ACCT.toss_brokerage_account (
+    account_id CHAR(32) PRIMARY KEY,
+    account_sequence INTEGER NOT NULL,
+    CONSTRAINT fk_toss_brokerage_account
+        FOREIGN KEY (account_id) REFERENCES ACCT.account (account_id),
+    CONSTRAINT uq_toss_brokerage_account_sequence UNIQUE (account_sequence),
+    CONSTRAINT ck_toss_brokerage_account_sequence CHECK (account_sequence > 0)
+);
+
+CREATE TABLE IF NOT EXISTS ACCT.account_holding (
+    account_id CHAR(32) NOT NULL,
+    market VARCHAR(10) NOT NULL,
+    symbol VARCHAR(6) NOT NULL,
+    quantity NUMERIC(20,4) NOT NULL,
+    average_price NUMERIC(20,4) NOT NULL,
+    currency VARCHAR(3) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (account_id, market, symbol),
+    CONSTRAINT fk_account_holding_account
+        FOREIGN KEY (account_id) REFERENCES ACCT.account (account_id)
+);
+
+CREATE TABLE IF NOT EXISTS ACCT.account_transaction (
+    transaction_id CHAR(32) PRIMARY KEY,
+    account_id CHAR(32) NOT NULL,
+    account_number VARCHAR(20) NOT NULL,
+    broker_transaction_id VARCHAR(100),
+    transaction_type VARCHAR(30) NOT NULL,
+    market VARCHAR(10),
+    symbol VARCHAR(6),
+    quantity NUMERIC(20,4),
+    unit_price NUMERIC(20,4),
+    amount NUMERIC(20,4) NOT NULL,
+    currency VARCHAR(3) NOT NULL,
+    transacted_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_account_transaction_account
+        FOREIGN KEY (account_id) REFERENCES ACCT.account (account_id)
+);
+
+CREATE INDEX IF NOT EXISTS ACCT.idx_account_brokerage
+    ON ACCT.account (brokerage_account_id);
+
+CREATE INDEX IF NOT EXISTS ACCT.idx_account_transaction_account_date
+    ON ACCT.account_transaction (account_id, transacted_at);
+
+CREATE TABLE IF NOT EXISTS TRAD.order_history (
+    client_order_id VARCHAR(36) PRIMARY KEY,
+    org_event_id CHAR(32) NOT NULL,
+    tr_dt CHAR(8) NOT NULL,
+    tr_tm CHAR(8) NOT NULL,
+    broker VARCHAR(20) NOT NULL,
+    account_number VARCHAR(20) NOT NULL,
+    market VARCHAR(10) NOT NULL,
+    symbol VARCHAR(6) NOT NULL,
+    side VARCHAR(10) NOT NULL,
+    order_type VARCHAR(10) NOT NULL,
+    quantity NUMERIC(20,4) NOT NULL,
+    price NUMERIC(20,4),
+    currency VARCHAR(3) NOT NULL,
+    status VARCHAR(10) NOT NULL,
+    broker_order_id VARCHAR(50),
+    error_code CHAR(9),
+    completed_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT ck_order_history_status
+        CHECK (status IN ('READY', 'SUCCESS', 'FAILED')),
+    CONSTRAINT ck_order_history_order_type
+        CHECK (order_type IN ('LIMIT', 'MARKET')),
+    CONSTRAINT ck_order_history_side
+        CHECK (side IN ('BUY', 'SELL'))
+);
+
+CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_status
+    ON TRAD.order_history (status);
+
+CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_org_event
+    ON TRAD.order_history (org_event_id);
