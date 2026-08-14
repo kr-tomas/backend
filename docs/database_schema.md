@@ -175,6 +175,27 @@
 
 `side`는 체결 상태가 아니라 매수/매도 방향이며 `OrderSide` enum으로 관리한다.
 
+## `TRAD.order_amendment_history`
+
+주문 정정 요청과 처리 결과를 저장한다. `client_order_id`를 정정 요청 식별자로 사용하며 원주문과 새 정정 주문 ID를 함께 보관한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `client_order_id` | `VARCHAR(36)` | Y | 서버가 생성한 정정 요청 멱등키이자 PK |
+| `org_event_id` | `CHAR(32)` | Y | 정정을 시작한 원거래 UUID |
+| `tr_dt`, `tr_tm` | `CHAR(8)` | Y | 정정 요청 일자와 시각 |
+| `broker` | `VARCHAR(20)` | Y | 증권사 코드 |
+| `account_sequence` | `INTEGER` | Y | 증권사 계좌 순번. 실제 계좌번호는 저장하지 않음 |
+| `original_order_id` | `VARCHAR(100)` | Y | 정정 대상 원주문 ID |
+| `order_type` | `VARCHAR(10)` | Y | 변경할 주문 유형 |
+| `quantity` | `NUMERIC(20,4)` | N | 변경할 수량 |
+| `price` | `NUMERIC(20,4)` | N | 변경할 가격 |
+| `status` | `VARCHAR(10)` | Y | 처리 상태: `READY`, `SUCCESS`, `FAILED` |
+| `amended_order_id` | `VARCHAR(100)` | N | 증권사가 새로 발급한 정정 주문 ID |
+| `error_code` | `CHAR(9)` | N | 정정 실패 코드 |
+| `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 정정 처리 완료 시각 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
 ## 변경 규칙
 
 - 테이블 변경은 `src/main/resources/schema.sql`, JPA Entity, 이 문서를 함께 수정한다.

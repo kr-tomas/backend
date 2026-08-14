@@ -223,3 +223,32 @@ CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_status
 
 CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_org_event
     ON TRAD.order_history (org_event_id);
+
+CREATE TABLE IF NOT EXISTS TRAD.order_amendment_history (
+    client_order_id VARCHAR(36) PRIMARY KEY,
+    org_event_id CHAR(32) NOT NULL,
+    tr_dt CHAR(8) NOT NULL,
+    tr_tm CHAR(8) NOT NULL,
+    broker VARCHAR(20) NOT NULL,
+    account_sequence INTEGER NOT NULL,
+    original_order_id VARCHAR(100) NOT NULL,
+    order_type VARCHAR(10) NOT NULL,
+    quantity NUMERIC(20,4),
+    price NUMERIC(20,4),
+    status VARCHAR(10) NOT NULL,
+    amended_order_id VARCHAR(100),
+    error_code CHAR(9),
+    completed_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT ck_order_amendment_history_status
+        CHECK (status IN ('READY', 'SUCCESS', 'FAILED')),
+    CONSTRAINT ck_order_amendment_history_order_type
+        CHECK (order_type IN ('LIMIT', 'MARKET'))
+);
+
+CREATE INDEX IF NOT EXISTS TRAD.idx_order_amendment_original_order
+    ON TRAD.order_amendment_history (original_order_id);
+
+CREATE INDEX IF NOT EXISTS TRAD.idx_order_amendment_org_event
+    ON TRAD.order_amendment_history (org_event_id);

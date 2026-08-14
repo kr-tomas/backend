@@ -7,10 +7,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.trading.application.port.in.PlaceStockOrderUseCase;
+import kr.ai.tomas.trading.application.port.in.AmendStockOrderUseCase;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -19,10 +21,20 @@ import lombok.RequiredArgsConstructor;
 @Adapter(type = AdapterType.IN)
 public class StockOrderController {
 	private final PlaceStockOrderUseCase placeStockOrderUseCase;
+	private final AmendStockOrderUseCase amendStockOrderUseCase;
 
 	@PostMapping
 	public ResponseEntity<PlaceStockOrderResponse> placeOrder(@RequestBody final PlaceStockOrderRequest request) {
 		return ResponseEntity.status(ACCEPTED)
 			.body(PlaceStockOrderResponse.from(placeStockOrderUseCase.placeOrder(request.toCommand())));
+	}
+
+	@PostMapping("/{orderId}/amendments")
+	public ResponseEntity<AmendStockOrderResponse> amendOrder(
+		@PathVariable final String orderId,
+		@RequestBody final AmendStockOrderRequest request
+	) {
+		return ResponseEntity.status(ACCEPTED)
+			.body(AmendStockOrderResponse.from(amendStockOrderUseCase.amendOrder(request.toCommand(orderId))));
 	}
 }
