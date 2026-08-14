@@ -163,7 +163,27 @@ findAiInvestmentOpinion()
 createMarketReport()
 ```
 
-## **4.4 JavaDoc 작성 규칙**
+## **4.4 조건 분기 가독성**
+
+프로덕션 코드의 조건식이 여러 비즈니스 규칙을 조합하거나 한 번에 의미를 파악하기 어려운 경우, 조건을 의도가 드러나는 함수로 분리한다.
+
+- boolean 함수는 가능한 `is`, `has`, `can`으로 시작한다.
+- 호출부는 구현 조건보다 비즈니스 의미가 먼저 읽혀야 한다.
+- 서로 다른 규칙은 각각의 함수로 나누고 상위 함수에서 조합한다.
+- 단순 null 확인, 단일 비교, 한 번만 사용되는 명백한 조건까지 기계적으로 분리하지 않는다.
+- 테스트 코드는 이 규칙의 적용 대상에서 제외한다.
+
+```java
+if (hasInvalidPrice(orderType, price)) {
+	throw new TradingException(ORDER_REQUEST_INVALID);
+}
+
+private static boolean hasInvalidPrice(final OrderType orderType, final BigDecimal price) {
+	return isInvalidLimitPrice(orderType, price) || isInvalidMarketPrice(orderType, price);
+}
+```
+
+## **4.5 JavaDoc 작성 규칙**
 
 직접 선언하는 모든 함수에는 JavaDoc을 작성한다. JavaDoc에는 함수의 책임을 명확히 설명하고, 입력과 반환값 및 발생 가능한 예외가 있으면 함께 기록한다.
 
@@ -182,7 +202,7 @@ public BalanceResult findBalance(final FindBalanceCommand command) {
 
 `@Override` 함수도 상위 계약만으로 구체적인 동작을 충분히 알 수 없다면 구현체의 책임을 설명하는 JavaDoc을 작성한다.
 
-## **4.5 함수 매개변수 개수 규칙**
+## **4.6 함수 매개변수 개수 규칙**
 
 함수의 직접 매개변수는 최대 2개를 원칙으로 한다. 매개변수가 3개 이상이면 서로 관련된 값을 하나의 불변 Parameter Object로 묶어 호출한다.
 

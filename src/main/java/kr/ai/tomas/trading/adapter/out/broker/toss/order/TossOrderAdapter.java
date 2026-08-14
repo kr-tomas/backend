@@ -33,10 +33,16 @@ public class TossOrderAdapter implements BrokerOrderPort {
 		final TossOrderResponse response = client.placeOrder(
 			new TossAccountScopedRequest(token.accessToken(), command.accountSequence()),
 			TossOrderRequest.from(command));
-		if (response.result() == null || response.result().orderId() == null || response.result().orderId().isBlank()) {
+		if (hasInvalidOrderResult(response)) {
 			throw new TradingException(TradingErrorCode.TOSS_API_RESPONSE_INVALID);
 		}
 		return new BrokerOrderResult(response.result().orderId());
+	}
+
+	private boolean hasInvalidOrderResult(final TossOrderResponse response) {
+		return response.result() == null
+			|| response.result().orderId() == null
+			|| response.result().orderId().isBlank();
 	}
 
 	private BrokerOrderResult simulatedResult(final BrokerOrderCommand command) {

@@ -30,12 +30,13 @@ public class PlaceStockOrderService implements PlaceStockOrderUseCase {
 	private final OrderHistoryPort orderHistoryPort;
 	private final EventTraceContext eventTraceContext;
 	private final Clock clock;
+	private final ClientOrderIdGenerator clientOrderIdGenerator;
 
 	@Override
 	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public StockOrderResult placeOrder(final PlaceStockOrderCommand command) {
 		final EventTrace trace = eventTraceContext.current();
-		final ClientOrderId clientOrderId = ClientOrderId.of(command.broker(), clock);
+		final ClientOrderId clientOrderId = clientOrderIdGenerator.generate(command.broker());
 		orderHistoryPort.prepare(prepare(command, trace, clientOrderId));
 		try {
 			final BrokerOrderResult brokerResult = brokerOrderPort.placeOrder(toBrokerCommand(command, clientOrderId));

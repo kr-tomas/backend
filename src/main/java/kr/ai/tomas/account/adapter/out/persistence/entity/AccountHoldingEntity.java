@@ -14,6 +14,7 @@ import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.CompactUuid;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -33,6 +34,7 @@ public class AccountHoldingEntity extends AuditableEntity {
 	@Column(name = "currency", nullable = false, length = 3)
 	private Currency currency;
 
+	@Builder
 	public AccountHoldingEntity(
 		final UUID accountId,
 		final Market market,

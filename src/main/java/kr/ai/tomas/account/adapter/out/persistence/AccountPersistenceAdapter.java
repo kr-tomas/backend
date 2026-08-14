@@ -84,10 +84,14 @@ public class AccountPersistenceAdapter implements AccountPort {
 		final AccountHoldingId holdingId = new AccountHoldingId(
 			CompactUuid.compact(command.accountId()), command.market(), command.symbol());
 		final AccountHoldingEntity holding = holdingRepository.findById(holdingId)
-			.orElseGet(() -> new AccountHoldingEntity(
-				command.accountId(), command.market(), command.symbol(),
-				command.quantity(), command.averagePrice(), command.currency()
-			));
+			.orElseGet(() -> AccountHoldingEntity.builder()
+				.accountId(command.accountId())
+				.market(command.market())
+				.symbol(command.symbol())
+				.quantity(command.quantity())
+				.averagePrice(command.averagePrice())
+				.currency(command.currency())
+				.build());
 		holding.update(command.quantity(), command.averagePrice(), command.currency());
 		holdingRepository.saveAndFlush(holding);
 	}

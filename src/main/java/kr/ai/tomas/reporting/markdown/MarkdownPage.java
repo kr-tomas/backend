@@ -59,7 +59,7 @@ public final class MarkdownPage implements MarkdownElement {
 	}
 
 	public MarkdownPage bulletList(final List<String> items) {
-		if (items == null || items.isEmpty() || items.stream().anyMatch(item -> item == null || item.isBlank())) {
+		if (hasInvalidItems(items)) {
 			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
 		}
 		final MarkdownList list = MarkdownList.unordered();
@@ -71,8 +71,7 @@ public final class MarkdownPage implements MarkdownElement {
 		if (element == null) {
 			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
 		}
-		if (element instanceof MarkdownBlankLine
-			&& (elements.isEmpty() || elements.getLast() instanceof MarkdownBlankLine)) {
+		if (isRedundantBlankLine(element)) {
 			return this;
 		}
 		elements.add(element);
@@ -107,5 +106,16 @@ public final class MarkdownPage implements MarkdownElement {
 			throw new ReportingException(INVALID_MARKDOWN_CONTENT_ELEMENT);
 		}
 		return add(inline::toMarkdown);
+	}
+
+	private boolean isRedundantBlankLine(final MarkdownElement element) {
+		return element instanceof MarkdownBlankLine
+			&& (elements.isEmpty() || elements.getLast() instanceof MarkdownBlankLine);
+	}
+
+	private static boolean hasInvalidItems(final List<String> items) {
+		return items == null
+			|| items.isEmpty()
+			|| items.stream().anyMatch(item -> item == null || item.isBlank());
 	}
 }

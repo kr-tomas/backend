@@ -15,7 +15,7 @@ public final class MarkdownTable implements MarkdownElement {
 	private final List<List<Cell>> rows = new ArrayList<>();
 
 	private MarkdownTable(final List<Column> columns) {
-		if (columns == null || columns.isEmpty() || columns.stream().anyMatch(Objects::isNull)) {
+		if (hasInvalidColumns(columns)) {
 			throw new ReportingException(INVALID_MARKDOWN_TABLE);
 		}
 		this.columns = List.copyOf(columns);
@@ -26,7 +26,7 @@ public final class MarkdownTable implements MarkdownElement {
 	}
 
 	public MarkdownTable row(final Cell... cells) {
-		if (cells == null || cells.length != columns.size() || Arrays.stream(cells).anyMatch(Objects::isNull)) {
+		if (hasInvalidCells(cells)) {
 			throw new ReportingException(INVALID_MARKDOWN_TABLE);
 		}
 		rows.add(List.copyOf(Arrays.asList(cells)));
@@ -49,11 +49,23 @@ public final class MarkdownTable implements MarkdownElement {
 			.reduce((left, right) -> left + " | " + right).orElseThrow() + " |";
 	}
 
+	private static boolean hasInvalidColumns(final List<Column> columns) {
+		return columns == null || columns.isEmpty() || columns.stream().anyMatch(Objects::isNull);
+	}
+
+	private boolean hasInvalidCells(final Cell[] cells) {
+		return cells == null || cells.length != columns.size() || Arrays.stream(cells).anyMatch(Objects::isNull);
+	}
+
 	public record Column(String title, Alignment alignment) {
 		public Column {
-			if (title == null || title.isBlank() || alignment == null) {
+			if (hasInvalidColumn(title, alignment)) {
 				throw new ReportingException(INVALID_MARKDOWN_TABLE);
 			}
+		}
+
+		private static boolean hasInvalidColumn(final String title, final Alignment alignment) {
+			return title == null || title.isBlank() || alignment == null;
 		}
 
 		public static Column left(final String title) {

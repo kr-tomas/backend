@@ -34,8 +34,9 @@ class PlaceStockOrderServiceTest {
 	private final BrokerOrderPort brokerOrderPort = mock(BrokerOrderPort.class);
 	private final OrderHistoryPort historyPort = mock(OrderHistoryPort.class);
 	private final EventTraceContext traceContext = new EventTraceContext();
+	private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 	private final PlaceStockOrderService service = new PlaceStockOrderService(
-		brokerOrderPort, historyPort, traceContext, Clock.fixed(NOW, ZoneOffset.UTC));
+		brokerOrderPort, historyPort, traceContext, clock, new ClientOrderIdGenerator(clock, "1"));
 
 	@Test
 	void 주문을_실행하고_성공_이력을_저장한다() {

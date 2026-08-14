@@ -54,10 +54,14 @@ public final class MarkdownImage implements MarkdownElement {
 	}
 
 	private static String requireText(final String value) {
-		if (value == null || value.isBlank() || value.contains("\"") || value.contains("\n")) {
+		if (hasInvalidText(value)) {
 			throw new ReportingException(INVALID_MARKDOWN_IMAGE);
 		}
 		return value;
+	}
+
+	private static boolean hasInvalidText(final String value) {
+		return value == null || value.isBlank() || value.contains("\"") || value.contains("\n");
 	}
 
 	public MarkdownImage width(final ImageLength width) {
@@ -182,11 +186,17 @@ public final class MarkdownImage implements MarkdownElement {
 	/** CSS margin의 1~4개 값을 타입 안전하게 구성합니다. */
 	public record ImageMargin(List<ImageLength> values) {
 		public ImageMargin {
-			if (values == null || values.isEmpty() || values.size() > 4
-				|| values.stream().anyMatch(Objects::isNull)) {
+			if (hasInvalidValues(values)) {
 				throw new ReportingException(INVALID_MARKDOWN_IMAGE);
 			}
 			values = List.copyOf(values);
+		}
+
+		private static boolean hasInvalidValues(final List<ImageLength> values) {
+			return values == null
+				|| values.isEmpty()
+				|| values.size() > 4
+				|| values.stream().anyMatch(Objects::isNull);
 		}
 
 		public static ImageMargin all(final ImageLength value) {
@@ -208,11 +218,17 @@ public final class MarkdownImage implements MarkdownElement {
 	/** CSS padding의 1~4개 값을 타입 안전하게 구성합니다. */
 	public record ImagePadding(List<ImageLength> values) {
 		public ImagePadding {
-			if (values == null || values.isEmpty() || values.size() > 4
-				|| values.stream().anyMatch(Objects::isNull)) {
+			if (hasInvalidValues(values)) {
 				throw new ReportingException(INVALID_MARKDOWN_IMAGE);
 			}
 			values = List.copyOf(values);
+		}
+
+		private static boolean hasInvalidValues(final List<ImageLength> values) {
+			return values == null
+				|| values.isEmpty()
+				|| values.size() > 4
+				|| values.stream().anyMatch(Objects::isNull);
 		}
 
 		public static ImagePadding all(final ImageLength value) {

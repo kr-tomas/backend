@@ -30,7 +30,8 @@
 - [decision] `AccountEntity.accountId`는 `ManageAccountCommand`에서 받지 않고 `AccountPersistenceAdapter`가 `UUID.randomUUID()`로 생성해 반환한다. `ManageAccountUseCase`의 register 계열 메서드는 `void`가 아닌 생성된 `UUID`를 반환한다. — @claude, 2026-08-14
 - [decision] ~~`AccountHoldingEntity`는 surrogate PK 없이 `(accountId, market, symbol)` 복합키를 `@IdClass(AccountHoldingId.class)`(record)로 사용한다.~~ PR #31 리뷰에 따라 `@EmbeddedId`로 변경했다. (2026-08-14) — @claude, 2026-08-14
 - [decision] `Currency`(`common.currency`)는 account 모듈 전 엔티티·Command와 `trading.OrderHistoryEntity`/`RecordOrderHistoryCommand`까지 전역 적용했다(`@Enumerated(STRING)`, raw `String` 폐지). — @claude, 2026-08-14
-- [decision] PR #31 리뷰에 따라 `ClientOrderId`는 `broker code(4) + yyyyMMddHHmmss(14) + UUID 기반 난수(18)`의 36자로 생성하고 `OrderHistoryEntity`에 `@EmbeddedId`로 저장한다. `AccountHoldingEntity`도 `(accountId, market, symbol)`을 `@EmbeddedId`로 사용한다. — @codex, 2026-08-14
+- [decision] ~~PR #31 리뷰에 따라 `ClientOrderId`는 `broker code(4) + yyyyMMddHHmmss(14) + UUID 기반 난수(18)`의 36자로 생성한다.~~ 밀리초(3), Base36 노드 ID(2), 시퀀스(4), SecureRandom 난수(9) 구조로 변경했다. `OrderHistoryEntity`는 `@EmbeddedId`로 저장한다. (2026-08-14) — @codex, 2026-08-14
+- [decision] 프로덕션 코드의 복합 분기는 `is`, `has`, `can`으로 시작하는 의미 중심 boolean 함수로 분리한다. 단순 null 확인·단일 비교와 테스트 코드는 예외다. — @codex, 2026-08-14
 
 ## 진행 중 / TODO
 <!-- 예: - [todo] 이메일 도메인 검증 정책 문서화 (#12) — @codex, 2026-08-13 -->

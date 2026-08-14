@@ -2,10 +2,6 @@ package kr.ai.tomas.trading.domain;
 
 import static org.assertj.core.api.Assertions.*;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -13,23 +9,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
-import kr.ai.tomas.trading.domain.type.Broker;
-
 class ClientOrderIdTest {
-	@Test
-	void 증권사코드와_생성시각과_난수로_멱등키를_생성한다() {
-		/* given */
-		final Clock clock = Clock.fixed(Instant.parse("2026-08-14T09:30:15Z"), ZoneOffset.UTC);
-
-		/* when */
-		final ClientOrderId clientOrderId = ClientOrderId.of(Broker.TOSS, clock);
-
-		/* then */
-		assertThat(clientOrderId.value())
-			.hasSize(36)
-			.startsWith("TOSS20260814093015");
-	}
-
 	@Test
 	void 허용된_문자로만_구성되면_생성된다() {
 		/* given */

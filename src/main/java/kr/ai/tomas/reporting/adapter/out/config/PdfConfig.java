@@ -226,8 +226,7 @@ public class PdfConfig {
 					style += toAlignmentStyle(options.get("align"), style.isEmpty());
 					attributes.put("style", style);
 					styles.forEach((property, value) -> {
-						if (("width".equals(property) || "height".equals(property))
-							&& (value.endsWith("px") || value.endsWith("%"))) {
+						if (isHtmlImageDimension(property, value)) {
 							attributes.put(property, value.endsWith("px")
 								? value.substring(0, value.length() - 2) : value);
 						}
@@ -236,6 +235,11 @@ public class PdfConfig {
 				}
 			})
 			.build();
+	}
+
+	private static boolean isHtmlImageDimension(final String property, final String value) {
+		return ("width".equals(property) || "height".equals(property))
+			&& (value.endsWith("px") || value.endsWith("%"));
 	}
 
 	/** 내부 링크 목적지를 문자 색상 또는 페이지 나눔 의미로 변환합니다. */

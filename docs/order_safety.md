@@ -11,7 +11,7 @@
 
 ## clientOrderId 멱등성
 
-- 서버가 `ClientOrderId.of(broker, clock)`로 생성한다. 증권사 코드(4자) + 생성 시각(`yyyyMMddHHmmss`, 14자) + UUID 기반 난수(18자) = 36자이며, 공백 금지·`[A-Za-z0-9_-]+` 형식만 허용, 위반 시 `CLIENT_ORDER_ID_INVALID`.
+- 서버가 `ClientOrderIdGenerator`로 생성한다. 증권사 코드(4자) + 생성 시각(`yyyyMMddHHmmss`, 14자) + 밀리초(3자) + Base36 노드 ID(2자) + Base36 시퀀스(4자) + SecureRandom Base36 난수(9자) = 36자다. `app.node-id`를 지정하지 않으면 `HOSTNAME` 환경변수의 해시를 사용한다.
 - 중복 방지는 `TRAD.order_history.client_order_id`를 단일 기본키로 두고, 저장 시 DB 유니크 제약 위반(`DataIntegrityViolationException`)을 `DUPLICATE_ORDER_REQUEST`로 변환하는 방식으로 구현한다.
 - 별도의 분산 락이나 메모리 캐시가 필요 없다 — DB 트랜잭션 수준에서 원자성이 보장되므로 애플리케이션 재시작 이후에도, 동시 요청 사이에서도 동일하게 동작한다.
 

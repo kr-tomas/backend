@@ -31,11 +31,7 @@ public record EmailAttachment(String fileName, String contentType, byte[] conten
 	 * @throws EmailException 첨부파일 정보나 내용이 비어 있는 경우
 	 */
 	public EmailAttachment {
-		if (invalidFileName(fileName)
-			|| invalidContentType(contentType)
-			|| content == null
-			|| content.length == 0
-		) {
+		if (hasInvalidAttachment(fileName, contentType, content)) {
 			throw new EmailException(EMAIL_ATTACHMENT_INVALID);
 		}
 		if (content.length > MAX_CONTENT_SIZE_BYTES) {
@@ -44,6 +40,17 @@ public record EmailAttachment(String fileName, String contentType, byte[] conten
 		fileName = fileName.strip();
 		contentType = MediaType.parseMediaType(contentType).toString();
 		content = Arrays.copyOf(content, content.length);
+	}
+
+	private static boolean hasInvalidAttachment(
+		final String fileName,
+		final String contentType,
+		final byte[] content
+	) {
+		return invalidFileName(fileName)
+			|| invalidContentType(contentType)
+			|| content == null
+			|| content.length == 0;
 	}
 
 	/** 첨부파일 이름이 비어 있거나 경로를 포함하는지 검증합니다. */
