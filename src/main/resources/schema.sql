@@ -244,7 +244,9 @@ CREATE TABLE IF NOT EXISTS TRAD.order_amendment_history (
     CONSTRAINT ck_order_amendment_history_status
         CHECK (status IN ('READY', 'SUCCESS', 'FAILED')),
     CONSTRAINT ck_order_amendment_history_order_type
-        CHECK (order_type IN ('LIMIT', 'MARKET'))
+        CHECK (order_type IN ('LIMIT', 'MARKET')),
+    CONSTRAINT uk_order_amendment_original_order
+        UNIQUE (original_order_id)
 );
 
 CREATE INDEX IF NOT EXISTS TRAD.idx_order_amendment_original_order

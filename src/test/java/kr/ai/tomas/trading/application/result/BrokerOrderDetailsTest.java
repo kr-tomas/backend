@@ -25,5 +25,7 @@ class BrokerOrderDetailsTest {
 		assertThat(new BrokerOrderDetails(BrokerOrderStatus.PENDING, BigDecimal.TEN, BigDecimal.valueOf(3))
 			.canAmend(BigDecimal.valueOf(8))).isFalse();
 		assertThat(new BrokerOrderDetails(null, null, null).canAmend(BigDecimal.ONE)).isFalse();
+		assertThat(new BrokerOrderDetails(BrokerOrderStatus.UNKNOWN, BigDecimal.TEN, BigDecimal.ZERO)
+			.canAmend(BigDecimal.ONE)).isFalse();
 	}
 }

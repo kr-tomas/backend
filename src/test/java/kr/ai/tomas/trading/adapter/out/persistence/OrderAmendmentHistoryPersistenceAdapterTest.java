@@ -70,6 +70,26 @@ class OrderAmendmentHistoryPersistenceAdapterTest {
 		assertThat(ready.getErrorCode()).isEqualTo("BROK00032");
 	}
 
+	@Test
+	void 갱신할_정정_이력이_없으면_예외를_던진다() {
+		when(repository.findById(REQUEST_ID)).thenReturn(Optional.empty());
+
+		assertThatThrownBy(() -> adapter.complete(complete(OrderRequestStatus.SUCCESS, "amended-order", null)))
+			.isInstanceOf(TradingException.class)
+			.extracting("code")
+			.isEqualTo(TradingErrorCode.ORDER_NOT_FOUND.getCode());
+	}
+
+	@Test
+	void 완료_상태가_준비_상태이면_예외를_던진다() {
+		when(repository.findById(REQUEST_ID)).thenReturn(Optional.of(ready()));
+
+		assertThatThrownBy(() -> adapter.complete(complete(OrderRequestStatus.READY, null, null)))
+			.isInstanceOf(TradingException.class)
+			.extracting("code")
+			.isEqualTo(TradingErrorCode.ORDER_REQUEST_INVALID.getCode());
+	}
+
 	private RecordOrderAmendmentCommand.Prepare prepare() {
 		return RecordOrderAmendmentCommand.Prepare.builder()
 			.requestId(REQUEST_ID)

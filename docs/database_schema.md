@@ -196,6 +196,8 @@
 | `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 정정 처리 완료 시각 |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
 
+`original_order_id`는 유일해야 한다. 동일 원주문에 대한 중복·동시 정정을 DB에서 원자적으로 차단하며, 추가 정정은 새로 발급된 `amended_order_id`를 다음 원주문 ID로 사용한다.
+
 ## 변경 규칙
 
 - 테이블 변경은 `src/main/resources/schema.sql`, JPA Entity, 이 문서를 함께 수정한다.

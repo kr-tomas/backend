@@ -88,6 +88,17 @@ class TossOrderAdapterTest {
 	}
 
 	@Test
+	void 원주문_조회_결과가_없으면_응답_오류를_던진다() {
+		when(tokenProvider.provider()).thenReturn(token());
+		when(client.findOrder(any(), eq("original-order"))).thenReturn(new TossOrderDetailsResponse(null));
+
+		assertThatThrownBy(() -> adapter.findOrder(1, "original-order"))
+			.isInstanceOf(TradingException.class)
+			.extracting("code")
+			.isEqualTo(TradingErrorCode.TOSS_API_RESPONSE_INVALID.getCode());
+	}
+
+	@Test
 	void 운영에서는_인증_후_실제_주문_정정을_실행한다() {
 		when(executionGuard.execute(any(), any())).thenAnswer(invocation -> {
 			Supplier<BrokerOrderAmendmentResult> actual = invocation.getArgument(0);

@@ -36,3 +36,4 @@
 ```
 
 정정 요청은 `TRAD.order_amendment_history`에 `READY`로 먼저 저장한 뒤 `SUCCESS` 또는 `FAILED`로 갱신한다. 응답이 없거나 5xx이면 재시도하지 않고 `ORDER_RESULT_UNCERTAIN`으로 기록한다.
+동일 `orderId`는 한 번만 정정할 수 있으며 동시 요청도 DB 유일 제약으로 차단한다. 이후 다시 정정하려면 응답의 `amendedOrderId`를 사용한다.
