@@ -22,6 +22,7 @@
 - [decision] ~~이슈 #15 주문 정정은 별도 정정 이력에 원주문과 정정 주문 관계를 저장한다.~~ `TRAD.order_history` 단일 행 관리로 변경했다. — @codex, 2026-08-14
 - [context] 이슈 #14는 main 반영과 전체 테스트 통과를 확인해 2026-08-14 종료했고, 이슈 #15 작업은 `feat/#15`와 Draft PR #32에서 진행한다. — @codex, 2026-08-14
 - [decision] ~~주문과 주문 정정을 `TRAD.order_history` 단일 행에서 관리한다.~~ 주문과 정정은 PK 공유 1:1 테이블로 분리하며, 정정 API의 ID는 토스증권 발급 식별자를 사용한다. — @codex, 2026-08-14
+- [context] 전체 물리 FK 관계 ERD는 `docs/database_erd.md`에서 관리하고, 컬럼 상세는 `docs/database_schema.md`에서 관리한다. — @codex, 2026-08-14
 - [decision] 주식 주문은 `POST /api/v1/trading/orders`로 동기 접수한 뒤 `202 Accepted`를 반환한다. 이력은 실제 API 또는 모의 주문 전에 `READY`, 결과 수신 후 `SUCCESS`/`FAILED`로 갱신한다. — @codex, 2026-08-13
 - [decision] 이슈 #30 계좌는 독립 `account` 모듈과 `ACCT` 스키마로 분리하고, `ManageAccountUseCase` → `ManageAccountService` → `AccountPort` → 영속 Adapter 헥사고날로 구성한다. — @codex, 2026-08-13
 - [decision] 계좌는 증권사에 등록된 `BROKERAGE` 계좌와 그 계좌를 논리적으로 분리한 `VIRTUAL` 계좌로 구분한다. 가상 계좌는 실제 계좌만 참조하며 거래 내역에는 실제 계좌번호를 저장한다. — @codex, 2026-08-13

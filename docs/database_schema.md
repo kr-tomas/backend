@@ -2,6 +2,8 @@
 
 `src/main/resources/schema.sql`을 기준으로 TOMAS가 직접 관리하는 테이블을 설명한다. Java의 UUID는 데이터베이스에 하이픈 없는 소문자 `CHAR(32)`로 저장한다.
 
+테이블 관계는 [데이터베이스 ERD](database_erd.md)를 참고한다.
+
 ## 스키마 관계
 
 - `EVLG`: 이벤트와 메서드 실행 로그
