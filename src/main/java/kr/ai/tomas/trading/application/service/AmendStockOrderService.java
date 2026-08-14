@@ -16,8 +16,10 @@ import kr.ai.tomas.trading.application.port.in.AmendStockOrderUseCase;
 import kr.ai.tomas.trading.application.port.out.BrokerOrderAmendmentPort;
 import kr.ai.tomas.trading.application.port.out.OrderAmendmentHistoryPort;
 import kr.ai.tomas.trading.application.result.BrokerOrderAmendmentResult;
+import kr.ai.tomas.trading.application.result.BrokerOrderDetails;
 import kr.ai.tomas.trading.application.result.StockOrderAmendmentResult;
 import kr.ai.tomas.trading.domain.ClientOrderId;
+import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +41,7 @@ public class AmendStockOrderService implements AmendStockOrderUseCase {
 		final ClientOrderId requestId = requestIdGenerator.generate(command.broker());
 		historyPort.prepare(prepare(command, trace, requestId));
 		try {
+			validateAmendableOrder(command);
 			final BrokerOrderAmendmentResult brokerResult = amendmentPort.amendOrder(toBrokerCommand(command, requestId));
 			final Instant acceptedAt = Instant.now(clock);
 			historyPort.complete(complete(requestId, OrderRequestStatus.SUCCESS,
@@ -49,6 +52,14 @@ public class AmendStockOrderService implements AmendStockOrderUseCase {
 			historyPort.complete(complete(requestId, OrderRequestStatus.FAILED,
 				null, exception.getCode(), Instant.now(clock)));
 			throw exception;
+		}
+	}
+
+	private void validateAmendableOrder(final AmendStockOrderCommand command) {
+		final BrokerOrderDetails originalOrder = amendmentPort.findOrder(
+			command.accountSequence(), command.originalOrderId());
+		if (!originalOrder.canAmend(command.quantity())) {
+			throw new TradingException(TradingErrorCode.ORDER_AMENDMENT_NOT_ALLOWED);
 		}
 	}
 

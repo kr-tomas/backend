@@ -17,9 +17,11 @@ import kr.ai.tomas.trading.application.command.AmendStockOrderCommand;
 import kr.ai.tomas.trading.application.port.out.BrokerOrderAmendmentPort;
 import kr.ai.tomas.trading.application.port.out.OrderAmendmentHistoryPort;
 import kr.ai.tomas.trading.application.result.BrokerOrderAmendmentResult;
+import kr.ai.tomas.trading.application.result.BrokerOrderDetails;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
 import kr.ai.tomas.trading.domain.type.Broker;
+import kr.ai.tomas.trading.domain.type.BrokerOrderStatus;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
 import kr.ai.tomas.trading.domain.type.OrderType;
 
@@ -35,6 +37,8 @@ class AmendStockOrderServiceTest {
 	@Test
 	void 주문을_정정하고_성공_이력을_저장한다() {
 		traceContext.push(trace());
+		when(amendmentPort.findOrder(1, "original-order"))
+			.thenReturn(new BrokerOrderDetails(BrokerOrderStatus.PARTIAL_FILLED, BigDecimal.TEN, BigDecimal.ONE));
 		when(amendmentPort.amendOrder(any())).thenReturn(new BrokerOrderAmendmentResult("amended-order"));
 
 		final var result = service.amendOrder(command());
@@ -51,22 +55,23 @@ class AmendStockOrderServiceTest {
 	@Test
 	void 주문_정정이_실패하면_실패_이력을_저장한다() {
 		traceContext.push(trace());
-		when(amendmentPort.amendOrder(any()))
-			.thenThrow(new TradingException(TradingErrorCode.ORDER_ALREADY_FILLED));
+		when(amendmentPort.findOrder(1, "original-order"))
+			.thenReturn(new BrokerOrderDetails(BrokerOrderStatus.FILLED, BigDecimal.TEN, BigDecimal.TEN));
 
 		assertThatThrownBy(() -> service.amendOrder(command()))
 			.isInstanceOf(TradingException.class)
 			.extracting("code")
-			.isEqualTo(TradingErrorCode.ORDER_ALREADY_FILLED.getCode());
+			.isEqualTo(TradingErrorCode.ORDER_AMENDMENT_NOT_ALLOWED.getCode());
 		traceContext.pop();
 
 		verify(historyPort).complete(argThat(history -> history.status() == OrderRequestStatus.FAILED
-			&& history.errorCode().equals(TradingErrorCode.ORDER_ALREADY_FILLED.getCode())));
+			&& history.errorCode().equals(TradingErrorCode.ORDER_AMENDMENT_NOT_ALLOWED.getCode())));
+		verify(amendmentPort, never()).amendOrder(any());
 	}
 
 	private AmendStockOrderCommand command() {
 		return new AmendStockOrderCommand(Broker.TOSS, 1, "original-order", OrderType.LIMIT,
-			BigDecimal.TEN, BigDecimal.valueOf(70000));
+			BigDecimal.valueOf(9), BigDecimal.valueOf(70000));
 	}
 
 	private EventTrace trace() {

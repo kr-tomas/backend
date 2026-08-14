@@ -11,13 +11,17 @@ import org.junit.jupiter.api.Test;
 
 import kr.ai.tomas.trading.adapter.out.broker.toss.auth.TossBrokerAuthTokenProvider;
 import kr.ai.tomas.trading.application.command.BrokerOrderCommand;
+import kr.ai.tomas.trading.application.command.BrokerOrderAmendmentCommand;
+import kr.ai.tomas.trading.application.result.BrokerOrderAmendmentResult;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
+import kr.ai.tomas.trading.application.result.BrokerOrderDetails;
 import kr.ai.tomas.trading.application.result.BrokerOrderResult;
 import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
 import kr.ai.tomas.trading.domain.type.Broker;
+import kr.ai.tomas.trading.domain.type.BrokerOrderStatus;
 import kr.ai.tomas.trading.domain.type.OrderSide;
 import kr.ai.tomas.trading.domain.type.OrderType;
 
@@ -70,8 +74,70 @@ class TossOrderAdapterTest {
 			.isEqualTo(TradingErrorCode.TOSS_API_RESPONSE_INVALID.getCode());
 	}
 
+	@Test
+	void 원주문_상태와_체결수량을_조회한다() {
+		when(tokenProvider.provider()).thenReturn(token());
+		when(client.findOrder(any(), eq("original-order"))).thenReturn(new TossOrderDetailsResponse(
+			new TossOrderDetailsResponse.TossOrderDetails(BrokerOrderStatus.PARTIAL_FILLED,
+				BigDecimal.TEN, new TossOrderDetailsResponse.Execution(BigDecimal.ONE))));
+
+		final BrokerOrderDetails result = adapter.findOrder(1, "original-order");
+
+		assertThat(result.status()).isEqualTo(BrokerOrderStatus.PARTIAL_FILLED);
+		assertThat(result.filledQuantity()).isEqualByComparingTo("1");
+	}
+
+	@Test
+	void 운영에서는_인증_후_실제_주문_정정을_실행한다() {
+		when(executionGuard.execute(any(), any())).thenAnswer(invocation -> {
+			Supplier<BrokerOrderAmendmentResult> actual = invocation.getArgument(0);
+			return actual.get();
+		});
+		when(tokenProvider.provider()).thenReturn(token());
+		when(client.amendOrder(any(), eq("original-order"), any()))
+			.thenReturn(new TossOrderAmendmentResponse(
+				new TossOrderAmendmentResponse.TossOrder("amended-order")));
+
+		assertThat(adapter.amendOrder(amendmentCommand()).amendedOrderId()).isEqualTo("amended-order");
+	}
+
+	@Test
+	void 비운영에서는_모의_주문_정정_결과를_반환한다() {
+		when(executionGuard.execute(any(), any())).thenAnswer(invocation -> {
+			Supplier<BrokerOrderAmendmentResult> simulated = invocation.getArgument(1);
+			return simulated.get();
+		});
+
+		assertThat(adapter.amendOrder(amendmentCommand()).amendedOrderId()).startsWith("SIM-");
+		verifyNoInteractions(client, tokenProvider);
+	}
+
+	@Test
+	void 정정된_주문번호가_없으면_응답_오류를_던진다() {
+		when(executionGuard.execute(any(), any())).thenAnswer(invocation -> {
+			Supplier<BrokerOrderAmendmentResult> actual = invocation.getArgument(0);
+			return actual.get();
+		});
+		when(tokenProvider.provider()).thenReturn(token());
+		when(client.amendOrder(any(), any(), any())).thenReturn(new TossOrderAmendmentResponse(null));
+
+		assertThatThrownBy(() -> adapter.amendOrder(amendmentCommand()))
+			.isInstanceOf(TradingException.class)
+			.extracting("code")
+			.isEqualTo(TradingErrorCode.TOSS_API_RESPONSE_INVALID.getCode());
+	}
+
 	private BrokerOrderCommand command() {
 		return new BrokerOrderCommand(1, new Symbol("005930"), OrderSide.BUY, OrderType.LIMIT,
 			BigDecimal.ONE, BigDecimal.valueOf(70000), new ClientOrderId("order-001"));
+	}
+
+	private BrokerOrderAmendmentCommand amendmentCommand() {
+		return new BrokerOrderAmendmentCommand(1, "original-order", OrderType.LIMIT,
+			BigDecimal.ONE, BigDecimal.valueOf(70000), new ClientOrderId("order-001"));
+	}
+
+	private AuthTokenResult token() {
+		return new AuthTokenResult(Broker.TOSS, "token", "Bearer", LocalDateTime.now().plusHours(1));
 	}
 }

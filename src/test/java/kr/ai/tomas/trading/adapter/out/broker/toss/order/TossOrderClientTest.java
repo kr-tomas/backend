@@ -35,4 +35,41 @@ class TossOrderClientTest {
 
 		assertThat(actual).isSameAs(expected);
 	}
+
+	@Test
+	void 원주문을_조회한다() {
+		final RestTemplate restTemplate = mock(RestTemplate.class);
+		final TossBrokerProperties properties = mock(TossBrokerProperties.class);
+		final TossOrderClient client = client(restTemplate, properties);
+		final TossOrderDetailsResponse expected = new TossOrderDetailsResponse(null);
+		when(properties.getBaseUrl()).thenReturn("https://openapi.tossinvest.com");
+		when(properties.getFindOrderPath()).thenReturn("/api/v1/orders/{orderId}");
+		when(restTemplate.exchange(eq("https://openapi.tossinvest.com/api/v1/orders/{orderId}"),
+			eq(HttpMethod.GET), any(HttpEntity.class), eq(TossOrderDetailsResponse.class), eq("order-1")))
+			.thenReturn(ResponseEntity.ok(expected));
+
+		assertThat(client.findOrder(new TossAccountScopedRequest("token", 1), "order-1")).isSameAs(expected);
+	}
+
+	@Test
+	void 주문_정정을_요청한다() {
+		final RestTemplate restTemplate = mock(RestTemplate.class);
+		final TossBrokerProperties properties = mock(TossBrokerProperties.class);
+		final TossOrderClient client = client(restTemplate, properties);
+		final TossOrderAmendmentResponse expected = new TossOrderAmendmentResponse(
+			new TossOrderAmendmentResponse.TossOrder("amended-order"));
+		when(properties.getBaseUrl()).thenReturn("https://openapi.tossinvest.com");
+		when(properties.getModifyOrderPath()).thenReturn("/api/v1/orders/{orderId}/modify");
+		when(restTemplate.exchange(eq("https://openapi.tossinvest.com/api/v1/orders/{orderId}/modify"),
+			eq(HttpMethod.POST), any(HttpEntity.class), eq(TossOrderAmendmentResponse.class), eq("order-1")))
+			.thenReturn(ResponseEntity.ok(expected));
+
+		assertThat(client.amendOrder(new TossAccountScopedRequest("token", 1), "order-1",
+			new TossOrderAmendmentRequest("LIMIT", "1", "70000"))).isSameAs(expected);
+	}
+
+	private TossOrderClient client(final RestTemplate restTemplate, final TossBrokerProperties properties) {
+		return new TossOrderClient(restTemplate, properties,
+			new TossRequestFactory(), new TossOrderApiExecutor(new TossErrorTranslator()));
+	}
 }

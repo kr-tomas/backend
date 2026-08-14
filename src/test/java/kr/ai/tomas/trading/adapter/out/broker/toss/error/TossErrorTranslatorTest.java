@@ -60,6 +60,18 @@ class TossErrorTranslatorTest {
 		assertThat(actual.getCode()).isEqualTo(TradingErrorCode.TOSS_RATE_LIMIT_EXCEEDED.getCode());
 	}
 
+	@Test
+	void 정정할_수_없는_주문_오류를_변환한다() {
+		final String body = """
+			{"error":{"code":"already-modified"}}
+			""";
+
+		final TradingException actual = tossErrorTranslator.translate(
+			오류_응답을_생성한다(HttpStatus.BAD_REQUEST, body));
+
+		assertThat(actual.getCode()).isEqualTo(TradingErrorCode.ORDER_AMENDMENT_NOT_ALLOWED.getCode());
+	}
+
 	/**
 	 * 등록되지 않은 오류 코드나 파싱 불가 본문은 HTTP 상태 코드로 변환하는지 검증합니다.
 	 *
