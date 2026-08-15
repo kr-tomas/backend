@@ -15,12 +15,14 @@ import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.event.annotation.EventTracePropagation;
 import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.EventTraceContext;
 import kr.ai.tomas.reporting.application.document.TomasReportContent;
 import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
 import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
 import kr.ai.tomas.reporting.domain.MarkdownFileName;
 import kr.ai.tomas.reporting.domain.SavedMarkdownDocument;
+import kr.ai.tomas.reporting.event.MacroeconomicReportGeneratedEvent;
 import kr.ai.tomas.reporting.markdown.MarkdownHorizontalRule;
 import kr.ai.tomas.reporting.markdown.MarkdownContent;
 import kr.ai.tomas.reporting.markdown.MarkdownTable;
@@ -36,6 +38,7 @@ public class GenerateMacroeconomicReportEventListener {
 
 	private final MarkdownDocumentPort markdownDocumentPort;
 	private final MarkdownToPdfPort markdownToPdfPort;
+	private final EventTraceContext eventTraceContext;
 
 	/**
 	 * 수집된 거시경제 데이터로 Markdown과 PDF 리포트를 생성합니다.
@@ -44,12 +47,13 @@ public class GenerateMacroeconomicReportEventListener {
 	 */
 	@EventListener
 	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.CURRENT)
-	public void generate(final MacroeconomicDataCollectedEvent event) {
+	public MacroeconomicReportGeneratedEvent generate(final MacroeconomicDataCollectedEvent event) {
 		final String baseName = event.reportId();
 		final String markdownFileName = baseName + ".md";
 		final SavedMarkdownDocument markdown = markdownDocumentPort.save(
 			new MarkdownDocument(markdownFileName, renderMarkdown(event)));
 		markdownToPdfPort.convert(new MarkdownFileName(markdown.fileName()));
+		return new MacroeconomicReportGeneratedEvent(eventTraceContext.current(), event.reportId());
 	}
 
 	/** 수집된 거시경제 데이터를 Markdown 문서로 렌더링합니다. */

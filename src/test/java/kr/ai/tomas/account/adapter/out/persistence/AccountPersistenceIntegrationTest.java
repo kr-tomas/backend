@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import kr.ai.tomas.account.application.command.ManageAccountCommand;
 import kr.ai.tomas.account.application.port.in.ManageAccountUseCase;
+import kr.ai.tomas.account.adapter.out.persistence.repository.AccountJpaRepository;
+import kr.ai.tomas.account.adapter.out.persistence.repository.AccountTransactionJpaRepository;
 import kr.ai.tomas.account.domain.exception.AccountErrorCode;
 import kr.ai.tomas.account.domain.exception.AccountException;
 import kr.ai.tomas.account.domain.type.Market;
@@ -33,6 +37,12 @@ class AccountPersistenceIntegrationTest {
 	ManageAccountUseCase manageAccountUseCase;
 	@Autowired
 	JdbcTemplate jdbcTemplate;
+	@Autowired
+	AccountJpaRepository accountRepository;
+	@Autowired
+	AccountTransactionJpaRepository transactionRepository;
+	@Autowired
+	EntityManager entityManager;
 
 	@BeforeEach
 	void setUp() {
@@ -78,12 +88,13 @@ class AccountPersistenceIntegrationTest {
 			.transactedAt(Instant.parse("2026-08-13T01:00:00Z"))
 			.build());
 
-		assertThat(jdbcTemplate.queryForMap(
+		final Map<String, Object> brokerageAccount = jdbcTemplate.queryForMap(
 			"SELECT account_type, broker, account_number FROM ACCT.account WHERE account_id = ?",
-			compact(brokerageAccountId)))
+			compact(brokerageAccountId));
+		assertThat(brokerageAccount)
 			.containsEntry("ACCOUNT_TYPE", "BROKERAGE")
-			.containsEntry("BROKER", "TOSS")
-			.containsEntry("ACCOUNT_NUMBER", ACCOUNT_NUMBER);
+			.containsEntry("BROKER", "TOSS");
+		assertThat(brokerageAccount.get("ACCOUNT_NUMBER")).asString().doesNotContain(ACCOUNT_NUMBER);
 		assertThat(jdbcTemplate.queryForObject(
 			"SELECT account_sequence FROM ACCT.toss_brokerage_account WHERE account_id = ?",
 			Integer.class, compact(brokerageAccountId))).isEqualTo(1);
@@ -98,12 +109,23 @@ class AccountPersistenceIntegrationTest {
 			compact(virtualAccountId)))
 			.containsEntry("MARKET", "KOSPI")
 			.containsEntry("SYMBOL", "005930");
-		assertThat(jdbcTemplate.queryForMap(
+		final Map<String, Object> transaction = jdbcTemplate.queryForMap(
 			"SELECT account_number, market, symbol FROM ACCT.account_transaction WHERE transaction_id = ?",
-			compact(TRANSACTION_ID)))
-			.containsEntry("ACCOUNT_NUMBER", ACCOUNT_NUMBER)
+			compact(TRANSACTION_ID));
+		assertThat(transaction)
 			.containsEntry("MARKET", "KOSPI")
 			.containsEntry("SYMBOL", "005930");
+		assertThat(transaction.get("ACCOUNT_NUMBER")).asString().doesNotContain(ACCOUNT_NUMBER);
+
+		entityManager.clear();
+		assertThat(accountRepository.findById(compact(brokerageAccountId)))
+			.get()
+			.extracting("accountNumber")
+			.isEqualTo(ACCOUNT_NUMBER);
+		assertThat(transactionRepository.findById(compact(TRANSACTION_ID)))
+			.get()
+			.extracting("accountNumber")
+			.isEqualTo(ACCOUNT_NUMBER);
 	}
 
 	@Test
@@ -116,11 +138,11 @@ class AccountPersistenceIntegrationTest {
 			.currency(Currency.KRW)
 			.build());
 
-		assertThat(jdbcTemplate.queryForMap(
+		final Map<String, Object> account = jdbcTemplate.queryForMap(
 			"SELECT broker, account_number FROM ACCT.account WHERE account_id = ?",
-			compact(accountId)))
-			.containsEntry("BROKER", "KIWOOM")
-			.containsEntry("ACCOUNT_NUMBER", ACCOUNT_NUMBER);
+			compact(accountId));
+		assertThat(account).containsEntry("BROKER", "KIWOOM");
+		assertThat(account.get("ACCOUNT_NUMBER")).asString().doesNotContain(ACCOUNT_NUMBER);
 	}
 
 	@Test

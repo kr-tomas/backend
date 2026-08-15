@@ -13,6 +13,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
+import kr.ai.tomas.common.persistence.EncryptedStringConverter;
 import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
 import kr.ai.tomas.trading.adapter.out.persistence.converter.SymbolConverter;
 import kr.ai.tomas.trading.domain.ClientOrderId;
@@ -42,7 +43,8 @@ public class OrderHistoryEntity extends AuditableEntity {
 	private String transactionTime;
 	@Column(name = "broker", nullable = false, length = 20)
 	private String broker;
-	@Column(name = "account_number", nullable = false, length = 20)
+	@Column(name = "account_number", nullable = false, length = 512)
+	@Convert(converter = EncryptedStringConverter.class)
 	private String accountNumber;
 	@Column(name = "market", nullable = false, length = 10)
 	private String market;

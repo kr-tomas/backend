@@ -6,6 +6,9 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
+database:
+  encryption-key: ${DATABASE_ENCRYPTION_KEY:}
+
 email:
   host: ${MAIL_HOST:localhost}
   port: ${MAIL_PORT:1025}
@@ -28,6 +31,12 @@ exchange:
   naver:
     base-url: https://search.naver.com
     path: /p/csearch/content/qapirender.nhn
+
+reporting:
+  macroeconomic:
+    schedule:
+      cron: ${MACROECONOMIC_REPORT_CRON:0 0 8 * * *}
+      zone: ${MACROECONOMIC_REPORT_ZONE:Asia/Seoul}
 
 broker:
   order:

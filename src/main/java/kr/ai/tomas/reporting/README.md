@@ -157,6 +157,21 @@ local 프로필에서 생성된 리포트 PDF 이메일 발송을 비동기로 �
 API는 실제 SMTP 발송을 기다리지 않고 HTTP 202 Accepted와 요청 식별자 및
 접수 시각을 반환합니다.
 
+## 거시경제 리포트 정기 발송
+
+거시경제 리포트는 기본적으로 매일 오전 8시(`Asia/Seoul`)에 기존 비동기 생성 흐름을 시작합니다.
+생성된 PDF는 `CUST.customer_scheduled_job`에서 거시경제 리포트 발송을 신청한 고객에게만 발송합니다.
+신청 고객이 없으면 실행을 건너뜁니다.
+한국장과 미국장이 모두 휴장인 날에도 리포트를 생성하지 않습니다.
+
+```text
+MACROECONOMIC_REPORT_CRON=0 0 8 * * *
+MACROECONOMIC_REPORT_ZONE=Asia/Seoul
+```
+
+CNN과 New York Fed 조회 실패는 기존 Client 재시도 정책을 사용하고, 이메일 발송 실패는 재시도하지 않고
+이벤트 로그와 이메일 발송 이력에 기록합니다.
+
 ```http
 POST /api/v1/reports/20260812-macroeconomic-report/email
 Content-Type: application/json

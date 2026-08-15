@@ -9,7 +9,7 @@ import kr.ai.tomas.common.event.TraceableEvent;
  * 일일 거시경제 리포트에 필요한 분석 데이터 수집을 요청하는 이벤트입니다.
  *
  * <ul>
- *   <li>송신 서비스: {@code Reporting - CreateMacroeconomicReportService}</li>
+ *   <li>송신 서비스: {@code Reporting - CreateMacroeconomicReportService, MacroeconomicReportScheduler}</li>
  *   <li>수신 서비스: {@code Analysis - CollectMacroeconomicDataEventListener}</li>
  * </ul>
  *

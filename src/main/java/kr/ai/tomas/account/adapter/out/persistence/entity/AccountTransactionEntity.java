@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -14,6 +15,7 @@ import kr.ai.tomas.account.domain.type.Market;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.CompactUuid;
+import kr.ai.tomas.common.persistence.EncryptedStringConverter;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -30,9 +32,11 @@ public class AccountTransactionEntity extends AuditableEntity {
 	private String transactionId;
 	@Column(name = "account_id", nullable = false, columnDefinition = "CHAR(32)")
 	private String accountId;
-	@Column(name = "account_number", nullable = false, length = 20)
+	@Column(name = "account_number", nullable = false, length = 512)
+	@Convert(converter = EncryptedStringConverter.class)
 	private String accountNumber;
-	@Column(name = "broker_transaction_id", length = 100)
+	@Column(name = "broker_transaction_id", length = 512)
+	@Convert(converter = EncryptedStringConverter.class)
 	private String brokerTransactionId;
 	@Column(name = "transaction_type", nullable = false, length = 30)
 	private String transactionType;

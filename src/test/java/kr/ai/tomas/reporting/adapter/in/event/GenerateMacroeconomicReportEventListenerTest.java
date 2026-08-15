@@ -18,6 +18,7 @@ import kr.ai.tomas.analysis.event.MacroeconomicDataCollectedEvent.FearAndGreedSn
 import kr.ai.tomas.analysis.event.MacroeconomicDataCollectedEvent.ReferenceRateSnapshot;
 import kr.ai.tomas.common.event.EventId;
 import kr.ai.tomas.common.event.EventTrace;
+import kr.ai.tomas.common.event.EventTraceContext;
 import kr.ai.tomas.reporting.application.port.out.MarkdownDocumentPort;
 import kr.ai.tomas.reporting.application.port.out.MarkdownToPdfPort;
 import kr.ai.tomas.reporting.domain.MarkdownDocument;
@@ -42,15 +43,18 @@ class GenerateMacroeconomicReportEventListenerTest {
 		metrics.put("금리", new BigDecimal("3.6500"));
 		final EventTrace trace = EventTrace.original(new EventId(
 			"2026081003000000REPT" + "a".repeat(32) + "00")).next();
+		final EventTraceContext traceContext = new EventTraceContext();
+		traceContext.push(trace.next());
 		final var event = new MacroeconomicDataCollectedEvent(trace, reportId, Instant.parse("2026-08-10T03:00:00Z"),
 			new FearAndGreedSnapshot(new BigDecimal("67.50"), "GREED", new BigDecimal("65"),
 				new BigDecimal("60"), new BigDecimal("55"), new BigDecimal("40")),
 			List.of(new ReferenceRateSnapshot("SOFR", LocalDate.parse("2026-08-07"), metrics)));
-		final var listener = new GenerateMacroeconomicReportEventListener(markdownPort, pdfPort);
+		final var listener = new GenerateMacroeconomicReportEventListener(markdownPort, pdfPort, traceContext);
 		log.info("Testing macroeconomic report generation event. reportId={}", reportId);
 
 		/* when */
-		listener.generate(event);
+		final var generatedEvent = listener.generate(event);
+		traceContext.pop();
 
 		/* then */
 		final ArgumentCaptor<MarkdownDocument> documentCaptor = ArgumentCaptor.forClass(MarkdownDocument.class);
@@ -60,6 +64,8 @@ class GenerateMacroeconomicReportEventListenerTest {
 				.contains("# TOMAS 거시경제 리포트", "2026-08-10 12:00:00 KST", "ORG 이벤트 ID", "TRZ 이벤트 ID",
                         "| SOFR | 2026-08-07 | 금리 | 3.65 |", "GREED");
 		verify(pdfPort).convert(argThat((MarkdownFileName name) -> name.value().equals(markdownName)));
+		assertThat(generatedEvent.reportId()).isEqualTo(reportId);
+		assertThat(generatedEvent.traceTrzEventIdValue()).endsWith("03");
 		log.info("Generated report documents verified. markdownFileName={}", markdownName);
 	}
 }

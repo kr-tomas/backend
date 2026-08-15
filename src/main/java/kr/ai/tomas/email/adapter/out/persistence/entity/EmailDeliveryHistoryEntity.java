@@ -3,12 +3,15 @@ package kr.ai.tomas.email.adapter.out.persistence.entity;
 import java.time.Instant;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.persistence.AuditableEntity;
+import kr.ai.tomas.common.persistence.EncryptedStringConverter;
+import kr.ai.tomas.common.persistence.SearchableEncryptedStringConverter;
 import kr.ai.tomas.email.domain.EmailDeliveryStatus;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -28,9 +31,11 @@ public class EmailDeliveryHistoryEntity extends AuditableEntity {
 	private EmailDeliveryStatus status;
 	@Column(name = "error_code", columnDefinition = "CHAR(9)")
 	private String errorCode;
-	@Column(name = "masked_local_part", nullable = false, length = 64)
+	@Column(name = "masked_local_part", nullable = false, length = 512)
+	@Convert(converter = EncryptedStringConverter.class)
 	private String maskedLocalPart;
-	@Column(name = "email_domain", nullable = false, length = 253)
+	@Column(name = "email_domain", nullable = false, length = 512)
+	@Convert(converter = SearchableEncryptedStringConverter.class)
 	private String emailDomain;
 	@Column(name = "completed_at")
 	private Instant completedAt;

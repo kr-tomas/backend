@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -13,6 +14,7 @@ import kr.ai.tomas.account.domain.type.AccountType;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.CompactUuid;
+import kr.ai.tomas.common.persistence.SearchableEncryptedStringConverter;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,7 +35,8 @@ public class AccountEntity extends AuditableEntity {
 	private AccountType accountType;
 	@Column(name = "broker", length = 20)
 	private String broker;
-	@Column(name = "account_number", length = 20)
+	@Column(name = "account_number", length = 512)
+	@Convert(converter = SearchableEncryptedStringConverter.class)
 	private String accountNumber;
 	@Column(name = "account_name", nullable = false, length = 100)
 	private String accountName;
@@ -42,6 +45,26 @@ public class AccountEntity extends AuditableEntity {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "currency", nullable = false, length = 3)
 	private Currency currency;
+
+	private AccountEntity(
+		final UUID accountId,
+		final UUID brokerageAccountId,
+		final AccountType accountType,
+		final String broker,
+		final String accountNumber,
+		final String accountName,
+		final BigDecimal registeredAmount,
+		final Currency currency
+	) {
+		this.accountId = CompactUuid.compact(accountId);
+		this.brokerageAccountId = CompactUuid.compact(brokerageAccountId);
+		this.accountType = accountType;
+		this.broker = broker;
+		this.accountNumber = accountNumber;
+		this.accountName = accountName;
+		this.registeredAmount = registeredAmount;
+		this.currency = currency;
+	}
 
 	public static AccountEntity brokerage(
 		final UUID accountId,
@@ -64,25 +87,5 @@ public class AccountEntity extends AuditableEntity {
 	) {
 		return new AccountEntity(accountId, brokerageAccountId, AccountType.VIRTUAL, null, null,
 			accountName, registeredAmount, currency);
-	}
-
-	private AccountEntity(
-		final UUID accountId,
-		final UUID brokerageAccountId,
-		final AccountType accountType,
-		final String broker,
-		final String accountNumber,
-		final String accountName,
-		final BigDecimal registeredAmount,
-		final Currency currency
-	) {
-		this.accountId = CompactUuid.compact(accountId);
-		this.brokerageAccountId = CompactUuid.compact(brokerageAccountId);
-		this.accountType = accountType;
-		this.broker = broker;
-		this.accountNumber = accountNumber;
-		this.accountName = accountName;
-		this.registeredAmount = registeredAmount;
-		this.currency = currency;
 	}
 }

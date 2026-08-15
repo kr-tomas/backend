@@ -76,6 +76,22 @@ class CollectMacroeconomicDataEventListenerTest {
 		log.info("Macroeconomic collection result verified. rateCount={}", result.referenceRates().size());
 	}
 
+	@Test
+	void 거시경제_데이터_수집에_실패하면_예외를_전파한다() {
+		final FindReferenceRatesUseCase ratesUseCase = mock(FindReferenceRatesUseCase.class);
+		final FindFearAndGreedIndexUseCase indexUseCase = mock(FindFearAndGreedIndexUseCase.class);
+		final IllegalStateException failure = new IllegalStateException("collection failed");
+		when(indexUseCase.findFearAndGreedIndex()).thenThrow(failure);
+		final var listener = new CollectMacroeconomicDataEventListener(
+			ratesUseCase, indexUseCase, new EventTraceContext(), Clock.systemUTC());
+
+		assertThatThrownBy(() -> listener.collect(new MacroeconomicDataRequestedEvent(
+			EventTrace.original(new EventId("2026081003000000REPT" + "a".repeat(32) + "00")),
+			"20260810-macroeconomic-report", Instant.parse("2026-08-10T03:00:00Z"))))
+			.isSameAs(failure);
+		verifyNoInteractions(ratesUseCase);
+	}
+
 	private static BigDecimal bd(final String value) {
 		return new BigDecimal(value);
 	}

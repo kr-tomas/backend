@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS EVLG.error_trz_log (
     method_sequence_number CHAR(2) NOT NULL,
     error_code CHAR(9) NOT NULL,
     exception_type VARCHAR(255) NOT NULL,
-    error_message VARCHAR(2000),
+    error_message CLOB,
     stack_trace CLOB NOT NULL,
     CONSTRAINT pk_error_trz_log PRIMARY KEY
         (trz_event_id, trz_tr_dt, trz_tr_tm, sequence_number, method_sequence_number),
@@ -97,8 +97,8 @@ CREATE TABLE IF NOT EXISTS EMAL.email_delivery_history (
     tr_tm CHAR(8) NOT NULL,
     delivery_status VARCHAR(10) NOT NULL,
     error_code CHAR(9),
-    masked_local_part VARCHAR(64) NOT NULL,
-    email_domain VARCHAR(253) NOT NULL,
+    masked_local_part VARCHAR(512) NOT NULL,
+    email_domain VARCHAR(512) NOT NULL,
     completed_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS ACCT.account (
     brokerage_account_id CHAR(32),
     account_type VARCHAR(10) NOT NULL,
     broker VARCHAR(20),
-    account_number VARCHAR(20),
+    account_number VARCHAR(512),
     account_name VARCHAR(100) NOT NULL,
     registered_amount NUMERIC(20,4) NOT NULL,
     currency VARCHAR(3) NOT NULL,
@@ -168,8 +168,8 @@ CREATE TABLE IF NOT EXISTS ACCT.account_holding (
 CREATE TABLE IF NOT EXISTS ACCT.account_transaction (
     transaction_id CHAR(32) PRIMARY KEY,
     account_id CHAR(32) NOT NULL,
-    account_number VARCHAR(20) NOT NULL,
-    broker_transaction_id VARCHAR(100),
+    account_number VARCHAR(512) NOT NULL,
+    broker_transaction_id VARCHAR(512),
     transaction_type VARCHAR(30) NOT NULL,
     market VARCHAR(10),
     symbol VARCHAR(6),
@@ -196,7 +196,7 @@ CREATE TABLE IF NOT EXISTS TRAD.order_history (
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     broker VARCHAR(20) NOT NULL,
-    account_number VARCHAR(20) NOT NULL,
+    account_number VARCHAR(512) NOT NULL,
     market VARCHAR(10) NOT NULL,
     symbol VARCHAR(6) NOT NULL,
     side VARCHAR(10) NOT NULL,
@@ -279,3 +279,43 @@ CREATE TABLE IF NOT EXISTS TRAD.order_cancellation_history (
 
 CREATE INDEX IF NOT EXISTS TRAD.idx_order_cancellation_org_event
     ON TRAD.order_cancellation_history (org_event_id);
+
+CREATE SCHEMA IF NOT EXISTS CUST;
+
+CREATE TABLE IF NOT EXISTS CUST.customer (
+    customer_id CHAR(32) PRIMARY KEY,
+    email_address VARCHAR(1024) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT uk_customer_email_address UNIQUE (email_address)
+);
+
+CREATE TABLE IF NOT EXISTS CUST.customer_broker (
+    customer_broker_id CHAR(32) PRIMARY KEY,
+    customer_id CHAR(32) NOT NULL,
+    broker VARCHAR(20) NOT NULL,
+    client_id VARCHAR(512) NOT NULL,
+    client_secret VARCHAR(1024) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_customer_broker_customer
+        FOREIGN KEY (customer_id) REFERENCES CUST.customer (customer_id),
+    CONSTRAINT uk_customer_broker UNIQUE (customer_id, broker)
+);
+
+CREATE TABLE IF NOT EXISTS CUST.customer_scheduled_job (
+    customer_scheduled_job_id CHAR(32) PRIMARY KEY,
+    customer_id CHAR(32) NOT NULL,
+    job_type VARCHAR(50) NOT NULL,
+    enabled BOOLEAN NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_customer_scheduled_job_customer
+        FOREIGN KEY (customer_id) REFERENCES CUST.customer (customer_id),
+    CONSTRAINT uk_customer_scheduled_job UNIQUE (customer_id, job_type),
+    CONSTRAINT ck_customer_scheduled_job_type
+        CHECK (job_type IN ('MACROECONOMIC_REPORT'))
+);
+
+CREATE INDEX IF NOT EXISTS CUST.idx_customer_scheduled_job_enabled
+    ON CUST.customer_scheduled_job (job_type, enabled);

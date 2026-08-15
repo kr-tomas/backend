@@ -23,10 +23,41 @@ erDiagram
 
 	TRAD_ORDER_HISTORY ||--o| TRAD_ORDER_AMENDMENT_HISTORY : "주문 정정"
 	TRAD_ORDER_HISTORY ||--o| TRAD_ORDER_CANCELLATION_HISTORY : "주문 취소"
+
+	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_BROKER : "등록 증권사"
+	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_SCHEDULED_JOB : "정기 작업 구독"
 ```
 
 - `EMAL.email_delivery_history`는 다른 테이블과 물리 외래 키가 없는 독립 이력 테이블이다.
 - 이벤트 ID와 원거래 ID처럼 업무상 연결되는 값이 있어도 `schema.sql`에 외래 키가 없으면 ERD 관계로 표시하지 않는다.
+
+## 고객
+
+```mermaid
+erDiagram
+	CUST_CUSTOMER {
+		char customer_id PK
+		varchar email_address UK
+	}
+
+	CUST_CUSTOMER_BROKER {
+		char customer_broker_id PK
+		char customer_id FK
+		varchar broker
+		varchar client_id
+		varchar client_secret
+	}
+
+	CUST_CUSTOMER_SCHEDULED_JOB {
+		char customer_scheduled_job_id PK
+		char customer_id FK
+		varchar job_type
+		boolean enabled
+	}
+
+	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_BROKER : "customer_id"
+	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_SCHEDULED_JOB : "customer_id"
+```
 
 ## 이벤트 로그
 
