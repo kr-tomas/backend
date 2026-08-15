@@ -1,0 +1,12 @@
+.git
+.gradle
+build/
+reports/
+docs/
+.idea
+.claude
+.codex
+.ai
+*.iml
+.DS_Store
+HELP.md
