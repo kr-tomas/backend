@@ -6,8 +6,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
-import jakarta.persistence.IdClass;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.CompactUuid;
@@ -20,27 +22,30 @@ import lombok.NoArgsConstructor;
 /** 고객별 정기 작업 사용 여부 Entity입니다. */
 @Getter
 @Entity
-@IdClass(CustomerScheduledJobId.class)
 @Table(name = "customer_scheduled_job", schema = "CUST")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class CustomerScheduledJobEntity extends AuditableEntity {
 	@Id
-	@Column(name = "customer_id", columnDefinition = "CHAR(32)")
-	private String customerId;
-	@Id
+	@Column(name = "customer_scheduled_job_id", columnDefinition = "CHAR(32)")
+	private String customerScheduledJobId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "customer_id", nullable = false, columnDefinition = "CHAR(32)")
+	private CustomerEntity customer;
 	@Enumerated(EnumType.STRING)
-	@Column(name = "job_type", length = 50)
+	@Column(name = "job_type", nullable = false, length = 50)
 	private ScheduledJobType jobType;
 	@Column(name = "enabled", nullable = false)
 	private boolean enabled;
 
 	@Builder
 	private CustomerScheduledJobEntity(
-		final UUID customerId,
+		final UUID customerScheduledJobId,
+		final CustomerEntity customer,
 		final ScheduledJobType jobType,
 		final boolean enabled
 	) {
-		this.customerId = CompactUuid.compact(customerId);
+		this.customerScheduledJobId = CompactUuid.compact(customerScheduledJobId);
+		this.customer = customer;
 		this.jobType = jobType;
 		this.enabled = enabled;
 	}

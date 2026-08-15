@@ -11,10 +11,7 @@ import kr.ai.tomas.common.persistence.CompactUuid;
 import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerBrokerEntity;
 import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerEntity;
 import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerScheduledJobEntity;
-import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerScheduledJobId;
-import kr.ai.tomas.customer.adapter.out.persistence.repository.CustomerBrokerJpaRepository;
 import kr.ai.tomas.customer.adapter.out.persistence.repository.CustomerJpaRepository;
-import kr.ai.tomas.customer.adapter.out.persistence.repository.CustomerScheduledJobJpaRepository;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
 import kr.ai.tomas.customer.application.port.out.CustomerPort;
 import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
@@ -26,8 +23,6 @@ import lombok.RequiredArgsConstructor;
 @Adapter(type = AdapterType.OUT)
 public class CustomerPersistenceAdapter implements CustomerPort {
 	private final CustomerJpaRepository customerRepository;
-	private final CustomerBrokerJpaRepository customerBrokerRepository;
-	private final CustomerScheduledJobJpaRepository scheduledJobRepository;
 
 	@Override
 	public UUID registerCustomer(final ManageCustomerCommand.RegisterCustomer command) {
@@ -41,11 +36,13 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 
 	@Override
 	public void registerBroker(final ManageCustomerCommand.RegisterBroker command) {
-		validateCustomer(command.customerId());
-		customerBrokerRepository.save(CustomerBrokerEntity.builder()
-			.customerId(command.customerId())
+		final CustomerEntity customer = findCustomer(command.customerId());
+		customer.registerBroker(CustomerBrokerEntity.builder()
+			.customerBrokerId(UUID.randomUUID())
+			.customer(customer)
 			.brokerCode(command.brokerCode())
-			.openApiId(command.openApiId())
+			.clientId(command.clientId())
+			.clientSecret(command.clientSecret())
 			.build());
 	}
 
@@ -53,26 +50,19 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 	public void changeScheduledJobSubscription(
 		final ManageCustomerCommand.ChangeScheduledJobSubscription command
 	) {
-		validateCustomer(command.customerId());
-		final CustomerScheduledJobId id = CustomerScheduledJobId.builder()
-			.customerId(CompactUuid.compact(command.customerId()))
+		final CustomerEntity customer = findCustomer(command.customerId());
+		customer.changeScheduledJob(CustomerScheduledJobEntity.builder()
+			.customerScheduledJobId(UUID.randomUUID())
+			.customer(customer)
 			.jobType(command.jobType())
-			.build();
-		final CustomerScheduledJobEntity subscription = scheduledJobRepository.findById(id)
-			.orElseGet(() -> CustomerScheduledJobEntity.builder()
-				.customerId(command.customerId())
-				.jobType(command.jobType())
-				.enabled(command.enabled())
-				.build());
-		subscription.changeEnabled(command.enabled());
-		scheduledJobRepository.save(subscription);
+			.enabled(command.enabled())
+			.build());
 	}
 
 	@Override
 	public List<ScheduledJobRecipientResult> findMacroeconomicReportRecipients() {
 		final ScheduledJobType jobType = ScheduledJobType.MACROECONOMIC_REPORT;
-		final List<String> customerIds = scheduledJobRepository.findEnabledCustomerIds(jobType);
-		return customerRepository.findAllById(customerIds).stream()
+		return customerRepository.findSubscribedCustomers(jobType).stream()
 			.map(customer -> ScheduledJobRecipientResult.builder()
 				.customerId(CompactUuid.hyphenate(customer.getCustomerId()))
 				.emailAddress(customer.getEmailAddress())
@@ -80,9 +70,8 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 			.toList();
 	}
 
-	private void validateCustomer(final UUID customerId) {
-		if (!customerRepository.existsById(CompactUuid.compact(customerId))) {
-			throw new CustomerException(CUSTOMER_NOT_FOUND);
-		}
+	private CustomerEntity findCustomer(final UUID customerId) {
+		return customerRepository.findById(CompactUuid.compact(customerId))
+			.orElseThrow(() -> new CustomerException(CUSTOMER_NOT_FOUND));
 	}
 }

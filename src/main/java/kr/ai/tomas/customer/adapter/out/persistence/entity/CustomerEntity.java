@@ -1,13 +1,19 @@
 package kr.ai.tomas.customer.adapter.out.persistence.entity;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.MapKey;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.CompactUuid;
+import kr.ai.tomas.customer.domain.type.ScheduledJobType;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -24,10 +30,36 @@ public class CustomerEntity extends AuditableEntity {
 	private String customerId;
 	@Column(name = "email_address", nullable = false, unique = true, length = 320)
 	private String emailAddress;
+	@OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+	@MapKey(name = "brokerCode")
+	private final Map<String, CustomerBrokerEntity> brokers = new HashMap<>();
+	@OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+	@MapKey(name = "jobType")
+	private final Map<ScheduledJobType, CustomerScheduledJobEntity> scheduledJobs = new HashMap<>();
 
 	@Builder
 	private CustomerEntity(final UUID customerId, final String emailAddress) {
 		this.customerId = CompactUuid.compact(customerId);
 		this.emailAddress = emailAddress;
+	}
+
+	/** 증권사 인증 정보를 신규 등록하거나 교체합니다. */
+	public void registerBroker(final CustomerBrokerEntity broker) {
+		final CustomerBrokerEntity registeredBroker = brokers.get(broker.getBrokerCode());
+		if (registeredBroker == null) {
+			brokers.put(broker.getBrokerCode(), broker);
+			return;
+		}
+		registeredBroker.changeCredentialsFrom(broker);
+	}
+
+	/** 고객의 정기 작업 사용 여부를 변경합니다. */
+	public void changeScheduledJob(final CustomerScheduledJobEntity scheduledJob) {
+		final CustomerScheduledJobEntity registeredJob = scheduledJobs.get(scheduledJob.getJobType());
+		if (registeredJob == null) {
+			scheduledJobs.put(scheduledJob.getJobType(), scheduledJob);
+			return;
+		}
+		registeredJob.changeEnabled(scheduledJob.isEnabled());
 	}
 }

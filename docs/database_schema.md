@@ -228,16 +228,18 @@
 
 ## `CUST.customer_broker`
 
-고객이 등록한 증권사와 증권사 Open API ID를 저장한다.
+고객이 등록한 증권사와 Open API 인증 정보를 저장한다.
 
 | 컬럼 | 타입 | 필수 | 설명 |
 |---|---|---:|---|
-| `open_api_id` | `VARCHAR(100)` | Y | 증권사가 발급한 Open API ID이자 PK |
+| `customer_broker_id` | `CHAR(32)` | Y | 변경되지 않는 고객 증권사 등록 UUID이자 PK |
 | `customer_id` | `CHAR(32)` | Y | 고객 FK |
 | `broker` | `VARCHAR(20)` | Y | 증권사 코드 |
+| `client_id` | `VARCHAR(200)` | Y | Open API 인증 Client ID |
+| `client_secret` | `VARCHAR(500)` | Y | Open API 인증 Client Secret |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
 
-- 고객은 증권사별 Open API ID를 하나만 등록한다.
+- 고객은 증권사별 인증 정보를 하나만 등록하며 재등록 시 내부 PK는 유지하고 인증 정보를 교체한다.
 
 ## `CUST.customer_scheduled_job`
 
@@ -245,10 +247,13 @@
 
 | 컬럼 | 타입 | 필수 | 설명 |
 |---|---|---:|---|
-| `customer_id` | `CHAR(32)` | Y | 고객 PK·FK |
-| `job_type` | `VARCHAR(50)` | Y | 정기 작업 PK. 현재 `MACROECONOMIC_REPORT` |
+| `customer_scheduled_job_id` | `CHAR(32)` | Y | 고객 정기 작업 등록 UUID이자 PK |
+| `customer_id` | `CHAR(32)` | Y | 고객 FK |
+| `job_type` | `VARCHAR(50)` | Y | 정기 작업. 현재 `MACROECONOMIC_REPORT` |
 | `enabled` | `BOOLEAN` | Y | 정기 작업 신청 여부 |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
+- `customer_id`, `job_type` 조합은 유일하다.
 
 ## 변경 규칙
 

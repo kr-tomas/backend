@@ -15,7 +15,12 @@ public final class ManageCustomerCommand {
 	}
 
 	@Builder
-	public record RegisterBroker(UUID customerId, String brokerCode, String openApiId) {
+	public record RegisterBroker(
+		UUID customerId,
+		String brokerCode,
+		String clientId,
+		String clientSecret
+	) {
 	}
 
 	@Builder

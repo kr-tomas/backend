@@ -42,21 +42,47 @@ class CustomerPersistenceIntegrationTest {
 	}
 
 	@Test
-	void 고객과_증권사_Open_API_ID를_등록한다() {
+	void 고객과_증권사_인증정보를_등록한다() {
 		final UUID customerId = registerCustomer("customer@example.com");
 
 		manageCustomerUseCase.registerBroker(ManageCustomerCommand.RegisterBroker.builder()
 			.customerId(customerId)
 			.brokerCode("TOSS")
-			.openApiId("toss-open-api-id")
+			.clientId("toss-client-id")
+			.clientSecret("toss-client-secret")
 			.build());
 		entityManager.flush();
 
 		assertThat(jdbcTemplate.queryForMap(
-			"SELECT customer_id, broker FROM CUST.customer_broker WHERE open_api_id = ?",
-			"toss-open-api-id"))
+			"SELECT customer_broker_id, customer_id, broker, client_id, client_secret "
+				+ "FROM CUST.customer_broker WHERE customer_id = ?",
+			compact(customerId)))
+			.containsKey("CUSTOMER_BROKER_ID")
 			.containsEntry("CUSTOMER_ID", compact(customerId))
-			.containsEntry("BROKER", "TOSS");
+			.containsEntry("BROKER", "TOSS")
+			.containsEntry("CLIENT_ID", "toss-client-id")
+			.containsEntry("CLIENT_SECRET", "toss-client-secret");
+	}
+
+	@Test
+	void 같은_증권사를_다시_등록하면_내부_ID를_유지하고_인증정보를_교체한다() {
+		final UUID customerId = registerCustomer("customer@example.com");
+		registerBroker(customerId, "old-client-id", "old-secret");
+		entityManager.flush();
+		final String customerBrokerId = jdbcTemplate.queryForObject(
+			"SELECT customer_broker_id FROM CUST.customer_broker WHERE customer_id = ?",
+			String.class, compact(customerId));
+
+		registerBroker(customerId, "new-client-id", "new-secret");
+		entityManager.flush();
+
+		assertThat(jdbcTemplate.queryForMap(
+			"SELECT customer_broker_id, client_id, client_secret "
+				+ "FROM CUST.customer_broker WHERE customer_id = ?",
+			compact(customerId)))
+			.containsEntry("CUSTOMER_BROKER_ID", customerBrokerId)
+			.containsEntry("CLIENT_ID", "new-client-id")
+			.containsEntry("CLIENT_SECRET", "new-secret");
 	}
 
 	@Test
@@ -102,6 +128,19 @@ class CustomerPersistenceIntegrationTest {
 	private UUID registerCustomer(final String emailAddress) {
 		return manageCustomerUseCase.registerCustomer(ManageCustomerCommand.RegisterCustomer.builder()
 			.emailAddress(emailAddress)
+			.build());
+	}
+
+	private void registerBroker(
+		final UUID customerId,
+		final String clientId,
+		final String clientSecret
+	) {
+		manageCustomerUseCase.registerBroker(ManageCustomerCommand.RegisterBroker.builder()
+			.customerId(customerId)
+			.brokerCode("TOSS")
+			.clientId(clientId)
+			.clientSecret(clientSecret)
 			.build());
 	}
 

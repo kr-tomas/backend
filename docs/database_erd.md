@@ -41,14 +41,17 @@ erDiagram
 	}
 
 	CUST_CUSTOMER_BROKER {
-		varchar open_api_id PK
+		char customer_broker_id PK
 		char customer_id FK
 		varchar broker
+		varchar client_id
+		varchar client_secret
 	}
 
 	CUST_CUSTOMER_SCHEDULED_JOB {
-		char customer_id PK, FK
-		varchar job_type PK
+		char customer_scheduled_job_id PK
+		char customer_id FK
+		varchar job_type
 		boolean enabled
 	}
 
