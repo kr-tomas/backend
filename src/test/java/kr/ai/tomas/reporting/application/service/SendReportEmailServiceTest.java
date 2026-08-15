@@ -70,6 +70,24 @@ class SendReportEmailServiceTest {
 		verifyNoInteractions(sendEmailUseCase);
 	}
 
+	@Test
+	void 이메일_발송에_실패하면_예외를_전파한다() {
+		final String reportIdValue = "20260812-macroeconomic-report";
+		when(findReportPdfUseCase.findReportPdf(new FindReportPdfCommand(reportIdValue)))
+			.thenReturn(ReportPdfResult.builder()
+				.reportId(reportIdValue)
+				.fileName(reportIdValue + ".pdf")
+				.contentType("application/pdf")
+				.content(new byte[] {1})
+				.build());
+		final IllegalStateException failure = new IllegalStateException("email failed");
+		when(sendEmailUseCase.send(any())).thenThrow(failure);
+
+		assertThatThrownBy(() -> service.sendReportEmail(
+			new SendReportEmailCommand(reportIdValue, "customer@example.com")))
+			.isSameAs(failure);
+	}
+
 	/** 이메일 헥사고날에 전달한 명령의 수신자, 본문과 PDF 첨부를 검증합니다. */
 	private boolean validEmailCommand(final SendEmailCommand command) {
 		assertThat(command.message().recipients()).singleElement()

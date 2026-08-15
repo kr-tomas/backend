@@ -29,6 +29,13 @@ exchange:
     base-url: https://search.naver.com
     path: /p/csearch/content/qapirender.nhn
 
+reporting:
+  macroeconomic:
+    schedule:
+      cron: ${MACROECONOMIC_REPORT_CRON:0 0 8 * * *}
+      zone: ${MACROECONOMIC_REPORT_ZONE:Asia/Seoul}
+      recipients: ${MACROECONOMIC_REPORT_RECIPIENTS:}
+
 broker:
   order:
     enabled: ${BROKER_ORDER_ENABLED:false}
