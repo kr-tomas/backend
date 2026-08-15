@@ -197,6 +197,24 @@
 | `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 정정 처리 완료 시각 |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
 
+## `TRAD.order_cancellation_history`
+
+`TRAD.order_history`와 기본키를 공유하는 1:1 주문 취소 이력이다. 취소 요청의 원주문 ID, 토스증권 취소 주문 ID와 처리 상태를 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `client_order_id` | `VARCHAR(36)` | Y | 주문 이력 PK이자 FK. 주문과 취소의 1:1 관계 |
+| `org_event_id` | `CHAR(32)` | Y | 최근 취소를 시작한 원거래 UUID |
+| `tr_dt`, `tr_tm` | `CHAR(8)` | Y | 최근 취소 요청 일자와 시각 |
+| `account_sequence` | `INTEGER` | Y | 토스증권 계좌 순번 |
+| `original_broker_order_id` | `VARCHAR(100)` | Y | 취소 대상 토스증권 주문 ID |
+| `cancelled_broker_order_id` | `VARCHAR(100)` | N | 취소 성공 시 토스증권이 발급한 주문 ID |
+| `quantity` | `NUMERIC(20,4)` | N | 취소 수량. `NULL`이면 미체결 수량 전체 |
+| `status` | `VARCHAR(10)` | Y | 처리 상태: `READY`, `SUCCESS`, `FAILED` |
+| `error_code` | `CHAR(9)` | N | 취소 실패 코드 |
+| `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 취소 처리 완료 시각 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
 ## 변경 규칙
 
 - 테이블 변경은 `src/main/resources/schema.sql`, JPA Entity, 이 문서를 함께 수정한다.

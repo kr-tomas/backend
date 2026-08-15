@@ -22,6 +22,7 @@ erDiagram
 	ACCT_ACCOUNT ||--o{ ACCT_ACCOUNT_TRANSACTION : "거래 내역"
 
 	TRAD_ORDER_HISTORY ||--o| TRAD_ORDER_AMENDMENT_HISTORY : "주문 정정"
+	TRAD_ORDER_HISTORY ||--o| TRAD_ORDER_CANCELLATION_HISTORY : "주문 취소"
 ```
 
 - `EMAL.email_delivery_history`는 다른 테이블과 물리 외래 키가 없는 독립 이력 테이블이다.
@@ -119,7 +120,7 @@ erDiagram
 
 `BROKERAGE` 계좌는 `brokerage_account_id`가 없고, `VIRTUAL` 계좌는 하나의 `BROKERAGE` 계좌를 참조한다.
 
-## 주문과 정정
+## 주문과 정정·취소
 
 ```mermaid
 erDiagram
@@ -151,9 +152,23 @@ erDiagram
 		char error_code
 	}
 
+	TRAD_ORDER_CANCELLATION_HISTORY {
+		varchar client_order_id PK, FK
+		char org_event_id
+		integer account_sequence
+		varchar original_broker_order_id UK
+		varchar cancelled_broker_order_id
+		numeric quantity
+		varchar status
+		char error_code
+	}
+
 	TRAD_ORDER_HISTORY ||--o| TRAD_ORDER_AMENDMENT_HISTORY : "client_order_id 공유 PK"
+	TRAD_ORDER_HISTORY ||--o| TRAD_ORDER_CANCELLATION_HISTORY : "client_order_id 공유 PK"
 ```
 
 - 주문 하나에는 최근 정정 이력이 없거나 하나만 존재한다.
 - 정정 테이블의 `client_order_id`는 PK이면서 주문 테이블을 참조하는 FK다.
 - 정정 성공 시 토스증권이 발급한 `amended_broker_order_id`를 주문의 현재 `broker_order_id`로 교체한다.
+- 주문 하나에는 최근 취소 이력이 없거나 하나만 존재한다.
+- 취소 테이블의 `client_order_id`는 PK이면서 주문 테이블을 참조하는 FK다.

@@ -13,6 +13,7 @@ import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.trading.application.port.in.PlaceStockOrderUseCase;
 import kr.ai.tomas.trading.application.port.in.AmendStockOrderUseCase;
+import kr.ai.tomas.trading.application.port.in.CancelStockOrderUseCase;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -22,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 public class StockOrderController {
 	private final PlaceStockOrderUseCase placeStockOrderUseCase;
 	private final AmendStockOrderUseCase amendStockOrderUseCase;
+	private final CancelStockOrderUseCase cancelStockOrderUseCase;
 
 	@PostMapping
 	public ResponseEntity<PlaceStockOrderResponse> placeOrder(@RequestBody final PlaceStockOrderRequest request) {
@@ -36,5 +38,14 @@ public class StockOrderController {
 	) {
 		return ResponseEntity.status(ACCEPTED)
 			.body(AmendStockOrderResponse.from(amendStockOrderUseCase.amendOrder(request.toCommand(orderId))));
+	}
+
+	@PostMapping("/{orderId}/cancellations")
+	public ResponseEntity<CancelStockOrderResponse> cancelOrder(
+		@PathVariable final String orderId,
+		@RequestBody final CancelStockOrderRequest request
+	) {
+		return ResponseEntity.status(ACCEPTED)
+			.body(CancelStockOrderResponse.from(cancelStockOrderUseCase.cancelOrder(request.toCommand(orderId))));
 	}
 }
