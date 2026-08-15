@@ -75,4 +75,27 @@ public final class RecordOrderHistoryCommand {
 		Instant completedAt
 	) {
 	}
+
+	/** 기존 주문 행에 취소 요청을 준비 상태로 기록합니다. */
+	@Builder
+	public record PrepareCancellation(
+		String originalBrokerOrderId,
+		UUID originalEventId,
+		String transactionDate,
+		String transactionTime,
+		int accountSequence,
+		BigDecimal quantity
+	) {
+	}
+
+	/** 준비된 취소 요청을 성공 또는 실패 결과로 갱신합니다. */
+	@Builder
+	public record CompleteCancellation(
+		String originalBrokerOrderId,
+		OrderRequestStatus status,
+		String cancelledBrokerOrderId,
+		String errorCode,
+		Instant completedAt
+	) {
+	}
 }

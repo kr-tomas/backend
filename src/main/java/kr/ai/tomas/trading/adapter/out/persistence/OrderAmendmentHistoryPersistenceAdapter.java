@@ -10,6 +10,7 @@ import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderAmendmentHistoryEntity;
 import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderHistoryEntity;
 import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderAmendmentHistoryJpaRepository;
+import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderCancellationHistoryJpaRepository;
 import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderHistoryJpaRepository;
 import kr.ai.tomas.trading.application.command.RecordOrderHistoryCommand;
 import kr.ai.tomas.trading.application.port.out.OrderAmendmentHistoryPort;
@@ -23,12 +24,16 @@ import lombok.RequiredArgsConstructor;
 public class OrderAmendmentHistoryPersistenceAdapter implements OrderAmendmentHistoryPort {
 	private final OrderHistoryJpaRepository orderRepository;
 	private final OrderAmendmentHistoryJpaRepository amendmentRepository;
+	private final OrderCancellationHistoryJpaRepository cancellationRepository;
 
 	@Override
 	@Transactional
 	public void prepare(final RecordOrderHistoryCommand.PrepareAmendment command) {
 		final OrderHistoryEntity order = orderRepository.findByBrokerOrderIdForUpdate(command.originalBrokerOrderId())
 			.orElseThrow(() -> new TradingException(ORDER_NOT_FOUND));
+		if (hasCancellationBlockingAmendment(order)) {
+			throw new TradingException(DUPLICATE_ORDER_AMENDMENT);
+		}
 		final OrderAmendmentHistoryEntity amendment = amendmentRepository
 			.findByClientOrderIdForUpdate(order.getClientOrderId())
 			.map(existing -> prepareExisting(existing, command))
@@ -38,6 +43,12 @@ public class OrderAmendmentHistoryPersistenceAdapter implements OrderAmendmentHi
 		} catch (final DataIntegrityViolationException exception) {
 			throw new TradingException(DUPLICATE_ORDER_AMENDMENT, exception);
 		}
+	}
+
+	private boolean hasCancellationBlockingAmendment(final OrderHistoryEntity order) {
+		return cancellationRepository.findById(order.getClientOrderId())
+			.map(cancellation -> cancellation.blocksAmendment())
+			.orElse(false);
 	}
 
 	@Override

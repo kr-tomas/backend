@@ -9,9 +9,12 @@ import kr.ai.tomas.trading.adapter.out.broker.toss.TossAccountScopedRequest;
 import kr.ai.tomas.trading.adapter.out.broker.toss.auth.TossBrokerAuthTokenProvider;
 import kr.ai.tomas.trading.application.command.BrokerOrderCommand;
 import kr.ai.tomas.trading.application.command.BrokerOrderAmendmentCommand;
+import kr.ai.tomas.trading.application.command.BrokerOrderCancellationCommand;
 import kr.ai.tomas.trading.application.port.out.BrokerOrderAmendmentPort;
+import kr.ai.tomas.trading.application.port.out.BrokerOrderCancellationPort;
 import kr.ai.tomas.trading.application.port.out.BrokerOrderPort;
 import kr.ai.tomas.trading.application.result.BrokerOrderAmendmentResult;
+import kr.ai.tomas.trading.application.result.BrokerOrderCancellationResult;
 import kr.ai.tomas.trading.application.result.BrokerOrderDetails;
 import kr.ai.tomas.trading.application.result.BrokerOrderResult;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
@@ -22,7 +25,7 @@ import lombok.RequiredArgsConstructor;
 /** 토스증권 실제 주문과 비운영 모의 주문을 실행합니다. */
 @Adapter(type = AdapterType.OUT)
 @RequiredArgsConstructor
-public class TossOrderAdapter implements BrokerOrderPort, BrokerOrderAmendmentPort {
+public class TossOrderAdapter implements BrokerOrderPort, BrokerOrderAmendmentPort, BrokerOrderCancellationPort {
 	private final TossOrderClient client;
 	private final TossBrokerAuthTokenProvider tokenProvider;
 	private final OrderExecutionGuard executionGuard;
@@ -90,5 +93,32 @@ public class TossOrderAdapter implements BrokerOrderPort, BrokerOrderAmendmentPo
 	private BrokerOrderAmendmentResult simulatedAmendment(final BrokerOrderAmendmentCommand command) {
 		final UUID id = UUID.nameUUIDFromBytes(command.originalOrderId().getBytes(StandardCharsets.UTF_8));
 		return new BrokerOrderAmendmentResult("SIM-" + id);
+	}
+
+	@Override
+	public BrokerOrderCancellationResult cancelOrder(final BrokerOrderCancellationCommand command) {
+		return executionGuard.execute(() -> cancelActualOrder(command), () -> simulatedCancellation(command));
+	}
+
+	private BrokerOrderCancellationResult cancelActualOrder(final BrokerOrderCancellationCommand command) {
+		final AuthTokenResult token = tokenProvider.provider();
+		final TossOrderCancellationResponse response = client.cancelOrder(
+			new TossAccountScopedRequest(token.accessToken(), command.accountSequence()),
+			command.originalOrderId(), TossOrderCancellationRequest.from(command));
+		if (hasInvalidCancellationResult(response)) {
+			throw new TradingException(TradingErrorCode.TOSS_API_RESPONSE_INVALID);
+		}
+		return new BrokerOrderCancellationResult(response.result().orderId());
+	}
+
+	private boolean hasInvalidCancellationResult(final TossOrderCancellationResponse response) {
+		return response.result() == null
+			|| response.result().orderId() == null
+			|| response.result().orderId().isBlank();
+	}
+
+	private BrokerOrderCancellationResult simulatedCancellation(final BrokerOrderCancellationCommand command) {
+		final UUID id = UUID.nameUUIDFromBytes(command.originalOrderId().getBytes(StandardCharsets.UTF_8));
+		return new BrokerOrderCancellationResult("SIM-" + id);
 	}
 }

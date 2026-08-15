@@ -12,7 +12,9 @@ import org.junit.jupiter.api.Test;
 import kr.ai.tomas.trading.adapter.out.broker.toss.auth.TossBrokerAuthTokenProvider;
 import kr.ai.tomas.trading.application.command.BrokerOrderCommand;
 import kr.ai.tomas.trading.application.command.BrokerOrderAmendmentCommand;
+import kr.ai.tomas.trading.application.command.BrokerOrderCancellationCommand;
 import kr.ai.tomas.trading.application.result.BrokerOrderAmendmentResult;
+import kr.ai.tomas.trading.application.result.BrokerOrderCancellationResult;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.application.result.BrokerOrderDetails;
 import kr.ai.tomas.trading.application.result.BrokerOrderResult;
@@ -138,6 +140,46 @@ class TossOrderAdapterTest {
 			.isEqualTo(TradingErrorCode.TOSS_API_RESPONSE_INVALID.getCode());
 	}
 
+	@Test
+	void 운영에서는_인증_후_실제_주문_취소를_실행한다() {
+		when(executionGuard.execute(any(), any())).thenAnswer(invocation -> {
+			Supplier<BrokerOrderCancellationResult> actual = invocation.getArgument(0);
+			return actual.get();
+		});
+		when(tokenProvider.provider()).thenReturn(token());
+		when(client.cancelOrder(any(), eq("original-order"), any()))
+			.thenReturn(new TossOrderCancellationResponse(
+				new TossOrderCancellationResponse.TossOrder("cancelled-order")));
+
+		assertThat(adapter.cancelOrder(cancellationCommand()).cancelledOrderId()).isEqualTo("cancelled-order");
+	}
+
+	@Test
+	void 비운영에서는_모의_주문_취소_결과를_반환한다() {
+		when(executionGuard.execute(any(), any())).thenAnswer(invocation -> {
+			Supplier<BrokerOrderCancellationResult> simulated = invocation.getArgument(1);
+			return simulated.get();
+		});
+
+		assertThat(adapter.cancelOrder(cancellationCommand()).cancelledOrderId()).startsWith("SIM-");
+		verifyNoInteractions(client, tokenProvider);
+	}
+
+	@Test
+	void 취소된_주문번호가_없으면_응답_오류를_던진다() {
+		when(executionGuard.execute(any(), any())).thenAnswer(invocation -> {
+			Supplier<BrokerOrderCancellationResult> actual = invocation.getArgument(0);
+			return actual.get();
+		});
+		when(tokenProvider.provider()).thenReturn(token());
+		when(client.cancelOrder(any(), any(), any())).thenReturn(new TossOrderCancellationResponse(null));
+
+		assertThatThrownBy(() -> adapter.cancelOrder(cancellationCommand()))
+			.isInstanceOf(TradingException.class)
+			.extracting("code")
+			.isEqualTo(TradingErrorCode.TOSS_API_RESPONSE_INVALID.getCode());
+	}
+
 	private BrokerOrderCommand command() {
 		return new BrokerOrderCommand(1, new Symbol("005930"), OrderSide.BUY, OrderType.LIMIT,
 			BigDecimal.ONE, BigDecimal.valueOf(70000), new ClientOrderId("order-001"));
@@ -146,6 +188,10 @@ class TossOrderAdapterTest {
 	private BrokerOrderAmendmentCommand amendmentCommand() {
 		return new BrokerOrderAmendmentCommand(1, "original-order", OrderType.LIMIT,
 			BigDecimal.ONE, BigDecimal.valueOf(70000));
+	}
+
+	private BrokerOrderCancellationCommand cancellationCommand() {
+		return new BrokerOrderCancellationCommand(1, "original-order", BigDecimal.ONE);
 	}
 
 	private AuthTokenResult token() {

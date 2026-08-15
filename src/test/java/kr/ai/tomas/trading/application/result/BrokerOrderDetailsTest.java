@@ -28,4 +28,23 @@ class BrokerOrderDetailsTest {
 		assertThat(new BrokerOrderDetails(BrokerOrderStatus.UNKNOWN, BigDecimal.TEN, BigDecimal.ZERO)
 			.canAmend(BigDecimal.ONE)).isFalse();
 	}
+
+	@Test
+	void 미체결_잔여수량_이내면_취소할_수_있다() {
+		final var order = new BrokerOrderDetails(
+			BrokerOrderStatus.PARTIAL_FILLED, BigDecimal.TEN, BigDecimal.valueOf(3));
+
+		assertThat(order.canCancel(BigDecimal.valueOf(7))).isTrue();
+		assertThat(order.canCancel(null)).isTrue();
+	}
+
+	@Test
+	void 완료된_주문이거나_잔여수량을_초과하면_취소할_수_없다() {
+		assertThat(new BrokerOrderDetails(BrokerOrderStatus.FILLED, BigDecimal.TEN, BigDecimal.TEN)
+			.canCancel(null)).isFalse();
+		assertThat(new BrokerOrderDetails(BrokerOrderStatus.CANCELED, BigDecimal.TEN, BigDecimal.ZERO)
+			.canCancel(null)).isFalse();
+		assertThat(new BrokerOrderDetails(BrokerOrderStatus.PENDING, BigDecimal.TEN, BigDecimal.valueOf(3))
+			.canCancel(BigDecimal.valueOf(8))).isFalse();
+	}
 }

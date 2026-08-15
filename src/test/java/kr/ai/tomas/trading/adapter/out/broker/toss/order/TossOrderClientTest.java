@@ -68,6 +68,23 @@ class TossOrderClientTest {
 			new TossOrderAmendmentRequest("LIMIT", "1", "70000"))).isSameAs(expected);
 	}
 
+	@Test
+	void 주문_취소를_요청한다() {
+		final RestTemplate restTemplate = mock(RestTemplate.class);
+		final TossBrokerProperties properties = mock(TossBrokerProperties.class);
+		final TossOrderClient client = client(restTemplate, properties);
+		final TossOrderCancellationResponse expected = new TossOrderCancellationResponse(
+			new TossOrderCancellationResponse.TossOrder("cancelled-order"));
+		when(properties.getBaseUrl()).thenReturn("https://openapi.tossinvest.com");
+		when(properties.getCancelOrderPath()).thenReturn("/api/v1/orders/{orderId}/cancel");
+		when(restTemplate.exchange(eq("https://openapi.tossinvest.com/api/v1/orders/{orderId}/cancel"),
+			eq(HttpMethod.POST), any(HttpEntity.class), eq(TossOrderCancellationResponse.class), eq("order-1")))
+			.thenReturn(ResponseEntity.ok(expected));
+
+		assertThat(client.cancelOrder(new TossAccountScopedRequest("token", 1), "order-1",
+			new TossOrderCancellationRequest("1"))).isSameAs(expected);
+	}
+
 	private TossOrderClient client(final RestTemplate restTemplate, final TossBrokerProperties properties) {
 		return new TossOrderClient(restTemplate, properties,
 			new TossRequestFactory(), new TossOrderApiExecutor(new TossErrorTranslator()));

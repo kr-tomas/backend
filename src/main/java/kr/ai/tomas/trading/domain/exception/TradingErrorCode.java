@@ -39,7 +39,9 @@ public enum TradingErrorCode implements GlobalErrorCode {
 	TOSS_API_REQUEST_REJECTED("BROK00030", "증권사가 요청을 거부했습니다."),
 	ORDER_SIMULATION_FAILED("BROK00031", "모의 주문 실행에 실패했습니다."),
 	ORDER_AMENDMENT_NOT_ALLOWED("BROK00032", "정정할 수 없는 주문입니다."),
-	DUPLICATE_ORDER_AMENDMENT("BROK00033", "이미 접수된 주문 정정 요청입니다.");
+	DUPLICATE_ORDER_AMENDMENT("BROK00033", "이미 접수된 주문 정정 요청입니다."),
+	ORDER_CANCELLATION_NOT_ALLOWED("BROK00034", "취소할 수 없는 주문입니다."),
+	DUPLICATE_ORDER_CANCELLATION("BROK00035", "이미 접수된 주문 취소 요청입니다.");
 
 	private final String code;
 	private final String message;

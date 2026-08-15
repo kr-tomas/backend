@@ -254,3 +254,28 @@ CREATE TABLE IF NOT EXISTS TRAD.order_amendment_history (
 
 CREATE INDEX IF NOT EXISTS TRAD.idx_order_amendment_org_event
     ON TRAD.order_amendment_history (org_event_id);
+
+CREATE TABLE IF NOT EXISTS TRAD.order_cancellation_history (
+    client_order_id VARCHAR(36) PRIMARY KEY,
+    org_event_id CHAR(32) NOT NULL,
+    tr_dt CHAR(8) NOT NULL,
+    tr_tm CHAR(8) NOT NULL,
+    account_sequence INTEGER NOT NULL,
+    original_broker_order_id VARCHAR(100) NOT NULL,
+    cancelled_broker_order_id VARCHAR(100),
+    quantity NUMERIC(20,4),
+    status VARCHAR(10) NOT NULL,
+    error_code CHAR(9),
+    completed_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_order_cancellation_history_order
+        FOREIGN KEY (client_order_id) REFERENCES TRAD.order_history (client_order_id),
+    CONSTRAINT ck_order_cancellation_history_status
+        CHECK (status IN ('READY', 'SUCCESS', 'FAILED')),
+    CONSTRAINT uk_order_cancellation_original_broker_order
+        UNIQUE (original_broker_order_id)
+);
+
+CREATE INDEX IF NOT EXISTS TRAD.idx_order_cancellation_org_event
+    ON TRAD.order_cancellation_history (org_event_id);
