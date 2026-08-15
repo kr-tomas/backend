@@ -51,7 +51,9 @@ public class TossErrorTranslator {
 		Map.entry("order-outside-regular-hours", ORDER_OUTSIDE_REGULAR_HOURS),
 		Map.entry("us-modify-quantity-not-supported", ORDER_REQUEST_INVALID),
 		Map.entry("invalid-order-request", ORDER_REQUEST_INVALID),
-		Map.entry("conditional-order-not-found", CONDITIONAL_ORDER_NOT_FOUND)
+		Map.entry("conditional-order-not-found", CONDITIONAL_ORDER_NOT_FOUND),
+		Map.entry("exchange-rate-not-found", EXCHANGE_RATE_NOT_FOUND),
+		Map.entry("invalid-request", UNSUPPORTED_CURRENCY)
 	);
 
 	/**
