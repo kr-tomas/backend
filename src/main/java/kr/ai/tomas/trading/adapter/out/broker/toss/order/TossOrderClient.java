@@ -64,4 +64,15 @@ public class TossOrderClient {
 			properties.getBaseUrl() + properties.getModifyOrderPath(), HttpMethod.POST,
 			requestFactory.jsonBody(request, body), TossOrderAmendmentResponse.class, orderId));
 	}
+
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.REQUIRED)
+	public TossOrderCancellationResponse cancelOrder(
+		final TossAccountScopedRequest request,
+		final String orderId,
+		final TossOrderCancellationRequest body
+	) {
+		return apiExecutor.execute(() -> restTemplate.exchange(
+			properties.getBaseUrl() + properties.getCancelOrderPath(), HttpMethod.POST,
+			requestFactory.jsonBody(request, body), TossOrderCancellationResponse.class, orderId));
+	}
 }
