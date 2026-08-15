@@ -34,7 +34,6 @@ reporting:
     schedule:
       cron: ${MACROECONOMIC_REPORT_CRON:0 0 8 * * *}
       zone: ${MACROECONOMIC_REPORT_ZONE:Asia/Seoul}
-      recipients: ${MACROECONOMIC_REPORT_RECIPIENTS:}
 
 broker:
   order:
