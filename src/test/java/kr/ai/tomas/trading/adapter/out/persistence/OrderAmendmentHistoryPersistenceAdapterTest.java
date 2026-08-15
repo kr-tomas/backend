@@ -15,8 +15,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderAmendmentHistoryEntity;
+import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderCancellationHistoryEntity;
 import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderHistoryEntity;
 import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderAmendmentHistoryJpaRepository;
+import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderCancellationHistoryJpaRepository;
 import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderHistoryJpaRepository;
 import kr.ai.tomas.trading.application.command.RecordOrderHistoryCommand;
 import kr.ai.tomas.trading.domain.ClientOrderId;
@@ -33,8 +35,10 @@ class OrderAmendmentHistoryPersistenceAdapterTest {
 	private final OrderHistoryJpaRepository orderRepository = mock(OrderHistoryJpaRepository.class);
 	private final OrderAmendmentHistoryJpaRepository amendmentRepository =
 		mock(OrderAmendmentHistoryJpaRepository.class);
+	private final OrderCancellationHistoryJpaRepository cancellationRepository =
+		mock(OrderCancellationHistoryJpaRepository.class);
 	private final OrderAmendmentHistoryPersistenceAdapter adapter =
-		new OrderAmendmentHistoryPersistenceAdapter(orderRepository, amendmentRepository);
+		new OrderAmendmentHistoryPersistenceAdapter(orderRepository, amendmentRepository, cancellationRepository);
 
 	@Test
 	void 주문과_같은_clientOrderId로_정정_이력을_저장한다() {
@@ -73,6 +77,18 @@ class OrderAmendmentHistoryPersistenceAdapterTest {
 		final OrderAmendmentHistoryEntity amendment = amendment(order, "original-order");
 		when(orderRepository.findByBrokerOrderIdForUpdate("original-order")).thenReturn(Optional.of(order));
 		when(amendmentRepository.findByClientOrderIdForUpdate(CLIENT_ORDER_ID)).thenReturn(Optional.of(amendment));
+
+		assertThatThrownBy(() -> adapter.prepare(prepare("original-order", BigDecimal.valueOf(71000))))
+			.isInstanceOf(TradingException.class)
+			.extracting("code")
+			.isEqualTo(TradingErrorCode.DUPLICATE_ORDER_AMENDMENT.getCode());
+	}
+
+	@Test
+	void 진행중이거나_성공한_취소가_있으면_정정을_거절한다() {
+		final OrderHistoryEntity order = completedOrder("original-order");
+		when(orderRepository.findByBrokerOrderIdForUpdate("original-order")).thenReturn(Optional.of(order));
+		when(cancellationRepository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.of(cancellation(order)));
 
 		assertThatThrownBy(() -> adapter.prepare(prepare("original-order", BigDecimal.valueOf(71000))))
 			.isInstanceOf(TradingException.class)
@@ -193,6 +209,18 @@ class OrderAmendmentHistoryPersistenceAdapterTest {
 			.orderType(OrderType.LIMIT)
 			.quantity(BigDecimal.ONE)
 			.price(BigDecimal.valueOf(71000))
+			.build();
+	}
+
+	private OrderCancellationHistoryEntity cancellation(final OrderHistoryEntity order) {
+		return OrderCancellationHistoryEntity.builder()
+			.orderHistory(order)
+			.originalEventId(ORG_EVENT_ID)
+			.transactionDate("20260814")
+			.transactionTime("01164619")
+			.accountSequence(1)
+			.originalBrokerOrderId("original-order")
+			.quantity(BigDecimal.ONE)
 			.build();
 	}
 
