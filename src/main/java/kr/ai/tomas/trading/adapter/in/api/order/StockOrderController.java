@@ -3,19 +3,21 @@ package kr.ai.tomas.trading.adapter.in.api.order;
 import static org.springframework.http.HttpStatus.*;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
-import kr.ai.tomas.trading.application.port.in.PlaceStockOrderUseCase;
+import kr.ai.tomas.common.annotation.NonProductionProfile;
 import kr.ai.tomas.trading.application.port.in.AmendStockOrderUseCase;
 import kr.ai.tomas.trading.application.port.in.CancelStockOrderUseCase;
+import kr.ai.tomas.trading.application.port.in.PlaceStockOrderUseCase;
 import lombok.RequiredArgsConstructor;
 
+@NonProductionProfile
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/trading/orders")
