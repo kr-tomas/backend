@@ -21,4 +21,6 @@ public interface OrderAmendmentHistoryJpaRepository
 		@Param("clientOrderId") ClientOrderId clientOrderId);
 
 	Optional<OrderAmendmentHistoryEntity> findByOriginalBrokerOrderId(String originalBrokerOrderId);
+
+	Optional<OrderAmendmentHistoryEntity> findByAmendedBrokerOrderId(String amendedBrokerOrderId);
 }

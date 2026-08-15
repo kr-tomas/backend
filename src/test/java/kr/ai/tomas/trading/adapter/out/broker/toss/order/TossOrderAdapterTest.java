@@ -13,6 +13,7 @@ import kr.ai.tomas.trading.adapter.out.broker.toss.auth.TossBrokerAuthTokenProvi
 import kr.ai.tomas.trading.application.command.BrokerOrderCommand;
 import kr.ai.tomas.trading.application.command.BrokerOrderAmendmentCommand;
 import kr.ai.tomas.trading.application.command.BrokerOrderCancellationCommand;
+import kr.ai.tomas.trading.application.command.FindStockOrderCommand;
 import kr.ai.tomas.trading.application.result.BrokerOrderAmendmentResult;
 import kr.ai.tomas.trading.application.result.BrokerOrderCancellationResult;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
@@ -87,6 +88,52 @@ class TossOrderAdapterTest {
 
 		assertThat(result.status()).isEqualTo(BrokerOrderStatus.PARTIAL_FILLED);
 		assertThat(result.filledQuantity()).isEqualByComparingTo("1");
+	}
+
+	@Test
+	void 주문_목록을_공통_결과로_변환한다() {
+		when(tokenProvider.provider()).thenReturn(token());
+		when(client.findOrders(any(), any())).thenReturn(new TossOrdersResponse(
+			new TossOrdersResponse.Result(java.util.List.of(), "next", true)));
+
+		final var result = adapter.findOrders(new FindStockOrderCommand.Orders(Broker.TOSS, "12345678", 1,
+			FindStockOrderCommand.OrderLifecycle.CLOSED, null, null, null, null, null, null, null, 20));
+
+		assertThat(result.nextCursor()).isEqualTo("next");
+		assertThat(result.hasNext()).isTrue();
+	}
+
+	@Test
+	void 주문_상세를_공통_결과로_변환한다() {
+		when(tokenProvider.provider()).thenReturn(token());
+		when(client.findOrderForQuery(any(), eq("broker-order"))).thenReturn(new TossOrderDetailsResponse(
+			new TossOrderDetailsResponse.TossOrderDetails(BrokerOrderStatus.PENDING, BigDecimal.ONE,
+				new TossOrderDetailsResponse.Execution(BigDecimal.ZERO))));
+
+		final var result = adapter.findOrder(
+			new FindStockOrderCommand.Order(Broker.TOSS, "12345678", 1, "broker-order"));
+
+		assertThat(result.status()).isEqualTo(BrokerOrderStatus.PENDING);
+	}
+
+	@Test
+	void 주문_목록_응답이_없으면_예외를_던진다() {
+		when(tokenProvider.provider()).thenReturn(token());
+		when(client.findOrders(any(), any())).thenReturn(new TossOrdersResponse(null));
+
+		assertThatThrownBy(() -> adapter.findOrders(new FindStockOrderCommand.Orders(Broker.TOSS, "12345678", 1,
+			FindStockOrderCommand.OrderLifecycle.OPEN, null, null, null, null, null, null, null, 20)))
+			.isInstanceOf(TradingException.class);
+	}
+
+	@Test
+	void 주문_상세_응답이_없으면_예외를_던진다() {
+		when(tokenProvider.provider()).thenReturn(token());
+		when(client.findOrderForQuery(any(), any())).thenReturn(new TossOrderDetailsResponse(null));
+
+		assertThatThrownBy(() -> adapter.findOrder(
+			new FindStockOrderCommand.Order(Broker.TOSS, "12345678", 1, "broker-order")))
+			.isInstanceOf(TradingException.class);
 	}
 
 	@Test
