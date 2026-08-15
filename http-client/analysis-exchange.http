@@ -1,0 +1,11 @@
+### 현재 공포·탐욕 지수
+GET {{baseUrl}}/api/v1/analysis/fear-and-greed-index
+Accept: application/json
+
+### 최신 미국 기준금리
+GET {{baseUrl}}/api/v1/analysis/reference-rates
+Accept: application/json
+
+### USD 1달러를 KRW로 환산
+GET {{baseUrl}}/api/v1/exchange-rates?baseCurrency=USD&quoteCurrency=KRW&amount=1
+Accept: application/json

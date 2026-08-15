@@ -1,0 +1,33 @@
+### 일반 텍스트 이메일 발송
+POST {{baseUrl}}/api/v1/emails
+Content-Type: application/json
+Accept: application/json
+
+{
+  "recipients": [
+    "{{email}}"
+  ],
+  "subject": "TOMAS HTTP Client 테스트",
+  "body": "IntelliJ IDEA HTTP Client에서 보낸 테스트 이메일입니다.",
+  "attachments": []
+}
+
+### Base64 첨부파일이 있는 이메일 발송
+POST {{baseUrl}}/api/v1/emails
+Content-Type: application/json
+Accept: application/json
+
+{
+  "recipients": [
+    "{{email}}"
+  ],
+  "subject": "TOMAS 첨부파일 테스트",
+  "body": "hello.txt 파일을 첨부합니다.",
+  "attachments": [
+    {
+      "fileName": "hello.txt",
+      "contentType": "text/plain",
+      "content": [72, 101, 108, 108, 111, 44, 32, 84, 79, 77, 65, 83, 33]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+### Markdown 문서 생성
+# @name createMarkdown
+POST {{baseUrl}}/api/v1/reporting/markdown-documents
+Content-Type: application/json
+Accept: application/json
+
+{
+  "fileName": "{{markdownFileName}}",
+  "content": "# TOMAS API Sample\n\nIntelliJ HTTP Client로 생성한 문서입니다."
+}
+
+### 생성한 Markdown을 PDF로 변환
+POST {{baseUrl}}/api/v1/reporting/pdf-documents
+Content-Type: application/json
+Accept: application/json
+
+{
+  "markdownFileName": "{{markdownFileName}}"
+}
+
+### 포트폴리오 리포트 생성 접수
+POST {{baseUrl}}/api/v1/reporting/portfolio-reports?broker={{broker}}&accountSequence={{accountSequence}}
+Accept: application/json
+
+### 거시경제 리포트 생성 접수
+POST {{baseUrl}}/api/v1/reporting/macroeconomic-reports
+Accept: application/json
+
+### 생성 완료된 리포트를 이메일로 발송 접수
+POST {{baseUrl}}/api/v1/reports/{{reportId}}/email
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "{{email}}"
+}

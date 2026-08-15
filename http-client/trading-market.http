@@ -1,0 +1,43 @@
+### 전체 시장 운영 정보
+GET {{baseUrl}}/api/v1/trading/markets
+Accept: application/json
+
+### 특정 일자의 한국 시장 운영 정보
+GET {{baseUrl}}/api/v1/trading/markets/KR?date=2026-08-17
+Accept: application/json
+
+### 복수 종목 현재가
+GET {{baseUrl}}/api/v1/trading/market-data/prices?symbols={{krSymbol}}&symbols={{usSymbol}}
+Accept: application/json
+
+### 일봉 캔들
+GET {{baseUrl}}/api/v1/trading/market-data/candles/{{krSymbol}}?interval=1d&count=20&adjusted=true
+Accept: application/json
+
+### 특정 시각 이전 분봉 캔들
+GET {{baseUrl}}/api/v1/trading/market-data/candles/{{krSymbol}}?interval=1m&count=20&before=2026-08-14T15:30:00%2B09:00&adjusted=true
+Accept: application/json
+
+### 최근 체결
+GET {{baseUrl}}/api/v1/trading/market-data/trades/{{krSymbol}}?count=20
+Accept: application/json
+
+### 호가
+GET {{baseUrl}}/api/v1/trading/market-data/orderbook/{{krSymbol}}
+Accept: application/json
+
+### 가격 제한
+GET {{baseUrl}}/api/v1/trading/market-data/price-limits/{{krSymbol}}
+Accept: application/json
+
+### 복수 종목 기본 정보
+GET {{baseUrl}}/api/v1/trading/stocks?symbols={{krSymbol}}&symbols={{usSymbol}}
+Accept: application/json
+
+### 전체 활성 KOSPI 보통주
+GET {{baseUrl}}/api/v1/trading/stocks/all?market=KOSPI&status=ACTIVE&securityType=STOCK&commonShare=true
+Accept: application/json
+
+### 종목 투자 유의 정보
+GET {{baseUrl}}/api/v1/trading/stocks/{{krSymbol}}/warnings
+Accept: application/json

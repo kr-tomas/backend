@@ -1,0 +1,44 @@
+### 지정가 매수 주문
+# @name placeOrder
+POST {{baseUrl}}/api/v1/trading/orders
+Content-Type: application/json
+Accept: application/json
+
+{
+  "broker": "{{broker}}",
+  "accountNumber": "{{accountNumber}}",
+  "accountSequenceNumber": {{accountSequence}},
+  "market": "KOSPI",
+  "symbol": "{{krSymbol}}",
+  "side": "BUY",
+  "orderType": "LIMIT",
+  "quantity": 1,
+  "price": 70000,
+  "currency": "KRW"
+}
+
+### 주문 정정
+# local의 모의 주문 ID가 아니라 실제 토스증권 주문 ID가 필요하다.
+POST {{baseUrl}}/api/v1/trading/orders/{{orderId}}/amendments
+Content-Type: application/json
+Accept: application/json
+
+{
+  "broker": "{{broker}}",
+  "accountSequenceNumber": {{accountSequence}},
+  "orderType": "LIMIT",
+  "quantity": 1,
+  "price": 71000
+}
+
+### 주문 일부 취소
+# quantity를 제거하면 남은 미체결 수량 전체를 취소한다.
+POST {{baseUrl}}/api/v1/trading/orders/{{orderId}}/cancellations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "broker": "{{broker}}",
+  "accountSequenceNumber": {{accountSequence}},
+  "quantity": 1
+}

@@ -1,0 +1,15 @@
+### 토스증권 계좌 목록
+GET {{baseUrl}}/api/v1/account?broker={{broker}}
+Accept: application/json
+
+### 계좌의 KRW 매수 가능 금액
+GET {{baseUrl}}/api/v1/account/balance?broker={{broker}}&accountSequence={{accountSequence}}&currency=KRW
+Accept: application/json
+
+### 계좌의 전체 보유 종목
+GET {{baseUrl}}/api/v1/account/holdings?broker={{broker}}&accountSequence={{accountSequence}}
+Accept: application/json
+
+### 계좌의 특정 보유 종목
+GET {{baseUrl}}/api/v1/account/holdings?broker={{broker}}&accountSequence={{accountSequence}}&symbol={{krSymbol}}
+Accept: application/json
