@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROFILE="${1:-local}"
+
+case "$PROFILE" in
+	local|dev|prod) ;;
+	*)
+		echo "지원하지 않는 프로필입니다: $PROFILE (local|dev|prod 중 선택)" >&2
+		exit 1
+		;;
+esac
+
+if ! command -v java >/dev/null 2>&1; then
+	echo "JDK 21이 설치되어 있지 않습니다. java 명령을 찾을 수 없습니다." >&2
+	exit 1
+fi
+
+JAVA_VERSION="$(java -version 2>&1 | head -n 1 | grep -oE '"[0-9]+' | tr -d '"')"
+if [ "$JAVA_VERSION" -lt 21 ]; then
+	echo "JDK 21 이상이 필요합니다. 현재 버전: $JAVA_VERSION" >&2
+	exit 1
+fi
+
+echo "SPRING_PROFILES_ACTIVE=$PROFILE 로 애플리케이션을 실행합니다."
+SPRING_PROFILES_ACTIVE="$PROFILE" ./gradlew bootRun
