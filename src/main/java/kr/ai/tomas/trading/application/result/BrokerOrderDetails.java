@@ -11,11 +11,15 @@ public record BrokerOrderDetails(
 	BigDecimal filledQuantity
 ) {
 	public boolean canAmend(final BigDecimal amendedQuantity) {
-		return status != null
-			&& status.canAmend()
-			&& quantity != null
-			&& filledQuantity != null
-			&& hasAmendableQuantity(amendedQuantity);
+		return isActionable() && hasAmendableQuantity(amendedQuantity);
+	}
+
+	public boolean canCancel(final BigDecimal cancelQuantity) {
+		return isActionable() && hasAmendableQuantity(cancelQuantity);
+	}
+
+	private boolean isActionable() {
+		return status != null && status.canAmend() && quantity != null && filledQuantity != null;
 	}
 
 	private boolean hasAmendableQuantity(final BigDecimal amendedQuantity) {
