@@ -279,3 +279,40 @@ CREATE TABLE IF NOT EXISTS TRAD.order_cancellation_history (
 
 CREATE INDEX IF NOT EXISTS TRAD.idx_order_cancellation_org_event
     ON TRAD.order_cancellation_history (org_event_id);
+
+CREATE SCHEMA IF NOT EXISTS CUST;
+
+CREATE TABLE IF NOT EXISTS CUST.customer (
+    customer_id CHAR(32) PRIMARY KEY,
+    email_address VARCHAR(320) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT uk_customer_email_address UNIQUE (email_address)
+);
+
+CREATE TABLE IF NOT EXISTS CUST.customer_broker (
+    open_api_id VARCHAR(100) PRIMARY KEY,
+    customer_id CHAR(32) NOT NULL,
+    broker VARCHAR(20) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_customer_broker_customer
+        FOREIGN KEY (customer_id) REFERENCES CUST.customer (customer_id),
+    CONSTRAINT uk_customer_broker UNIQUE (customer_id, broker)
+);
+
+CREATE TABLE IF NOT EXISTS CUST.customer_scheduled_job (
+    customer_id CHAR(32) NOT NULL,
+    job_type VARCHAR(50) NOT NULL,
+    enabled BOOLEAN NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_customer_scheduled_job PRIMARY KEY (customer_id, job_type),
+    CONSTRAINT fk_customer_scheduled_job_customer
+        FOREIGN KEY (customer_id) REFERENCES CUST.customer (customer_id),
+    CONSTRAINT ck_customer_scheduled_job_type
+        CHECK (job_type IN ('MACROECONOMIC_REPORT'))
+);
+
+CREATE INDEX IF NOT EXISTS CUST.idx_customer_scheduled_job_enabled
+    ON CUST.customer_scheduled_job (job_type, enabled);

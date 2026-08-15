@@ -1,0 +1,120 @@
+package kr.ai.tomas.customer.adapter.out.persistence;
+
+import static org.assertj.core.api.Assertions.*;
+
+import java.util.UUID;
+
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+
+import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
+import kr.ai.tomas.customer.application.port.in.FindScheduledJobRecipientsUseCase;
+import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
+import kr.ai.tomas.customer.domain.exception.CustomerErrorCode;
+import kr.ai.tomas.customer.domain.exception.CustomerException;
+import kr.ai.tomas.customer.domain.type.ScheduledJobType;
+
+@Transactional
+@SpringBootTest
+class CustomerPersistenceIntegrationTest {
+	private static final UUID UNKNOWN_CUSTOMER_ID =
+		UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+
+	@Autowired
+	ManageCustomerUseCase manageCustomerUseCase;
+	@Autowired
+	FindScheduledJobRecipientsUseCase findRecipientsUseCase;
+	@Autowired
+	JdbcTemplate jdbcTemplate;
+	@Autowired
+	EntityManager entityManager;
+
+	@BeforeEach
+	void setUp() {
+		jdbcTemplate.update("DELETE FROM CUST.customer_scheduled_job");
+		jdbcTemplate.update("DELETE FROM CUST.customer_broker");
+		jdbcTemplate.update("DELETE FROM CUST.customer");
+	}
+
+	@Test
+	void 고객과_증권사_Open_API_ID를_등록한다() {
+		final UUID customerId = registerCustomer("customer@example.com");
+
+		manageCustomerUseCase.registerBroker(ManageCustomerCommand.RegisterBroker.builder()
+			.customerId(customerId)
+			.brokerCode("TOSS")
+			.openApiId("toss-open-api-id")
+			.build());
+		entityManager.flush();
+
+		assertThat(jdbcTemplate.queryForMap(
+			"SELECT customer_id, broker FROM CUST.customer_broker WHERE open_api_id = ?",
+			"toss-open-api-id"))
+			.containsEntry("CUSTOMER_ID", compact(customerId))
+			.containsEntry("BROKER", "TOSS");
+	}
+
+	@Test
+	void 거시경제_리포트를_신청한_고객만_조회한다() {
+		final UUID enabledCustomerId = registerCustomer("enabled@example.com");
+		final UUID disabledCustomerId = registerCustomer("disabled@example.com");
+		changeSubscription(enabledCustomerId, true);
+		changeSubscription(disabledCustomerId, false);
+
+		assertThat(findRecipientsUseCase.findMacroeconomicReportRecipients())
+			.singleElement()
+			.satisfies(recipient -> {
+				assertThat(recipient.customerId()).isEqualTo(enabledCustomerId);
+				assertThat(recipient.emailAddress()).isEqualTo("enabled@example.com");
+			});
+	}
+
+	@Test
+	void 정기_작업_신청을_해지하면_수신자에서_제외한다() {
+		final UUID customerId = registerCustomer("customer@example.com");
+		changeSubscription(customerId, true);
+
+		changeSubscription(customerId, false);
+
+		assertThat(findRecipientsUseCase.findMacroeconomicReportRecipients()).isEmpty();
+	}
+
+	@Test
+	void 등록되지_않은_고객의_정보를_변경하지_않는다() {
+		final ManageCustomerCommand.ChangeScheduledJobSubscription command =
+			ManageCustomerCommand.ChangeScheduledJobSubscription.builder()
+				.customerId(UNKNOWN_CUSTOMER_ID)
+				.jobType(ScheduledJobType.MACROECONOMIC_REPORT)
+				.enabled(true)
+				.build();
+
+		assertThatThrownBy(() -> manageCustomerUseCase.changeScheduledJobSubscription(command))
+			.isInstanceOf(CustomerException.class)
+			.extracting("code")
+			.isEqualTo(CustomerErrorCode.CUSTOMER_NOT_FOUND.getCode());
+	}
+
+	private UUID registerCustomer(final String emailAddress) {
+		return manageCustomerUseCase.registerCustomer(ManageCustomerCommand.RegisterCustomer.builder()
+			.emailAddress(emailAddress)
+			.build());
+	}
+
+	private void changeSubscription(final UUID customerId, final boolean enabled) {
+		manageCustomerUseCase.changeScheduledJobSubscription(
+			ManageCustomerCommand.ChangeScheduledJobSubscription.builder()
+				.customerId(customerId)
+				.jobType(ScheduledJobType.MACROECONOMIC_REPORT)
+				.enabled(enabled)
+				.build());
+	}
+
+	private String compact(final UUID id) {
+		return id.toString().replace("-", "");
+	}
+}
