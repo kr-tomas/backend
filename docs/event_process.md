@@ -329,7 +329,7 @@ sequenceDiagram
         Analysis-->>Report: MacroeconomicDataCollectedEvent
         Report->>Report: Markdown 저장 및 PDF 변환
         Report-->>Email: MacroeconomicReportGeneratedEvent
-        Email->>Email: 설정된 수신자에게 PDF 발송
+        Email->>Email: 발송 신청 고객에게 PDF 발송
     end
 ```
 
@@ -342,7 +342,7 @@ yyyyMMdd-macroeconomic-report
 기존 리포트 여부는 메모리 `Map`이 아니라 실제 PDF 저장소에서 확인한다. 따라서 결과가 무한히 누적되지 않으며 애플리케이션 재시작 후에도 기존 리포트를 인식한다.
 
 정기 실행은 `MACROECONOMIC_REPORT_CRON`과 `MACROECONOMIC_REPORT_ZONE`으로 발송 시각을 설정하고,
-`MACROECONOMIC_REPORT_RECIPIENTS`에 쉼표로 구분한 수신자를 지정한다. 수신자가 없으면 스케줄 실행을 건너뛴다.
+`CUST.customer_scheduled_job`에서 `MACROECONOMIC_REPORT`를 신청한 고객만 수신자로 조회한다. 신청 고객이 없으면 스케줄 실행을 건너뛴다.
 한국장과 미국장이 모두 휴장인 날에도 리포트 생성과 이메일 발송을 건너뛴다.
 기본값은 매일 `08:00 Asia/Seoul`이다. 외부 데이터 조회는 각 Client의 `@RetryableOperation`, 이벤트 전달은
 `ReliableEventPublisher.publishAsyncUnlimited()` 정책을 재사용한다. 이메일 발송 실패는 자동 재시도하지 않으며

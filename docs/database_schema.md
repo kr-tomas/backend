@@ -10,6 +10,7 @@
 - `EMAL`: 이메일 발송 이력
 - `ACCT`: 실제 증권사 계좌, 가상 계좌, 보유 주식, 거래 내역
 - `TRAD`: 주문 요청과 처리 결과 이력
+- `CUST`: 고객, 등록 증권사, 정기 작업 구독
 
 ## `EVLG.org_event_log`
 
@@ -213,6 +214,40 @@
 | `status` | `VARCHAR(10)` | Y | 처리 상태: `READY`, `SUCCESS`, `FAILED` |
 | `error_code` | `CHAR(9)` | N | 취소 실패 코드 |
 | `completed_at` | `TIMESTAMP WITH TIME ZONE` | N | 취소 처리 완료 시각 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
+## `CUST.customer`
+
+정기 작업 결과를 수신하는 고객을 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `customer_id` | `CHAR(32)` | Y | 고객 UUID |
+| `email_address` | `VARCHAR(320)` | Y | 리포트 수신 이메일. 고객별 유일 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
+## `CUST.customer_broker`
+
+고객이 등록한 증권사와 증권사 Open API ID를 저장한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `open_api_id` | `VARCHAR(100)` | Y | 증권사가 발급한 Open API ID이자 PK |
+| `customer_id` | `CHAR(32)` | Y | 고객 FK |
+| `broker` | `VARCHAR(20)` | Y | 증권사 코드 |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
+
+- 고객은 증권사별 Open API ID를 하나만 등록한다.
+
+## `CUST.customer_scheduled_job`
+
+고객별 정기 작업 사용 여부를 저장한다. 비트마스크 대신 작업별 행을 사용해 작업 추가와 조회를 단순화한다.
+
+| 컬럼 | 타입 | 필수 | 설명 |
+|---|---|---:|---|
+| `customer_id` | `CHAR(32)` | Y | 고객 PK·FK |
+| `job_type` | `VARCHAR(50)` | Y | 정기 작업 PK. 현재 `MACROECONOMIC_REPORT` |
+| `enabled` | `BOOLEAN` | Y | 정기 작업 신청 여부 |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` | Y | 생성·수정 시각 |
 
 ## 변경 규칙
