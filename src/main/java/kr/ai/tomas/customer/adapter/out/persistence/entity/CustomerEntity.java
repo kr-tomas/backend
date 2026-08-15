@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.MapKey;
@@ -13,6 +14,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.CompactUuid;
+import kr.ai.tomas.common.persistence.SearchableEncryptedStringConverter;
 import kr.ai.tomas.customer.domain.type.ScheduledJobType;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -28,7 +30,8 @@ public class CustomerEntity extends AuditableEntity {
 	@Id
 	@Column(name = "customer_id", columnDefinition = "CHAR(32)")
 	private String customerId;
-	@Column(name = "email_address", nullable = false, unique = true, length = 320)
+	@Column(name = "email_address", nullable = false, unique = true, length = 1024)
+	@Convert(converter = SearchableEncryptedStringConverter.class)
 	private String emailAddress;
 	@OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
 	@MapKey(name = "brokerCode")

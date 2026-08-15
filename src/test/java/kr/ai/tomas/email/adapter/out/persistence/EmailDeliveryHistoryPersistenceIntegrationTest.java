@@ -46,6 +46,8 @@ class EmailDeliveryHistoryPersistenceIntegrationTest {
 			.containsEntry("ORG_EVENT_ID", COMPACT_ORG_EVENT_ID)
 			.containsEntry("DELIVERY_STATUS", "PREPARING")
 			.containsEntry("COMPLETED_AT", null);
+		assertThat(preparing.get("MASKED_LOCAL_PART")).asString().doesNotContain("cust****");
+		assertThat(preparing.get("EMAIL_DOMAIN")).asString().doesNotContain("example.com");
 		assertThat(preparing.get("CREATED_AT")).isNotNull();
 		assertThat(preparing.get("UPDATED_AT")).isNotNull();
 

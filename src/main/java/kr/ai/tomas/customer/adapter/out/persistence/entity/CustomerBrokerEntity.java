@@ -3,6 +3,7 @@ package kr.ai.tomas.customer.adapter.out.persistence.entity;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -11,6 +12,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.CompactUuid;
+import kr.ai.tomas.common.persistence.EncryptedStringConverter;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -30,9 +32,11 @@ public class CustomerBrokerEntity extends AuditableEntity {
 	private CustomerEntity customer;
 	@Column(name = "broker", nullable = false, length = 20)
 	private String brokerCode;
-	@Column(name = "client_id", nullable = false, length = 200)
+	@Column(name = "client_id", nullable = false, length = 512)
+	@Convert(converter = EncryptedStringConverter.class)
 	private String clientId;
-	@Column(name = "client_secret", nullable = false, length = 500)
+	@Column(name = "client_secret", nullable = false, length = 1024)
+	@Convert(converter = EncryptedStringConverter.class)
 	private String clientSecret;
 
 	@Builder

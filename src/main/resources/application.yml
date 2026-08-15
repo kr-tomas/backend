@@ -6,6 +6,9 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
+database:
+  encryption-key: ${DATABASE_ENCRYPTION_KEY:}
+
 email:
   host: ${MAIL_HOST:localhost}
   port: ${MAIL_PORT:1025}

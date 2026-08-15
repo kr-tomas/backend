@@ -20,7 +20,7 @@ import kr.ai.tomas.customer.domain.exception.CustomerException;
 import kr.ai.tomas.customer.domain.type.ScheduledJobType;
 
 @Transactional
-@SpringBootTest
+@SpringBootTest(properties = "database.encryption-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
 class CustomerPersistenceIntegrationTest {
 	private static final UUID UNKNOWN_CUSTOMER_ID =
 		UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
@@ -53,15 +53,19 @@ class CustomerPersistenceIntegrationTest {
 			.build());
 		entityManager.flush();
 
-		assertThat(jdbcTemplate.queryForMap(
+		final var stored = jdbcTemplate.queryForMap(
 			"SELECT customer_broker_id, customer_id, broker, client_id, client_secret "
 				+ "FROM CUST.customer_broker WHERE customer_id = ?",
-			compact(customerId)))
+			compact(customerId));
+		assertThat(stored)
 			.containsKey("CUSTOMER_BROKER_ID")
 			.containsEntry("CUSTOMER_ID", compact(customerId))
-			.containsEntry("BROKER", "TOSS")
-			.containsEntry("CLIENT_ID", "toss-client-id")
-			.containsEntry("CLIENT_SECRET", "toss-client-secret");
+			.containsEntry("BROKER", "TOSS");
+		assertThat(jdbcTemplate.queryForObject(
+			"SELECT email_address FROM CUST.customer WHERE customer_id = ?",
+			String.class, compact(customerId))).doesNotContain("customer@example.com");
+		assertThat(stored.get("CLIENT_ID")).asString().doesNotContain("toss-client-id");
+		assertThat(stored.get("CLIENT_SECRET")).asString().doesNotContain("toss-client-secret");
 	}
 
 	@Test
@@ -76,13 +80,13 @@ class CustomerPersistenceIntegrationTest {
 		registerBroker(customerId, "new-client-id", "new-secret");
 		entityManager.flush();
 
-		assertThat(jdbcTemplate.queryForMap(
+		final var stored = jdbcTemplate.queryForMap(
 			"SELECT customer_broker_id, client_id, client_secret "
 				+ "FROM CUST.customer_broker WHERE customer_id = ?",
-			compact(customerId)))
-			.containsEntry("CUSTOMER_BROKER_ID", customerBrokerId)
-			.containsEntry("CLIENT_ID", "new-client-id")
-			.containsEntry("CLIENT_SECRET", "new-secret");
+			compact(customerId));
+		assertThat(stored).containsEntry("CUSTOMER_BROKER_ID", customerBrokerId);
+		assertThat(stored.get("CLIENT_ID")).asString().doesNotContain("new-client-id");
+		assertThat(stored.get("CLIENT_SECRET")).asString().doesNotContain("new-secret");
 	}
 
 	@Test

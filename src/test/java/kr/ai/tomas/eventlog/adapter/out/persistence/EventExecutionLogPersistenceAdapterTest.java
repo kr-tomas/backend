@@ -174,9 +174,9 @@ class EventExecutionLogPersistenceAdapterTest {
 			.containsEntry("SEQUENCE_NUMBER", "01")
 			.containsEntry("METHOD_SEQUENCE_NUMBER", "01")
 			.containsEntry("ERROR_CODE", "TEST00001")
-			.containsEntry("EXCEPTION_TYPE", IllegalStateException.class.getName())
-			.containsEntry("ERROR_MESSAGE", "실행 실패");
-		assertThat(savedFailure.get("STACK_TRACE").toString()).isEqualTo("stack trace");
+			.containsEntry("EXCEPTION_TYPE", IllegalStateException.class.getName());
+		assertThat(savedFailure.get("ERROR_MESSAGE")).asString().doesNotContain("실행 실패");
+		assertThat(savedFailure.get("STACK_TRACE")).asString().doesNotContain("stack trace");
 	}
 
 	@Test
@@ -197,8 +197,7 @@ class EventExecutionLogPersistenceAdapterTest {
 			"SELECT COUNT(*) FROM EVLG.trz_method_log WHERE execution_status = 'FAILED'", Long.class)).isEqualTo(2L);
 		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM EVLG.error_trz_log", Long.class)).isEqualTo(1L);
 		assertThat(jdbcTemplate.queryForMap("SELECT * FROM EVLG.error_trz_log"))
-			.containsEntry("SEQUENCE_NUMBER", "01")
-			.containsEntry("ERROR_MESSAGE", "동일한 실행 실패");
+			.containsEntry("SEQUENCE_NUMBER", "01");
 	}
 
 	@Test

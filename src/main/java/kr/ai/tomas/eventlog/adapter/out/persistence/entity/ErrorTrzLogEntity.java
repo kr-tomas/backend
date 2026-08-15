@@ -1,6 +1,7 @@
 package kr.ai.tomas.eventlog.adapter.out.persistence.entity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -10,6 +11,7 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import kr.ai.tomas.common.persistence.EncryptedStringConverter;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -45,10 +47,13 @@ public class ErrorTrzLogEntity {
 	@Column(name = "exception_type", nullable = false, length = 255)
 	private String exceptionType;
 
-	@Column(name = "error_message", length = 2000)
+	@Lob
+	@Convert(converter = EncryptedStringConverter.class)
+	@Column(name = "error_message")
 	private String errorMessage;
 
 	@Lob
+	@Convert(converter = EncryptedStringConverter.class)
 	@Column(name = "stack_trace", nullable = false)
 	private String stackTrace;
 
