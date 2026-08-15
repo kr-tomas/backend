@@ -37,10 +37,10 @@
 - [decision] Request, Response, Command, Result, Entity 등 객체 간 변환은 대상 객체가 Builder를 제공하면 생성자 직접 호출 대신 Builder를 사용한다. — @codex, 2026-08-15
 - [decision] AI Agent는 사용자 재승인 없이 검증된 프로세스 단위로 커밋하고 푸시한다. 새 작업 브랜치의 첫 변경을 커밋하면 즉시 푸시하고 변경점과 진행 상태를 확인할 수 있는 Draft PR을 생성하며, 완료 후 최종 변경 내용과 테스트 결과로 PR 본문을 업데이트한다. 사용 가능 토큰이 5% 미만이면 `.ai/handoffs/YYYY-MM-DD-issue-N.md`에 진행 상황과 후속 명령을 기록하고 작업을 종료한다. — @codex, 2026-08-15
 - [decision] GitHub Actions CI는 `main`·`feat/**` 푸시와 `main` 대상 PR에서 JDK 21로 `./gradlew --no-daemon test`를 실행하고, 실패 시 JaCoCo HTML 리포트를 업로드한다. — @codex, 2026-08-15
+- [decision] 거시경제 리포트 정기 발송은 기본 매일 08:00 `Asia/Seoul`에 기존 생성 이벤트 체인을 재사용하고, 생성 완료 이벤트에서 설정된 수신자에게 PDF를 발송한다. 데이터 조회는 기존 재시도 정책을 사용하며 이메일 실패는 재시도 없이 이벤트·발송 이력에 기록한다. — @codex, 2026-08-15
 
 ## 진행 중 / TODO
 <!-- 예: - [todo] 이메일 도메인 검증 정책 문서화 (#12) — @codex, 2026-08-13 -->
-- [todo] 이슈 #40 거시경제 리포트 정기 생성·이메일 발송 흐름과 실패 테스트를 구현하고 전체 검증한다. — @codex, 2026-08-15
 
 ## Gotcha (재발 방지)
 <!-- 예: - [gotcha] H2 인메모리라 재기동 시 미완료 이벤트 유실, 리스너는 멱등. — @claude, 2026-08-13 -->
