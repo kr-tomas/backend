@@ -1,5 +1,6 @@
 name: CI
 
+# main과 기능 브랜치 변경마다 전체 테스트, Modulith 경계, JaCoCo 100%를 검증합니다.
 on:
   push:
     branches:
@@ -35,6 +36,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
+          # 테스트가 리포트를 생성하기 전에 실패한 경우에는 업로드를 건너뜁니다.
           name: jacoco-html-report
           path: build/reports/jacoco/test/html
           if-no-files-found: ignore
