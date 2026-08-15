@@ -14,7 +14,6 @@ import jakarta.persistence.Table;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.EncryptedStringConverter;
-import kr.ai.tomas.common.persistence.SearchableEncryptedStringConverter;
 import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
 import kr.ai.tomas.trading.adapter.out.persistence.converter.SymbolConverter;
 import kr.ai.tomas.trading.domain.ClientOrderId;
@@ -68,8 +67,7 @@ public class OrderHistoryEntity extends AuditableEntity {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "status", nullable = false, length = 10)
 	private OrderRequestStatus status;
-	@Column(name = "broker_order_id", length = 512)
-	@Convert(converter = SearchableEncryptedStringConverter.class)
+	@Column(name = "broker_order_id", length = 100)
 	private String brokerOrderId;
 	@Column(name = "error_code", columnDefinition = "CHAR(9)")
 	private String errorCode;

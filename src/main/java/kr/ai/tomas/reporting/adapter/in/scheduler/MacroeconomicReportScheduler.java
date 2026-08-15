@@ -1,13 +1,17 @@
 package kr.ai.tomas.reporting.adapter.in.scheduler;
 
+import java.util.List;
+
 import org.springframework.scheduling.annotation.Scheduled;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.customer.application.port.in.FindScheduledJobRecipientsUseCase;
+import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
 import kr.ai.tomas.reporting.application.command.SendReportEmailCommand;
 import kr.ai.tomas.reporting.application.port.in.CreateMacroeconomicReportUseCase;
 import kr.ai.tomas.reporting.application.port.in.SendReportEmailUseCase;
+import kr.ai.tomas.reporting.application.result.MacroeconomicReportRequestResult;
 import kr.ai.tomas.reporting.application.result.ReportRequestStatus;
 import kr.ai.tomas.trading.application.port.in.FindMarketScheduleUseCase;
 import kr.ai.tomas.trading.application.result.MarketScheduleResult;
@@ -25,13 +29,13 @@ public class MacroeconomicReportScheduler {
 	/** 발송을 신청한 고객이 있는 경우 기존 비동기 리포트 생성 흐름을 시작합니다. */
 	@Scheduled(cron = "${reporting.macroeconomic.schedule.cron}", zone = "${reporting.macroeconomic.schedule.zone}")
 	public void createDailyReport() {
-		final var recipients = findRecipientsUseCase.findMacroeconomicReportRecipients();
+		final List<ScheduledJobRecipientResult> recipients = findRecipientsUseCase.findMacroeconomicReportRecipients();
 		if (recipients.isEmpty() || hasNoBusinessMarket()) {
 			return;
 		}
-		final var result = createMacroeconomicReportUseCase.createMacroeconomicReport();
+		final MacroeconomicReportRequestResult result = createMacroeconomicReportUseCase.createMacroeconomicReport();
 		if (result.status() == ReportRequestStatus.COMPLETED) {
-			for (var recipient : recipients) {
+			for (ScheduledJobRecipientResult recipient : recipients) {
 				sendReportEmailUseCase.sendReportEmail(SendReportEmailCommand.builder()
 					.reportId(result.reportId())
 					.recipient(recipient.emailAddress())

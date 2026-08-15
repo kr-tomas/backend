@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.EntityManager;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderHistoryEntity;
 import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderHistoryJpaRepository;
@@ -62,17 +62,15 @@ class OrderHistoryEncryptionIntegrationTest {
 		order.markSuccess(BROKER_ORDER_ID, Instant.parse("2026-08-15T03:00:00Z"));
 		repository.saveAndFlush(order);
 
-		final var stored = jdbcTemplate.queryForMap("SELECT account_number, broker_order_id "
+		final var stored = jdbcTemplate.queryForMap("SELECT account_number "
 			+ "FROM TRAD.order_history WHERE client_order_id = ?", order.getClientOrderId().value());
 		assertThat(stored.get("ACCOUNT_NUMBER")).asString().doesNotContain(ACCOUNT_NUMBER);
-		assertThat(stored.get("BROKER_ORDER_ID")).asString().doesNotContain(BROKER_ORDER_ID);
 
 		entityManager.clear();
 		assertThat(repository.findByBrokerOrderId(BROKER_ORDER_ID))
 			.get()
 			.satisfies(found -> {
 				assertThat(found.getAccountNumber()).isEqualTo(ACCOUNT_NUMBER);
-				assertThat(found.getBrokerOrderId()).isEqualTo(BROKER_ORDER_ID);
 			});
 	}
 }

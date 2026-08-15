@@ -16,7 +16,6 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.persistence.AuditableEntity;
-import kr.ai.tomas.common.persistence.SearchableEncryptedStringConverter;
 import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
 import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
@@ -46,11 +45,9 @@ public class OrderCancellationHistoryEntity extends AuditableEntity {
 	private String transactionTime;
 	@Column(name = "account_sequence", nullable = false)
 	private int accountSequence;
-	@Column(name = "original_broker_order_id", nullable = false, length = 512)
-	@Convert(converter = SearchableEncryptedStringConverter.class)
+	@Column(name = "original_broker_order_id", nullable = false, length = 100)
 	private String originalBrokerOrderId;
-	@Column(name = "cancelled_broker_order_id", length = 512)
-	@Convert(converter = SearchableEncryptedStringConverter.class)
+	@Column(name = "cancelled_broker_order_id", length = 100)
 	private String cancelledBrokerOrderId;
 	@Column(name = "quantity", precision = 20, scale = 4)
 	private BigDecimal quantity;

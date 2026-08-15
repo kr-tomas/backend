@@ -17,4 +17,4 @@ spring:
       path: /h2
 
 database:
-  encryption-key: ${DATABASE_ENCRYPTION_KEY:1c44n1FEYVgao0uebCLMZyJNZ3SjAVBW/OJkIzszk8I=}
+  encryption-key: ${DATABASE_ENCRYPTION_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}

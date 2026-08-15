@@ -8,6 +8,7 @@ import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.annotation.EventTracePropagation;
 import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.customer.application.port.in.FindScheduledJobRecipientsUseCase;
+import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
 import kr.ai.tomas.reporting.application.command.SendReportEmailCommand;
 import kr.ai.tomas.reporting.application.port.in.SendReportEmailUseCase;
 import kr.ai.tomas.reporting.event.MacroeconomicReportGeneratedEvent;
@@ -24,7 +25,7 @@ public class SendMacroeconomicReportEmailEventListener {
 	@EventListener
 	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.NEXT)
 	public void send(final MacroeconomicReportGeneratedEvent event) {
-		for (var recipient : findRecipientsUseCase.findMacroeconomicReportRecipients()) {
+		for (ScheduledJobRecipientResult recipient : findRecipientsUseCase.findMacroeconomicReportRecipients()) {
 			sendReportEmailUseCase.sendReportEmail(SendReportEmailCommand.builder()
 				.reportId(event.reportId())
 				.recipient(recipient.emailAddress())

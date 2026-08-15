@@ -38,14 +38,33 @@ public class AccountEntity extends AuditableEntity {
 	@Column(name = "account_number", length = 512)
 	@Convert(converter = SearchableEncryptedStringConverter.class)
 	private String accountNumber;
-	@Column(name = "account_name", nullable = false, length = 512)
-	@Convert(converter = SearchableEncryptedStringConverter.class)
+	@Column(name = "account_name", nullable = false, length = 100)
 	private String accountName;
 	@Column(name = "registered_amount", nullable = false, precision = 20, scale = 4)
 	private BigDecimal registeredAmount;
 	@Enumerated(EnumType.STRING)
 	@Column(name = "currency", nullable = false, length = 3)
 	private Currency currency;
+
+	private AccountEntity(
+		final UUID accountId,
+		final UUID brokerageAccountId,
+		final AccountType accountType,
+		final String broker,
+		final String accountNumber,
+		final String accountName,
+		final BigDecimal registeredAmount,
+		final Currency currency
+	) {
+		this.accountId = CompactUuid.compact(accountId);
+		this.brokerageAccountId = CompactUuid.compact(brokerageAccountId);
+		this.accountType = accountType;
+		this.broker = broker;
+		this.accountNumber = accountNumber;
+		this.accountName = accountName;
+		this.registeredAmount = registeredAmount;
+		this.currency = currency;
+	}
 
 	public static AccountEntity brokerage(
 		final UUID accountId,
@@ -68,25 +87,5 @@ public class AccountEntity extends AuditableEntity {
 	) {
 		return new AccountEntity(accountId, brokerageAccountId, AccountType.VIRTUAL, null, null,
 			accountName, registeredAmount, currency);
-	}
-
-	private AccountEntity(
-		final UUID accountId,
-		final UUID brokerageAccountId,
-		final AccountType accountType,
-		final String broker,
-		final String accountNumber,
-		final String accountName,
-		final BigDecimal registeredAmount,
-		final Currency currency
-	) {
-		this.accountId = CompactUuid.compact(accountId);
-		this.brokerageAccountId = CompactUuid.compact(brokerageAccountId);
-		this.accountType = accountType;
-		this.broker = broker;
-		this.accountNumber = accountNumber;
-		this.accountName = accountName;
-		this.registeredAmount = registeredAmount;
-		this.currency = currency;
 	}
 }
