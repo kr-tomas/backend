@@ -24,8 +24,19 @@ public record FindStockOrdersRequest(
 	int limit
 ) {
 	FindStockOrderCommand.Orders toCommand() {
-		return new FindStockOrderCommand.Orders(Broker.from(broker), accountNumber, accountSequence, status,
-			symbol == null || symbol.isBlank() ? null : new Symbol(symbol), from, to, market, side, orderStatus,
-			cursor, limit == 0 ? 20 : limit);
+		return FindStockOrderCommand.Orders.builder()
+			.broker(Broker.from(broker))
+			.accountNumber(accountNumber)
+			.accountSequence(accountSequence)
+			.status(status)
+			.symbol(symbol == null || symbol.isBlank() ? null : new Symbol(symbol))
+			.from(from)
+			.to(to)
+			.market(market)
+			.side(side)
+			.orderStatus(orderStatus)
+			.cursor(cursor)
+			.limit(limit == 0 ? 20 : limit)
+			.build();
 	}
 }

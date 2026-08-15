@@ -9,12 +9,14 @@ import kr.ai.tomas.trading.domain.type.Broker;
 import kr.ai.tomas.trading.domain.type.BrokerOrderStatus;
 import kr.ai.tomas.trading.domain.type.OrderSide;
 import kr.ai.tomas.trading.domain.type.StockMarket;
+import lombok.Builder;
 
 /** 주식 주문 목록과 상세 조회 명령 모음입니다. */
 public final class FindStockOrderCommand {
 	private FindStockOrderCommand() {
 	}
 
+	@Builder
 	public record Orders(
 		Broker broker,
 		String accountNumber,
@@ -36,6 +38,7 @@ public final class FindStockOrderCommand {
 		}
 	}
 
+	@Builder
 	public record Order(Broker broker, String accountNumber, int accountSequence, String brokerOrderId) {
 		public Order {
 			if (accountNumber == null || accountNumber.isBlank() || accountSequence < 1
