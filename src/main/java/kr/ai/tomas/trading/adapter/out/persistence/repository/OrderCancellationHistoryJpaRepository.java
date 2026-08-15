@@ -11,4 +11,6 @@ import kr.ai.tomas.trading.domain.ClientOrderId;
 public interface OrderCancellationHistoryJpaRepository
 	extends JpaRepository<OrderCancellationHistoryEntity, ClientOrderId> {
 	Optional<OrderCancellationHistoryEntity> findByOriginalBrokerOrderId(String originalBrokerOrderId);
+
+	Optional<OrderCancellationHistoryEntity> findByCancelledBrokerOrderId(String cancelledBrokerOrderId);
 }

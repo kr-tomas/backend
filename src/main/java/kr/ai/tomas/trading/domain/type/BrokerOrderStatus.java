@@ -21,4 +21,9 @@ public enum BrokerOrderStatus {
 	public boolean canAmend() {
 		return this == PENDING || this == PARTIAL_FILLED;
 	}
+
+	/** 현재 주문을 취소할 수 있는지 확인합니다. */
+	public boolean canCancel() {
+		return canAmend();
+	}
 }

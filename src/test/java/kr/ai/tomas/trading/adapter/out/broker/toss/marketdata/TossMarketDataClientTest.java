@@ -68,6 +68,17 @@ class TossMarketDataClientTest {
 	}
 
 	@Test
+	void 캔들_이전시각이_없으면_before를_전달하지_않는다() {
+		when(properties.getFindCandlesPath()).thenReturn("/api/v1/candles");
+		final TossCandlesResponse expected = mock(TossCandlesResponse.class);
+		stub("/api/v1/candles?symbol=005930&interval=1m&count=100&adjusted=true",
+			expected, TossCandlesResponse.class);
+
+		assertThat(client.findCandles("token", new MarketDataCommand.Candles(
+			new Symbol("005930"), CandleInterval.MINUTE, 100, null, true))).isSameAs(expected);
+	}
+
+	@Test
 	void 체결_호가_가격제한을_조회한다() {
 		when(properties.getFindTradesPath()).thenReturn("/api/v1/trades");
 		when(properties.getFindOrderBookPath()).thenReturn("/api/v1/orderbook");

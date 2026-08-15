@@ -12,9 +12,11 @@ TOMAS(Trading Operations & Market Analytics System)는 증권사 API와 AI를 �
 
 - 규칙 충돌 시 우선순위: `AGENTS.md` > `CLAUDE.md` > `.ai/memory.md` > 에이전트 기본값.
 - 아키텍처 결정, 규칙 변경, 재발 방지 사항, "다음에 이어서 할 일"이 생기면 `.ai/memory.md`에 한 줄로 append 한다. 포맷은 `- [분류] 내용 — @agent, YYYY-MM-DD`, 분류는 `decision | assumption | todo | gotcha | context`, 서명은 `@claude`.
-- 과거 항목은 삭제하지 않고 `~~취소~~ (사유, 날짜)`로 표시한다. 근거·대안이 긴 결정은 `.ai/decisions/YYYY-MM-DD-slug.md`로 분리한다.
+- `진행 중 / TODO` 항목은 완료 즉시 제거한다. 결정 로그는 현재 유효한 결정만 남기고, 폐기되거나 여러 차례 변경되어 읽는 데 방해되는 과거 내용은 제거한다. 근거·대안이 긴 결정은 `.ai/decisions/YYYY-MM-DD-slug.md`로 분리한다.
 - `.ai/` 하위는 Git에 커밋해 공유한다(`.ai/scratch/` 제외). 토큰·개인정보·실계좌 키는 기재하지 않는다.
 - 세션 한정 잡담이나 이미 코드·Git 이력에 남는 사실은 `.ai/memory.md`에 적지 않는다.
+- 사용자 재승인 없이 검증된 프로세스 단위로 커밋하고 현재 작업 브랜치를 원격에 푸시한다. 새 작업 브랜치의 첫 변경을 커밋하면 즉시 푸시하고 변경점과 진행 상태를 확인할 수 있는 Draft PR을 생성하며, 작업 완료 후 최종 변경 내용과 테스트 결과로 PR 본문을 업데이트한다.
+- 사용 가능한 토큰이 5% 미만이면 새 작업을 시작하지 않고 `.ai/handoffs/YYYY-MM-DD-issue-N.md`에 진행 상황·변경 파일·검증 결과·남은 작업·다음 명령을 기록한다. `.ai/memory.md`에 문서 경로를 남긴 뒤 작업을 종료한다.
 
 ## 빌드 및 실행
 
@@ -128,6 +130,7 @@ CreatePortfolioReportService → PortfolioDataRequestedEvent
 
 - 커밋 메시지: `Type(#이슈번호): 한글 요약` (예: `Feat(#12): 이메일 발송 이력 저장 기능 구현`). Type은 `Feat`, `Fix`, `Refactor`, `Test`, `Docs`, `Chore`.
 - 브랜치: `feat/#이슈번호`. PR 템플릿은 `.github/PULL_REQUEST_TEMPLATE.md`.
+- 새 작업 브랜치의 첫 커밋은 즉시 푸시하고 Draft PR을 생성한다. 완료 시 PR 본문에 최종 변경 내용과 테스트 결과를 반영한다.
 
 ## 참고 문서
 

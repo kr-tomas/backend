@@ -111,6 +111,54 @@ class OrderCancellationHistoryPersistenceAdapterTest {
 	}
 
 	@Test
+	void 원주문이_없으면_취소_준비_예외를_던진다() {
+		when(orderRepository.findByBrokerOrderIdForUpdate("original-order")).thenReturn(Optional.empty());
+
+		assertThatThrownBy(() -> adapter.prepare(prepare()))
+			.isInstanceOf(TradingException.class)
+			.extracting("code")
+			.isEqualTo(TradingErrorCode.ORDER_NOT_FOUND.getCode());
+	}
+
+	@Test
+	void 실패한_취소는_원주문ID로_재요청할_수_있다() {
+		final OrderHistoryEntity order = completedOrder("original-order");
+		final OrderCancellationHistoryEntity cancellation = cancellation(order);
+		cancellation.markFailure("BROK00034", Instant.EPOCH);
+		when(cancellationRepository.findByOriginalBrokerOrderId("original-order"))
+			.thenReturn(Optional.of(cancellation));
+		when(orderRepository.findByBrokerOrderIdForUpdate("original-order")).thenReturn(Optional.of(order));
+		when(cancellationRepository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.of(cancellation));
+
+		adapter.prepare(prepare());
+
+		assertThat(cancellation.getStatus()).isEqualTo(OrderRequestStatus.READY);
+	}
+
+	@Test
+	void 완료된_정정은_취소를_막지_않는다() {
+		final OrderHistoryEntity order = completedOrder("original-order");
+		final OrderAmendmentHistoryEntity amendment = amendment(order);
+		amendment.markSuccess("amended-order", Instant.EPOCH);
+		when(orderRepository.findByBrokerOrderIdForUpdate("original-order")).thenReturn(Optional.of(order));
+		when(amendmentRepository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.of(amendment));
+		when(cancellationRepository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.empty());
+
+		adapter.prepare(prepare());
+
+		verify(cancellationRepository).saveAndFlush(any());
+	}
+
+	@Test
+	void 취소_상태는_실패가_아니면_정정을_막는다() {
+		final OrderCancellationHistoryEntity cancellation = cancellation(completedOrder("original-order"));
+
+		assertThat(cancellation.blocksAmendment()).isTrue();
+		cancellation.markFailure("BROK00034", Instant.EPOCH);
+		assertThat(cancellation.blocksAmendment()).isFalse();
+	}
+
+	@Test
 	void 취소_성공시_토스가_발급한_주문ID를_저장하고_원주문을_갱신한다() {
 		final OrderHistoryEntity order = completedOrder("original-order");
 		final OrderCancellationHistoryEntity cancellation = cancellation(order);

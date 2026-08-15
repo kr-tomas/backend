@@ -10,13 +10,16 @@ import kr.ai.tomas.trading.adapter.out.broker.toss.auth.TossBrokerAuthTokenProvi
 import kr.ai.tomas.trading.application.command.BrokerOrderCommand;
 import kr.ai.tomas.trading.application.command.BrokerOrderAmendmentCommand;
 import kr.ai.tomas.trading.application.command.BrokerOrderCancellationCommand;
+import kr.ai.tomas.trading.application.command.FindStockOrderCommand;
 import kr.ai.tomas.trading.application.port.out.BrokerOrderAmendmentPort;
 import kr.ai.tomas.trading.application.port.out.BrokerOrderCancellationPort;
 import kr.ai.tomas.trading.application.port.out.BrokerOrderPort;
+import kr.ai.tomas.trading.application.port.out.BrokerOrderQueryPort;
 import kr.ai.tomas.trading.application.result.BrokerOrderAmendmentResult;
 import kr.ai.tomas.trading.application.result.BrokerOrderCancellationResult;
 import kr.ai.tomas.trading.application.result.BrokerOrderDetails;
 import kr.ai.tomas.trading.application.result.BrokerOrderResult;
+import kr.ai.tomas.trading.application.result.BrokerOrderQueryResult;
 import kr.ai.tomas.trading.application.result.AuthTokenResult;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
@@ -25,10 +28,33 @@ import lombok.RequiredArgsConstructor;
 /** 토스증권 실제 주문과 비운영 모의 주문을 실행합니다. */
 @Adapter(type = AdapterType.OUT)
 @RequiredArgsConstructor
-public class TossOrderAdapter implements BrokerOrderPort, BrokerOrderAmendmentPort, BrokerOrderCancellationPort {
+public class TossOrderAdapter
+	implements BrokerOrderPort, BrokerOrderAmendmentPort, BrokerOrderCancellationPort, BrokerOrderQueryPort {
 	private final TossOrderClient client;
 	private final TossBrokerAuthTokenProvider tokenProvider;
 	private final OrderExecutionGuard executionGuard;
+
+	@Override
+	public BrokerOrderQueryResult.Orders findOrders(final FindStockOrderCommand.Orders command) {
+		final AuthTokenResult token = tokenProvider.provider();
+		final TossOrdersResponse response = client.findOrders(
+			new TossAccountScopedRequest(token.accessToken(), command.accountSequence()), command);
+		if (response.result() == null) {
+			throw new TradingException(TradingErrorCode.TOSS_API_RESPONSE_INVALID);
+		}
+		return response.result().toResult();
+	}
+
+	@Override
+	public BrokerOrderQueryResult.Order findOrder(final FindStockOrderCommand.Order command) {
+		final AuthTokenResult token = tokenProvider.provider();
+		final TossOrderDetailsResponse response = client.findOrderForQuery(
+			new TossAccountScopedRequest(token.accessToken(), command.accountSequence()), command.brokerOrderId());
+		if (response.result() == null) {
+			throw new TradingException(TradingErrorCode.TOSS_API_RESPONSE_INVALID);
+		}
+		return response.result().toQueryResult();
+	}
 
 	@Override
 	public BrokerOrderResult placeOrder(final BrokerOrderCommand command) {
@@ -43,7 +69,7 @@ public class TossOrderAdapter implements BrokerOrderPort, BrokerOrderAmendmentPo
 		if (response.result() == null) {
 			throw new TradingException(TradingErrorCode.TOSS_API_RESPONSE_INVALID);
 		}
-		return response.result().toResult();
+		return response.result().toDetails();
 	}
 
 	@Override
