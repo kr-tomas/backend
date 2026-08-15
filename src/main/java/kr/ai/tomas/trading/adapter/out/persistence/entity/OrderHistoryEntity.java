@@ -65,7 +65,7 @@ public class OrderHistoryEntity extends AuditableEntity {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "status", nullable = false, length = 10)
 	private OrderRequestStatus status;
-	@Column(name = "broker_order_id", length = 50)
+	@Column(name = "broker_order_id", length = 100)
 	private String brokerOrderId;
 	@Column(name = "error_code", columnDefinition = "CHAR(9)")
 	private String errorCode;
@@ -117,5 +117,9 @@ public class OrderHistoryEntity extends AuditableEntity {
 		this.status = OrderRequestStatus.FAILED;
 		this.errorCode = errorCode;
 		this.completedAt = completedAt;
+	}
+
+	public void replaceBrokerOrderId(final String amendedBrokerOrderId) {
+		this.brokerOrderId = amendedBrokerOrderId;
 	}
 }

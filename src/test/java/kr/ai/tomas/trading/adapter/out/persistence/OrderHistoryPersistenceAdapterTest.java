@@ -32,14 +32,11 @@ class OrderHistoryPersistenceAdapterTest {
 
 	@Test
 	void 준비_상태_이력을_저장한다() {
-		/* given */
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 
-		/* when */
 		adapter.prepare(prepareCommand());
 
-		/* then */
 		final ArgumentCaptor<OrderHistoryEntity> captor = ArgumentCaptor.forClass(OrderHistoryEntity.class);
 		verify(repository).saveAndFlush(captor.capture());
 		assertThat(captor.getValue().getClientOrderId()).isEqualTo(CLIENT_ORDER_ID);
@@ -48,12 +45,10 @@ class OrderHistoryPersistenceAdapterTest {
 
 	@Test
 	void 동일한_clientOrderId로_이미_접수된_경우_중복_예외로_변환한다() {
-		/* given */
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 		when(repository.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("duplicate key"));
 
-		/* when, then */
 		assertThatThrownBy(() -> adapter.prepare(prepareCommand()))
 			.isInstanceOf(TradingException.class)
 			.extracting("code")
@@ -62,16 +57,13 @@ class OrderHistoryPersistenceAdapterTest {
 
 	@Test
 	void 준비된_이력을_성공_상태로_갱신한다() {
-		/* given */
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 		final OrderHistoryEntity ready = readyEntity();
 		when(repository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.of(ready));
 
-		/* when */
 		adapter.complete(completeCommand(OrderRequestStatus.SUCCESS, "broker-order-1", null));
 
-		/* then */
 		assertThat(ready.getStatus()).isEqualTo(OrderRequestStatus.SUCCESS);
 		assertThat(ready.getBrokerOrderId()).isEqualTo("broker-order-1");
 		verify(repository).saveAndFlush(ready);
@@ -79,29 +71,23 @@ class OrderHistoryPersistenceAdapterTest {
 
 	@Test
 	void 준비된_이력을_실패_상태와_에러코드로_갱신한다() {
-		/* given */
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 		final OrderHistoryEntity ready = readyEntity();
 		when(repository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.of(ready));
 
-		/* when */
 		adapter.complete(completeCommand(OrderRequestStatus.FAILED, null, "BROK00030"));
 
-		/* then */
 		assertThat(ready.getStatus()).isEqualTo(OrderRequestStatus.FAILED);
 		assertThat(ready.getErrorCode()).isEqualTo("BROK00030");
 	}
 
 	@Test
 	void 완료_상태가_준비_상태이면_예외를_던진다() {
-		/* given */
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
-		final OrderHistoryEntity ready = readyEntity();
-		when(repository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.of(ready));
+		when(repository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.of(readyEntity()));
 
-		/* when, then */
 		assertThatThrownBy(() -> adapter.complete(completeCommand(OrderRequestStatus.READY, null, null)))
 			.isInstanceOf(TradingException.class)
 			.extracting("code")
@@ -110,12 +96,10 @@ class OrderHistoryPersistenceAdapterTest {
 
 	@Test
 	void 갱신할_준비_이력이_없으면_예외를_던진다() {
-		/* given */
 		final OrderHistoryJpaRepository repository = mock(OrderHistoryJpaRepository.class);
 		final OrderHistoryPersistenceAdapter adapter = new OrderHistoryPersistenceAdapter(repository);
 		when(repository.findById(CLIENT_ORDER_ID)).thenReturn(Optional.empty());
 
-		/* when, then */
 		assertThatThrownBy(() -> adapter.complete(completeCommand(OrderRequestStatus.SUCCESS, "broker-order-1", null)))
 			.isInstanceOf(TradingException.class)
 			.extracting("code")

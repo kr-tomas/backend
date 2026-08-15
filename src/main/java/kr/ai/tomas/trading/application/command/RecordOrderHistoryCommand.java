@@ -50,4 +50,29 @@ public final class RecordOrderHistoryCommand {
 		Instant completedAt
 	) {
 	}
+
+	/** 기존 주문 행에 정정 요청을 준비 상태로 기록합니다. */
+	@Builder
+	public record PrepareAmendment(
+		String originalBrokerOrderId,
+		UUID originalEventId,
+		String transactionDate,
+		String transactionTime,
+		int accountSequence,
+		OrderType orderType,
+		BigDecimal quantity,
+		BigDecimal price
+	) {
+	}
+
+	/** 준비된 정정 요청을 성공 또는 실패 결과로 갱신합니다. */
+	@Builder
+	public record CompleteAmendment(
+		String originalBrokerOrderId,
+		OrderRequestStatus status,
+		String amendedBrokerOrderId,
+		String errorCode,
+		Instant completedAt
+	) {
+	}
 }

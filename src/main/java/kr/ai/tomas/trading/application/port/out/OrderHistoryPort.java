@@ -19,4 +19,5 @@ public interface OrderHistoryPort {
 	 * @throws kr.ai.tomas.trading.domain.exception.TradingException 갱신할 준비 이력이 없는 경우
 	 */
 	void complete(RecordOrderHistoryCommand.Complete command);
+
 }
