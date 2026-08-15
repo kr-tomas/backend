@@ -38,6 +38,7 @@
 - [decision] `Currency`(`common.currency`)는 account 모듈 전 엔티티·Command와 `trading.OrderHistoryEntity`/`RecordOrderHistoryCommand`까지 전역 적용했다(`@Enumerated(STRING)`, raw `String` 폐지). — @claude, 2026-08-14
 - [decision] ~~PR #31 리뷰에 따라 `ClientOrderId`는 `broker code(4) + yyyyMMddHHmmss(14) + UUID 기반 난수(18)`의 36자로 생성한다.~~ 밀리초(3), Base36 노드 ID(2), 시퀀스(4), SecureRandom 난수(9) 구조로 변경했다. `OrderHistoryEntity`는 `@EmbeddedId`로 저장한다. (2026-08-14) — @codex, 2026-08-14
 - [decision] 프로덕션 코드의 복합 분기는 `is`, `has`, `can`으로 시작하는 의미 중심 boolean 함수로 분리한다. 단순 null 확인·단일 비교와 테스트 코드는 예외다. — @codex, 2026-08-14
+- [decision] 사용자가 커밋과 푸시를 요청하면 검증된 프로세스 단위로 커밋하고 현재 작업 브랜치를 원격에 푸시한다. 사용 가능 토큰이 5% 미만이면 `.ai/handoffs/YYYY-MM-DD-issue-N.md`에 진행 상황과 후속 명령을 기록하고 작업을 종료한다. — @codex, 2026-08-15
 
 ## 진행 중 / TODO
 <!-- 예: - [todo] 이메일 도메인 검증 정책 문서화 (#12) — @codex, 2026-08-13 -->
@@ -47,6 +48,7 @@
 - [context] 이슈 #23 토스증권 종목 정보 조회(종목 기본 정보·전체 상장 종목·투자 유의 종목), 공통 결과 변환과 종목 기본 정보·전체 상장 종목 캐시를 `feat/#23`에서 구현했다. HTTP API·문서 포함, `./gradlew test` 및 JaCoCo 100% 검증 통과. 신용거래·대차·공매도 등 수급 데이터는 범위 밖(후속 이슈). — @claude, 2026-08-14
 - [context] 이슈 #25 구현 완료(`ClientOrderId`, `OrderRequestStatus`, `OrderExecutionGuard`, `TossOrderApiExecutor`, `RecordOrderHistoryCommand`, `OrderHistoryPort`/`OrderHistoryPersistenceAdapter`/`OrderHistoryEntity`, `TRAD.order_history` 스키마). `./gradlew test` 및 JaCoCo 100% 통과. `@NonProductionProfile` 검증 진입점은 #14 범위. — @claude, 2026-08-14
 - [context] 이슈 #30 독립 계좌 모듈, 실제·가상 계좌, 토스 계좌 일련번호, 보유 주식·거래 내역 저장과 통합 테스트를 구현했다. 회계용 일별 거래내역서(차변/대변)는 별도 이슈 범위다. — @codex, 2026-08-13
+- [context] 이슈 #17 주문 목록·상세 조회 API, 토스 커서 조회, 내부 주문·정정·취소 관계 결합과 문서를 `feat/#17`에 구현하고 `./gradlew --no-daemon test` 및 JaCoCo 100% 검증을 통과했다. — @codex, 2026-08-15
 
 ## Gotcha (재발 방지)
 <!-- 예: - [gotcha] H2 인메모리라 재기동 시 미완료 이벤트 유실, 리스너는 멱등. — @claude, 2026-08-13 -->

@@ -40,5 +40,7 @@ Long-running work returns `202 Accepted` with a `requestId`, then continues thro
 - 공유: `.ai/` 하위 파일은 Git에 커밋해 팀·에이전트가 공유한다(`scratch/` 제외).
 - 메모리: `.ai/memory.md`는 공유 장기 메모리다. 포맷은 `- [분류] 내용 — @agent, YYYY-MM-DD`, 분류는 `decision | assumption | todo | gotcha | context`.
 - 커밋: 다른 AI Agent가 이어받을 수 있도록 완료된 프로세스 단위로 테스트 후 커밋하고, 서로 다른 작업 단위를 한 커밋에 섞지 않는다.
+- Git 반영: 사용자가 커밋과 푸시를 요청한 작업은 검증 후 프로세스 단위로 커밋하고 현재 작업 브랜치를 원격에 푸시한다. 관련 이슈의 진행 상태를 `.ai/memory.md`에 최신화한다.
+- 토큰 한계: 사용 가능한 토큰이 5% 미만이면 새 작업을 시작하지 않는다. 진행 상황, 변경 파일, 검증 결과, 남은 작업과 다음 실행 명령을 `.ai/handoffs/YYYY-MM-DD-issue-N.md`에 정리하고 `.ai/memory.md`에 문서 경로를 남긴 뒤 작업을 종료한다.
 - 우선순위: 규칙 충돌 시 `AGENTS.md` > `CLAUDE.md` > `.ai/memory.md` > 에이전트 기본값.
 - 금지: 토큰·개인정보·실계좌 키 등 비밀 정보는 기재하지 않는다.

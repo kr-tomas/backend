@@ -15,6 +15,8 @@ TOMAS(Trading Operations & Market Analytics System)는 증권사 API와 AI를 �
 - 과거 항목은 삭제하지 않고 `~~취소~~ (사유, 날짜)`로 표시한다. 근거·대안이 긴 결정은 `.ai/decisions/YYYY-MM-DD-slug.md`로 분리한다.
 - `.ai/` 하위는 Git에 커밋해 공유한다(`.ai/scratch/` 제외). 토큰·개인정보·실계좌 키는 기재하지 않는다.
 - 세션 한정 잡담이나 이미 코드·Git 이력에 남는 사실은 `.ai/memory.md`에 적지 않는다.
+- 사용자가 커밋과 푸시를 요청하면 검증된 프로세스 단위로 커밋하고 현재 작업 브랜치를 원격에 푸시하며, 관련 이슈 진행 상태를 `.ai/memory.md`에 최신화한다.
+- 사용 가능한 토큰이 5% 미만이면 새 작업을 시작하지 않고 `.ai/handoffs/YYYY-MM-DD-issue-N.md`에 진행 상황·변경 파일·검증 결과·남은 작업·다음 명령을 기록한다. `.ai/memory.md`에 문서 경로를 남긴 뒤 작업을 종료한다.
 
 ## 빌드 및 실행
 
