@@ -43,3 +43,4 @@
 ## Gotcha (재발 방지)
 <!-- 예: - [gotcha] H2 인메모리라 재기동 시 미완료 이벤트 유실, 리스너는 멱등. — @claude, 2026-08-13 -->
 - [gotcha] Hibernate는 `@Id` 필드에 `AttributeConverter`(`@Convert`)를 금지한다("'AttributeConverter' not allowed for attribute ... annotated '@jakarta.persistence.Id'", `ApplicationContext` 로딩 자체가 실패). 값 객체를 PK로 쓰려면 엔티티 필드는 raw 타입(`String` 등)으로 두고 Adapter 경계에서 변환한다(`AccountEntity.accountId` 패턴 참고). — @claude, 2026-08-14
+- [decision] 이슈 #24 매도 가능 수량(`GET /api/v1/sellable-quantity`)·수수료(`GET /api/v1/commissions`) 조회는 토스증권 공식 OpenAPI 문서(`https://openapi.tossinvest.com/openapi-docs/latest/openapi.json`)의 실제 스키마를 확인해 구현했다. `sellable-quantity`는 계좌 헤더+`symbol` 쿼리로 종목별 수량 문자열을, `commissions`는 계좌 헤더만으로 시장별 수수료 배열(`marketCountry`, `commissionRate`, `startDate`, `endDate`)을 반환한다. 이슈 범위가 Out Port·Client·Adapter까지였으므로 In Port/Controller는 만들지 않았고, 주문 흐름(#14~#17)에서 Port를 직접 소비한다. — @claude, 2026-08-15
