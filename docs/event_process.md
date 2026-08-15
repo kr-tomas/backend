@@ -343,6 +343,7 @@ yyyyMMdd-macroeconomic-report
 
 정기 실행은 `MACROECONOMIC_REPORT_CRON`과 `MACROECONOMIC_REPORT_ZONE`으로 발송 시각을 설정하고,
 `MACROECONOMIC_REPORT_RECIPIENTS`에 쉼표로 구분한 수신자를 지정한다. 수신자가 없으면 스케줄 실행을 건너뛴다.
+한국장과 미국장이 모두 휴장인 날에도 리포트 생성과 이메일 발송을 건너뛴다.
 기본값은 매일 `08:00 Asia/Seoul`이다. 외부 데이터 조회는 각 Client의 `@RetryableOperation`, 이벤트 전달은
 `ReliableEventPublisher.publishAsyncUnlimited()` 정책을 재사용한다. 이메일 발송 실패는 자동 재시도하지 않으며
 `@EventTracked`와 이메일 발송 이력에 실패를 기록한다.
