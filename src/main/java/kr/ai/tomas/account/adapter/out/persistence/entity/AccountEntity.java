@@ -1,6 +1,8 @@
 package kr.ai.tomas.account.adapter.out.persistence.entity;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -8,7 +10,9 @@ import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
@@ -40,6 +44,8 @@ public class AccountEntity extends AuditableEntity {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "currency", nullable = false, length = 3)
 	private Currency currency;
+	@OneToMany(mappedBy = "account", fetch = FetchType.LAZY)
+	private List<VirtualAccountEntity> virtualAccounts = new ArrayList<>();
 
 	@Builder
 	public AccountEntity(

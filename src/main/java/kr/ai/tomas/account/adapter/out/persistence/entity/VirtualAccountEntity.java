@@ -8,7 +8,10 @@ import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import kr.ai.tomas.account.domain.exception.AccountErrorCode;
 import kr.ai.tomas.account.domain.exception.AccountException;
@@ -32,8 +35,9 @@ public class VirtualAccountEntity extends AuditableEntity {
 	@Id
 	@Column(name = "account_id", columnDefinition = "CHAR(32)")
 	private String accountId;
-	@Column(name = "brokerage_account_id", nullable = false, columnDefinition = "CHAR(32)")
-	private String brokerageAccountId;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "brokerage_account_id", nullable = false)
+	private AccountEntity account;
 	@Column(name = "account_number", nullable = false, length = 512)
 	@Convert(converter = EncryptedStringConverter.class)
 	private String accountNumber;
@@ -48,7 +52,7 @@ public class VirtualAccountEntity extends AuditableEntity {
 	@Builder
 	public VirtualAccountEntity(
 		final UUID accountId,
-		final UUID brokerageAccountId,
+		final AccountEntity account,
 		final String accountNumber,
 		final String accountName,
 		final BigDecimal registeredAmount,
@@ -58,7 +62,7 @@ public class VirtualAccountEntity extends AuditableEntity {
 			throw new AccountException(AccountErrorCode.VIRTUAL_ACCOUNT_NUMBER_TOO_LONG);
 		}
 		this.accountId = CompactUuid.compact(accountId);
-		this.brokerageAccountId = CompactUuid.compact(brokerageAccountId);
+		this.account = account;
 		this.accountNumber = accountNumber;
 		this.accountName = accountName;
 		this.registeredAmount = registeredAmount;

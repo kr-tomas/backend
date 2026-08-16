@@ -65,12 +65,13 @@ public class AccountPersistenceAdapter implements AccountPort {
 
 	@Override
 	public UUID registerVirtual(final ManageAccountCommand.RegisterVirtual command) {
-		accountRepository.findById(CompactUuid.compact(command.brokerageAccountId()))
+		final AccountEntity brokerageAccount = accountRepository
+			.findById(CompactUuid.compact(command.brokerageAccountId()))
 			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
 		final UUID accountId = UUID.randomUUID();
 		virtualAccountRepository.save(VirtualAccountEntity.builder()
 			.accountId(accountId)
-			.brokerageAccountId(command.brokerageAccountId())
+			.account(brokerageAccount)
 			.accountNumber(command.accountNumber())
 			.accountName(command.accountName())
 			.registeredAmount(command.registeredAmount())
