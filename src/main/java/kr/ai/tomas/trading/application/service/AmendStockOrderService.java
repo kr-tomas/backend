@@ -3,6 +3,8 @@ package kr.ai.tomas.trading.application.service;
 import java.time.Clock;
 import java.time.Instant;
 
+import org.springframework.core.annotation.Order;
+
 import kr.ai.tomas.common.annotation.UseCase;
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTrace;
@@ -23,7 +25,14 @@ import kr.ai.tomas.trading.domain.exception.TradingException;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
 import lombok.RequiredArgsConstructor;
 
-/** 주문 정정 이력을 준비한 뒤 증권사 정정을 실행하고 결과를 기록합니다. */
+/**
+ * 주문 정정 이력을 준비한 뒤 증권사 정정을 실행하고 결과를 기록합니다.
+ *
+ * @deprecated 주문 정정 기능은 새로운 방식으로 제공될 예정이며,
+ *             본 서비스는 더 이상 사용하지 않습니다.
+ */
+@Deprecated(since = "1")
+@Order(value = Integer.MIN_VALUE)
 @UseCase
 @RequiredArgsConstructor
 public class AmendStockOrderService implements AmendStockOrderUseCase {

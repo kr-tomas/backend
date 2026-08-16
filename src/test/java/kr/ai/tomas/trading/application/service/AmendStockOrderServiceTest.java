@@ -25,6 +25,7 @@ import kr.ai.tomas.trading.domain.type.BrokerOrderStatus;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
 import kr.ai.tomas.trading.domain.type.OrderType;
 
+@Deprecated
 class AmendStockOrderServiceTest {
 	private static final Instant NOW = Instant.parse("2026-08-14T00:00:00Z");
 	private final BrokerOrderAmendmentPort amendmentPort = mock(BrokerOrderAmendmentPort.class);
