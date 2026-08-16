@@ -34,7 +34,7 @@ public class TrzMethodLogEntity {
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumns({
 		@JoinColumn(name = "trz_event_id", referencedColumnName = "trz_event_id", insertable = false,
-			updatable = false, columnDefinition = "CHAR(32)"),
+			updatable = false, columnDefinition = "CHAR(36)"),
 		@JoinColumn(name = "trz_tr_dt", referencedColumnName = "trz_tr_dt", insertable = false,
 			updatable = false),
 		@JoinColumn(name = "trz_tr_tm", referencedColumnName = "trz_tr_tm", insertable = false,

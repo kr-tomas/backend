@@ -1,5 +1,6 @@
 package kr.ai.tomas.eventlog.adapter.out.persistence.entity;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.UUID;
 
@@ -18,6 +19,9 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OrgEventLogId implements Serializable {
+	@Serial
+	private static final long serialVersionUID = 8356167582563080733L;
+
 	@Convert(converter = UuidWithoutHyphenConverter.class)
 	@Column(name = "org_event_id", nullable = false, columnDefinition = "CHAR(32)")
 	private UUID orgEventId;
