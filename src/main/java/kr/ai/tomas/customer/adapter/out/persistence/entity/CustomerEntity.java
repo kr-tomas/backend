@@ -34,10 +34,10 @@ public class CustomerEntity extends AuditableEntity {
 	@Convert(converter = SearchableEncryptedStringConverter.class)
 	private String emailAddress;
 	@OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
-	@MapKey(name = "brokerCode")
+	@MapKey(name = "id.broker")
 	private final Map<String, CustomerBrokerEntity> brokers = new HashMap<>();
 	@OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
-	@MapKey(name = "jobType")
+	@MapKey(name = "id.jobType")
 	private final Map<ScheduledJobType, CustomerScheduledJobEntity> scheduledJobs = new HashMap<>();
 
 	@Builder

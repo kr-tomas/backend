@@ -291,28 +291,26 @@ CREATE TABLE IF NOT EXISTS CUST.customer (
 );
 
 CREATE TABLE IF NOT EXISTS CUST.customer_broker (
-    customer_broker_id CHAR(32) PRIMARY KEY,
     customer_id CHAR(32) NOT NULL,
     broker VARCHAR(20) NOT NULL,
     client_id VARCHAR(512) NOT NULL,
     client_secret VARCHAR(1024) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_customer_broker PRIMARY KEY (customer_id, broker),
     CONSTRAINT fk_customer_broker_customer
-        FOREIGN KEY (customer_id) REFERENCES CUST.customer (customer_id),
-    CONSTRAINT uk_customer_broker UNIQUE (customer_id, broker)
+        FOREIGN KEY (customer_id) REFERENCES CUST.customer (customer_id)
 );
 
 CREATE TABLE IF NOT EXISTS CUST.customer_scheduled_job (
-    customer_scheduled_job_id CHAR(32) PRIMARY KEY,
     customer_id CHAR(32) NOT NULL,
     job_type VARCHAR(50) NOT NULL,
     enabled BOOLEAN NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT pk_customer_scheduled_job PRIMARY KEY (customer_id, job_type),
     CONSTRAINT fk_customer_scheduled_job_customer
         FOREIGN KEY (customer_id) REFERENCES CUST.customer (customer_id),
-    CONSTRAINT uk_customer_scheduled_job UNIQUE (customer_id, job_type),
     CONSTRAINT ck_customer_scheduled_job_type
         CHECK (job_type IN ('MACROECONOMIC_REPORT'))
 );
