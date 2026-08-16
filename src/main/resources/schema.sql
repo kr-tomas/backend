@@ -1,7 +1,7 @@
 CREATE SCHEMA IF NOT EXISTS EVLG;
 
 CREATE TABLE IF NOT EXISTS EVLG.org_event_log (
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     service_code CHAR(4) NOT NULL,
@@ -11,10 +11,10 @@ CREATE TABLE IF NOT EXISTS EVLG.org_event_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.trz_event_log (
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     org_tr_dt CHAR(8) NOT NULL,
     org_tr_tm CHAR(8) NOT NULL,
-    trz_event_id CHAR(32) NOT NULL,
+    trz_event_id CHAR(36) NOT NULL,
     trz_tr_dt CHAR(8) NOT NULL,
     trz_tr_tm CHAR(8) NOT NULL,
     trz_service_code CHAR(4) NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS EVLG.trz_event_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.trz_method_log (
-    trz_event_id CHAR(32) NOT NULL,
+    trz_event_id CHAR(36) NOT NULL,
     trz_tr_dt CHAR(8) NOT NULL,
     trz_tr_tm CHAR(8) NOT NULL,
     sequence_number CHAR(2) NOT NULL,
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS EVLG.trz_method_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.error_trz_log (
-    trz_event_id CHAR(32) NOT NULL,
+    trz_event_id CHAR(36) NOT NULL,
     trz_tr_dt CHAR(8) NOT NULL,
     trz_tr_tm CHAR(8) NOT NULL,
     sequence_number CHAR(2) NOT NULL,
@@ -92,7 +92,7 @@ CREATE INDEX IF NOT EXISTS EVLG.idx_trz_method_log_status
 CREATE SCHEMA IF NOT EXISTS EMAL;
 
 CREATE TABLE IF NOT EXISTS EMAL.email_delivery_history (
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     delivery_status VARCHAR(10) NOT NULL,
@@ -191,7 +191,7 @@ CREATE INDEX IF NOT EXISTS ACCT.idx_account_transaction_account_date
 
 CREATE TABLE IF NOT EXISTS TRAD.order_history (
     client_order_id VARCHAR(36) PRIMARY KEY,
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     broker VARCHAR(20) NOT NULL,
@@ -227,7 +227,7 @@ CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_org_event
 
 CREATE TABLE IF NOT EXISTS TRAD.order_amendment_history (
     client_order_id VARCHAR(36) PRIMARY KEY,
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     account_sequence INTEGER NOT NULL,
@@ -256,7 +256,7 @@ CREATE INDEX IF NOT EXISTS TRAD.idx_order_amendment_org_event
 
 CREATE TABLE IF NOT EXISTS TRAD.order_cancellation_history (
     client_order_id VARCHAR(36) PRIMARY KEY,
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     account_sequence INTEGER NOT NULL,

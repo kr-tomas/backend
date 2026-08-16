@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
 import kr.ai.tomas.common.event.exception.EventException;
+import kr.ai.tomas.common.persistence.ObjectIdGenerator;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -19,7 +20,7 @@ class EventIdGeneratorTest {
 	void 원거래는_00_트랜잭션은_01로_최초_이벤트_ID를_생성한다() {
 		/* given */
 		final Clock clock = Clock.fixed(Instant.parse("2026-08-10T03:00:00.120Z"), ZoneOffset.UTC);
-		final EventIdGenerator generator = new EventIdGenerator(clock);
+		final EventIdGenerator generator = new EventIdGenerator(clock, new ObjectIdGenerator(clock));
 		log.info("Testing original event ID generation. serviceCode={}", "rept");
 
 		/* when */
@@ -27,8 +28,10 @@ class EventIdGeneratorTest {
 		final EventTrace second = generator.generate(EventServiceCode.REPORTING);
 
 		/* then */
-		assertThat(first.orgEventIdValue()).matches("2026081003000012REPT[0-9a-f]{32}00");
-		assertThat(first.trzEventIdValue()).matches("2026081003000012REPT[0-9a-f]{32}01");
+		assertThat(first.orgEventIdValue())
+			.matches("2026081003000012REPTREPT-TRAC-[0-9A-Za-z]{14}-[0-9A-Za-z]{11}00");
+		assertThat(first.trzEventIdValue())
+			.matches("2026081003000012REPTREPT-TRAC-[0-9A-Za-z]{14}-[0-9A-Za-z]{11}01");
 		assertThat(first.trzEventId().sequence()).isEqualTo(1);
 		assertThat(first.orgEventId().sequence()).isZero();
 		assertThat(first.orgEventId().isOriginal()).isTrue();
@@ -59,7 +62,7 @@ class EventIdGeneratorTest {
 	@Test
 	void 이벤트_ID와_서비스코드_형식을_검증한다() {
 		/* given */
-		final EventIdGenerator generator = new EventIdGenerator(Clock.systemUTC());
+		final EventIdGenerator generator = new EventIdGenerator(Clock.systemUTC(), new ObjectIdGenerator(Clock.systemUTC()));
 
 		/* when & then */
 		assertEventError(() -> new EventId(null), "EVNT00001");
@@ -82,7 +85,7 @@ class EventIdGeneratorTest {
 			.isInstanceOf(EventException.class)
 			.hasFieldOrPropertyWithValue("code", "EVNT00006");
 		assertThatThrownBy(() -> new EventTrace(eventId("00"), new EventId(
-			"2026081003000012REPT" + "b".repeat(32) + "01")))
+			"2026081003000012REPT" + "bbbb-bbbb-bbbbbbbbbbbbbb-bbbbbbbbbbb" + "01")))
 			.isInstanceOf(EventException.class)
 			.hasFieldOrPropertyWithValue("code", "EVNT00007");
 		assertThat(eventId("01").isOriginal()).isFalse();
@@ -107,6 +110,6 @@ class EventIdGeneratorTest {
 
 	/** 테스트용 이벤트 ID를 생성합니다. */
 	private static EventId eventId(final String sequence) {
-		return new EventId("2026081003000012REPT" + "a".repeat(32) + sequence);
+		return new EventId("2026081003000012REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + sequence);
 	}
 }

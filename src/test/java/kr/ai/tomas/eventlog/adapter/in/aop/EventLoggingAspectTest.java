@@ -35,6 +35,7 @@ import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.event.EventTraceAspect;
 import kr.ai.tomas.common.event.EventTraceContext;
+import kr.ai.tomas.common.persistence.ObjectIdGenerator;
 import kr.ai.tomas.common.retry.RetryAspect;
 import kr.ai.tomas.common.retry.RetryExecutionMode;
 import kr.ai.tomas.eventlog.application.command.RecordEventExecutionCommand;
@@ -58,7 +59,7 @@ class EventLoggingAspectTest {
 		when(eventTracked.serviceCode()).thenReturn(EventServiceCode.REPORTING);
 		when(eventTracked.propagation()).thenReturn(EventTracePropagation.REQUIRED);
 		traceContext.push(EventTrace.original(new EventId(
-			"2026081003000000REPT" + "a".repeat(32) + "00")));
+			"2026081003000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00")));
 	}
 
 	@Test
@@ -134,8 +135,9 @@ class EventLoggingAspectTest {
 		try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
 			final AspectJProxyFactory factory = new AspectJProxyFactory(new AsyncTrackedTarget());
 			factory.addAspect(new RetryAspect(delay -> { }, traceContext, executor));
-			factory.addAspect(new EventTraceAspect(new EventIdGenerator(
-				Clock.fixed(Instant.parse("2026-08-10T03:00:00Z"), ZoneOffset.UTC)), traceContext));
+			final Clock clock = Clock.fixed(Instant.parse("2026-08-10T03:00:00Z"), ZoneOffset.UTC);
+			factory.addAspect(new EventTraceAspect(new EventIdGenerator(clock, new ObjectIdGenerator(clock)),
+				traceContext));
 			factory.addAspect(aspect);
 			final AsyncTrackedTarget target = factory.getProxy();
 
@@ -198,7 +200,7 @@ class EventLoggingAspectTest {
 	void 후속_거래는_원거래_준비를_다시_요청하지_않는다() throws Throwable {
 		traceContext.pop();
 		traceContext.push(EventTrace.original(new EventId(
-			"2026081003000000REPT" + "a".repeat(32) + "00")).next());
+			"2026081003000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00")).next());
 		when(joinPoint.proceed()).thenReturn("result");
 
 		assertThat(aspect.log(joinPoint, eventTracked)).isEqualTo("result");

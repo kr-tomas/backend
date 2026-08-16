@@ -7,7 +7,6 @@ import static org.mockito.Mockito.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -16,6 +15,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
 import kr.ai.tomas.common.currency.Currency;
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderAmendmentHistoryEntity;
 import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderCancellationHistoryEntity;
 import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderHistoryEntity;
@@ -33,7 +33,7 @@ import kr.ai.tomas.trading.domain.type.OrderType;
 
 class OrderCancellationHistoryPersistenceAdapterTest {
 	private static final ClientOrderId CLIENT_ORDER_ID = new ClientOrderId("order-0001");
-	private static final UUID ORG_EVENT_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+	private static final ObjectId ORG_EVENT_ID = ObjectId.of("aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa");
 	private final OrderHistoryJpaRepository orderRepository = mock(OrderHistoryJpaRepository.class);
 	private final OrderCancellationHistoryJpaRepository cancellationRepository =
 		mock(OrderCancellationHistoryJpaRepository.class);

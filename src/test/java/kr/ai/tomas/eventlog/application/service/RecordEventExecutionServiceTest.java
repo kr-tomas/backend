@@ -111,6 +111,6 @@ class RecordEventExecutionServiceTest {
 	}
 
 	private static EventTrace trace() {
-		return EventTrace.original(new EventId("2026081003000000ANLY" + "a".repeat(32) + "00"));
+		return EventTrace.original(new EventId("2026081003000000ANLY" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00"));
 	}
 }

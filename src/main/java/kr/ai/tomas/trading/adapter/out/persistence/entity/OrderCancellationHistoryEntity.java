@@ -2,7 +2,6 @@ package kr.ai.tomas.trading.adapter.out.persistence.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -16,7 +15,8 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.persistence.AuditableEntity;
-import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
+import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.common.persistence.ObjectIdConverter;
 import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
 import lombok.AccessLevel;
@@ -36,9 +36,9 @@ public class OrderCancellationHistoryEntity extends AuditableEntity {
 	@OneToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "client_order_id", nullable = false)
 	private OrderHistoryEntity orderHistory;
-	@Convert(converter = UuidWithoutHyphenConverter.class)
-	@Column(name = "org_event_id", nullable = false, columnDefinition = "CHAR(32)")
-	private UUID originalEventId;
+	@Convert(converter = ObjectIdConverter.class)
+	@Column(name = "org_event_id", nullable = false, columnDefinition = "CHAR(36)")
+	private ObjectId originalEventId;
 	@Column(name = "tr_dt", nullable = false, columnDefinition = "CHAR(8)")
 	private String transactionDate;
 	@Column(name = "tr_tm", nullable = false, columnDefinition = "CHAR(8)")
@@ -62,7 +62,7 @@ public class OrderCancellationHistoryEntity extends AuditableEntity {
 	@Builder
 	public OrderCancellationHistoryEntity(
 		final OrderHistoryEntity orderHistory,
-		final UUID originalEventId,
+		final ObjectId originalEventId,
 		final String transactionDate,
 		final String transactionTime,
 		final int accountSequence,
@@ -75,7 +75,7 @@ public class OrderCancellationHistoryEntity extends AuditableEntity {
 	}
 
 	public void prepare(
-		final UUID originalEventId,
+		final ObjectId originalEventId,
 		final String transactionDate,
 		final String transactionTime,
 		final int accountSequence,

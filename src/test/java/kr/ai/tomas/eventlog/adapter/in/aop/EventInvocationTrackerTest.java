@@ -11,7 +11,7 @@ import kr.ai.tomas.eventlog.domain.exception.EventLogException;
 class EventInvocationTrackerTest {
 	private final EventInvocationTracker tracker = new EventInvocationTracker();
 	private final EventTrace trace = EventTrace.original(new EventId(
-		"2026081003000000REPT" + "c".repeat(32) + "00"));
+		"2026081003000000REPT" + "cccc-cccc-cccccccccccccc-ccccccccccc" + "00"));
 
 	@Test
 	void 호출_진입_순번과_부모_span을_생성한다() {

@@ -12,6 +12,7 @@ import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
 import kr.ai.tomas.common.event.annotation.EventTracePropagation;
 import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.event.exception.EventException;
+import kr.ai.tomas.common.persistence.ObjectIdGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -117,8 +118,8 @@ class EventTraceAspectTest {
 	private static TrackedTarget proxy(final EventTraceContext context) {
 		final TrackedTarget target = new TrackedTarget(context);
 		final AspectJProxyFactory factory = new AspectJProxyFactory(target);
-		factory.addAspect(new EventTraceAspect(new EventIdGenerator(
-			Clock.fixed(Instant.parse("2026-08-10T03:00:00.120Z"), ZoneOffset.UTC)), context));
+		final Clock clock = Clock.fixed(Instant.parse("2026-08-10T03:00:00.120Z"), ZoneOffset.UTC);
+		factory.addAspect(new EventTraceAspect(new EventIdGenerator(clock, new ObjectIdGenerator(clock)), context));
 		return factory.getProxy();
 	}
 
@@ -132,7 +133,7 @@ class EventTraceAspectTest {
 	/** 테스트용 원본 이벤트 추적 정보를 생성합니다. */
 	private static EventTrace originalTrace() {
 		return EventTrace.original(new EventId(
-			"2026081003000012REPT" + "a".repeat(32) + "00"));
+			"2026081003000012REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00"));
 	}
 
 	private record TestEvent(EventTrace trace) implements TraceableEvent {

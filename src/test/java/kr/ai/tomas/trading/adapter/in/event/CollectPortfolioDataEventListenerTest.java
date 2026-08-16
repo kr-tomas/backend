@@ -132,6 +132,6 @@ class CollectPortfolioDataEventListenerTest {
 	}
 
 	private static EventTrace trace() {
-		return EventTrace.original(new EventId("2026081003000000REPT" + "a".repeat(32) + "00"));
+		return EventTrace.original(new EventId("2026081003000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00"));
 	}
 }

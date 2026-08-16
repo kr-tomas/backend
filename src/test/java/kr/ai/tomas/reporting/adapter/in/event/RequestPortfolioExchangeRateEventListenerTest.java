@@ -23,7 +23,7 @@ class RequestPortfolioExchangeRateEventListenerTest {
 		/* given */
 		final Instant now = Instant.parse("2026-08-10T03:00:00Z");
 		final EventTrace trace = EventTrace.original(
-			new EventId("2026081003000000REPT" + "a".repeat(32) + "00"));
+			new EventId("2026081003000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00"));
 		final PortfolioDataCollectedEvent portfolio = mock(PortfolioDataCollectedEvent.class);
 		when(portfolio.trace()).thenReturn(trace);
 		when(portfolio.requestId()).thenReturn("request-id");

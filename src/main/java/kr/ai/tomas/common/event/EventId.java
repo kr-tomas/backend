@@ -3,14 +3,17 @@ package kr.ai.tomas.common.event;
 import static kr.ai.tomas.common.event.exception.EventErrorCode.*;
 
 import java.util.regex.Pattern;
-import java.util.UUID;
 
 import kr.ai.tomas.common.event.exception.EventException;
+import kr.ai.tomas.common.persistence.ObjectId;
 
 public record EventId(String value) {
-	private static final Pattern FORMAT = Pattern.compile("\\d{16}[A-Z]{4}[0-9a-f]{32}\\d{2}");
+	private static final Pattern FORMAT = Pattern.compile(
+		"\\d{16}[A-Z]{4}[0-9A-Za-z]{4}-[0-9A-Za-z]{4}-[0-9A-Za-z]{14}-[0-9A-Za-z]{11}\\d{2}");
 	private static final int SEQUENCE_LENGTH = 2;
 	private static final int MAX_SEQUENCE = 99;
+	private static final int OBJECT_ID_START = 20;
+	private static final int OBJECT_ID_END = 56;
 
 	/**
 	 * 이벤트 ID 형식과 순번 범위를 검증합니다.
@@ -55,13 +58,9 @@ public record EventId(String value) {
 		return sequence() == 0;
 	}
 
-	/** 이벤트 ID에 포함된 UUID를 DB 식별자로 반환합니다. */
-	public UUID uuid() {
-		final String compactUuid = value.substring(20, 52);
-		return UUID.fromString("%s-%s-%s-%s-%s".formatted(
-			compactUuid.substring(0, 8), compactUuid.substring(8, 12),
-			compactUuid.substring(12, 16), compactUuid.substring(16, 20),
-			compactUuid.substring(20)));
+	/** 이벤트 ID에 포함된 ObjectId를 DB 식별자로 반환합니다. */
+	public ObjectId objectId() {
+		return ObjectId.of(value.substring(OBJECT_ID_START, OBJECT_ID_END));
 	}
 
 	/** 이벤트 ID에 포함된 yyyyMMdd 거래일자를 반환합니다. */

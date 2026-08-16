@@ -2,7 +2,6 @@ package kr.ai.tomas.trading.adapter.out.persistence.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -14,7 +13,8 @@ import jakarta.persistence.Table;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.EncryptedStringConverter;
-import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
+import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.common.persistence.ObjectIdConverter;
 import kr.ai.tomas.trading.adapter.out.persistence.converter.SymbolConverter;
 import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.Symbol;
@@ -34,9 +34,9 @@ import lombok.NoArgsConstructor;
 public class OrderHistoryEntity extends AuditableEntity {
 	@EmbeddedId
 	private ClientOrderId clientOrderId;
-	@Convert(converter = UuidWithoutHyphenConverter.class)
-	@Column(name = "org_event_id", nullable = false, columnDefinition = "CHAR(32)")
-	private UUID originalEventId;
+	@Convert(converter = ObjectIdConverter.class)
+	@Column(name = "org_event_id", nullable = false, columnDefinition = "CHAR(36)")
+	private ObjectId originalEventId;
 	@Column(name = "tr_dt", nullable = false, columnDefinition = "CHAR(8)")
 	private String transactionDate;
 	@Column(name = "tr_tm", nullable = false, columnDefinition = "CHAR(8)")
@@ -77,7 +77,7 @@ public class OrderHistoryEntity extends AuditableEntity {
 	@Builder
 	public OrderHistoryEntity(
 		final ClientOrderId clientOrderId,
-		final UUID originalEventId,
+		final ObjectId originalEventId,
 		final String transactionDate,
 		final String transactionTime,
 		final String broker,

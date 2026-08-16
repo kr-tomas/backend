@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.*;
 
 import java.time.Instant;
 import java.util.Map;
-import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.email.application.command.RecordEmailDeliveryCommand;
 import kr.ai.tomas.email.domain.EmailDeliveryStatus;
 import kr.ai.tomas.email.domain.MaskedEmailAddress;
@@ -24,8 +24,7 @@ import kr.ai.tomas.email.domain.MaskedEmailAddress;
 class EmailDeliveryHistoryPersistenceIntegrationTest {
 	private static final Logger log =
 		LoggerFactory.getLogger(EmailDeliveryHistoryPersistenceIntegrationTest.class);
-	private static final String COMPACT_ORG_EVENT_ID = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-	private static final UUID ORG_EVENT_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+	private static final ObjectId ORG_EVENT_ID = ObjectId.of("aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa");
 
 	@Autowired
 	EmailDeliveryHistoryPersistenceAdapter adapter;
@@ -43,7 +42,7 @@ class EmailDeliveryHistoryPersistenceIntegrationTest {
 
 		final Map<String, Object> preparing = history();
 		assertThat(preparing)
-			.containsEntry("ORG_EVENT_ID", COMPACT_ORG_EVENT_ID)
+			.containsEntry("ORG_EVENT_ID", ORG_EVENT_ID.value())
 			.containsEntry("DELIVERY_STATUS", "PREPARING")
 			.containsEntry("COMPLETED_AT", null);
 		assertThat(preparing.get("MASKED_LOCAL_PART")).asString().doesNotContain("cust****");
@@ -82,6 +81,6 @@ class EmailDeliveryHistoryPersistenceIntegrationTest {
 		return jdbcTemplate.queryForMap("""
 			SELECT * FROM EMAL.email_delivery_history
 			WHERE org_event_id = ? AND tr_dt = ? AND tr_tm = ?
-			""", COMPACT_ORG_EVENT_ID, "20260812", "01164619");
+			""", ORG_EVENT_ID.value(), "20260812", "01164619");
 	}
 }

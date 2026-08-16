@@ -54,7 +54,7 @@ class SendMacroeconomicReportEmailEventListenerTest {
 
 	private MacroeconomicReportGeneratedEvent event() {
 		return new MacroeconomicReportGeneratedEvent(EventTrace.original(new EventId(
-			"2026081508000000REPT" + "a".repeat(32) + "00")), "20260815-macroeconomic-report");
+			"2026081508000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00")), "20260815-macroeconomic-report");
 	}
 
 	private List<ScheduledJobRecipientResult> recipients(final String... emails) {

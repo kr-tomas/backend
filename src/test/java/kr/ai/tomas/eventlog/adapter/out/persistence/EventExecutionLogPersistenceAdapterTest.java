@@ -27,8 +27,7 @@ import kr.ai.tomas.eventlog.domain.exception.EventLogException;
 class EventExecutionLogPersistenceAdapterTest {
 	private static final Instant STARTED_AT = Instant.parse("2026-08-10T03:00:00Z");
 	private static final Instant COMPLETED_AT = Instant.parse("2026-08-10T03:00:01Z");
-	private static final String UUID_VALUE = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-	private static final UUID ORIGINAL_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+	private static final String UUID_VALUE = "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa";
 	private static final String ORIGINAL_EVENT_ID = "2026081012000012REPT" + UUID_VALUE + "00";
 	private static final String TRANSACTION_EVENT_ID = "2026081012000012REPT" + UUID_VALUE + "01";
 	private static final String NEXT_TRANSACTION_EVENT_ID = "2026081012000012REPT" + UUID_VALUE + "02";
