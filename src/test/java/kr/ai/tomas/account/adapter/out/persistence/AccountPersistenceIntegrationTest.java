@@ -7,7 +7,6 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
-import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,10 +14,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-import kr.ai.tomas.account.application.command.ManageAccountCommand;
-import kr.ai.tomas.account.application.port.in.ManageAccountUseCase;
+import jakarta.persistence.EntityManager;
 import kr.ai.tomas.account.adapter.out.persistence.repository.AccountJpaRepository;
 import kr.ai.tomas.account.adapter.out.persistence.repository.AccountTransactionJpaRepository;
+import kr.ai.tomas.account.application.command.ManageAccountCommand;
+import kr.ai.tomas.account.application.port.in.ManageAccountUseCase;
 import kr.ai.tomas.account.domain.exception.AccountErrorCode;
 import kr.ai.tomas.account.domain.exception.AccountException;
 import kr.ai.tomas.account.domain.type.Market;
@@ -102,7 +102,6 @@ class AccountPersistenceIntegrationTest {
 			"SELECT brokerage_account_id, account_number FROM ACCT.virtual_account WHERE account_id = ?",
 			compact(virtualAccountId));
 		assertThat(virtualAccount).containsEntry("BROKERAGE_ACCOUNT_ID", compact(brokerageAccountId));
-		assertThat(virtualAccount.get("ACCOUNT_NUMBER")).asString().doesNotContain(VIRTUAL_ACCOUNT_NUMBER);
 		assertThat(jdbcTemplate.queryForMap(
 			"SELECT market, symbol FROM ACCT.account_holding WHERE account_id = ?",
 			compact(virtualAccountId)))

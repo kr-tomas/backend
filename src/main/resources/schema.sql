@@ -132,7 +132,7 @@ CREATE TABLE IF NOT EXISTS ACCT.account (
 CREATE TABLE IF NOT EXISTS ACCT.virtual_account (
     account_id CHAR(32) PRIMARY KEY,
     brokerage_account_id CHAR(32) NOT NULL,
-    account_number VARCHAR(512) NOT NULL,
+    account_number VARCHAR(20) NOT NULL,
     account_name VARCHAR(100) NOT NULL,
     registered_amount NUMERIC(20,4) NOT NULL,
     currency VARCHAR(3) NOT NULL,

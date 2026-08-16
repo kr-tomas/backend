@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -18,7 +17,6 @@ import kr.ai.tomas.account.domain.exception.AccountException;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
 import kr.ai.tomas.common.persistence.CompactUuid;
-import kr.ai.tomas.common.persistence.EncryptedStringConverter;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -38,8 +36,7 @@ public class VirtualAccountEntity extends AuditableEntity {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "brokerage_account_id", nullable = false)
 	private AccountEntity account;
-	@Column(name = "account_number", nullable = false, length = 512)
-	@Convert(converter = EncryptedStringConverter.class)
+	@Column(name = "account_number", nullable = false, length = 20)
 	private String accountNumber;
 	@Column(name = "account_name", nullable = false, length = 100)
 	private String accountName;
