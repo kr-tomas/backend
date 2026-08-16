@@ -211,7 +211,7 @@ CREATE TABLE IF NOT EXISTS TRAD.order_history (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT ck_order_history_status
-        CHECK (status IN ('READY', 'SUCCESS', 'FAILED')),
+        CHECK (status IN ('READY', 'SUCCESS', 'FAILED', 'CANCEL')),
     CONSTRAINT ck_order_history_order_type
         CHECK (order_type IN ('LIMIT', 'MARKET')),
     CONSTRAINT ck_order_history_side

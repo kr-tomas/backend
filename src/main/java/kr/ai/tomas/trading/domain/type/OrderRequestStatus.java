@@ -4,5 +4,6 @@ package kr.ai.tomas.trading.domain.type;
 public enum OrderRequestStatus {
 	READY,
 	SUCCESS,
-	FAILED
+	FAILED,
+	CANCEL
 }

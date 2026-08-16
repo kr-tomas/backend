@@ -169,6 +169,7 @@ class OrderCancellationHistoryPersistenceAdapterTest {
 
 		assertThat(cancellation.getCancelledBrokerOrderId()).isEqualTo("cancelled-order");
 		assertThat(order.getBrokerOrderId()).isEqualTo("cancelled-order");
+		assertThat(order.getStatus()).isEqualTo(OrderRequestStatus.CANCEL);
 	}
 
 	@Test
@@ -181,6 +182,7 @@ class OrderCancellationHistoryPersistenceAdapterTest {
 		adapter.complete(complete(OrderRequestStatus.FAILED, null, "BROK00034"));
 
 		assertThat(order.getBrokerOrderId()).isEqualTo("original-order");
+		assertThat(order.getStatus()).isEqualTo(OrderRequestStatus.SUCCESS);
 		assertThat(cancellation.getErrorCode()).isEqualTo("BROK00034");
 	}
 

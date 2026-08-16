@@ -124,4 +124,11 @@ public class OrderHistoryEntity extends AuditableEntity {
 	public void replaceBrokerOrderId(final String amendedBrokerOrderId) {
 		this.brokerOrderId = amendedBrokerOrderId;
 	}
+
+	/** 취소가 성공한 주문을 취소 상태로 변경합니다. */
+	public void markCancelled(final Instant completedAt) {
+		this.status = OrderRequestStatus.CANCEL;
+		this.errorCode = null;
+		this.completedAt = completedAt;
+	}
 }
