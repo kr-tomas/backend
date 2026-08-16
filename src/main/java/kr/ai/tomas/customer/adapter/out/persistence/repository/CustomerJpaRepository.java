@@ -11,6 +11,6 @@ import kr.ai.tomas.customer.domain.type.ScheduledJobType;
 
 public interface CustomerJpaRepository extends JpaRepository<CustomerEntity, String> {
 	@Query("select scheduledJob.customer from CustomerScheduledJobEntity scheduledJob "
-		+ "where scheduledJob.jobType = :jobType and scheduledJob.enabled = true")
+		+ "where scheduledJob.id.jobType = :jobType and scheduledJob.enabled = true")
 	List<CustomerEntity> findSubscribedCustomers(@Param("jobType") ScheduledJobType jobType);
 }

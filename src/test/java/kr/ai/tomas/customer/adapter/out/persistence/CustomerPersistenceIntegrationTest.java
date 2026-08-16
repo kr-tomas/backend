@@ -54,11 +54,10 @@ class CustomerPersistenceIntegrationTest {
 		entityManager.flush();
 
 		final var stored = jdbcTemplate.queryForMap(
-			"SELECT customer_broker_id, customer_id, broker, client_id, client_secret "
+			"SELECT customer_id, broker, client_id, client_secret "
 				+ "FROM CUST.customer_broker WHERE customer_id = ?",
 			compact(customerId));
 		assertThat(stored)
-			.containsKey("CUSTOMER_BROKER_ID")
 			.containsEntry("CUSTOMER_ID", compact(customerId))
 			.containsEntry("BROKER", "TOSS");
 		assertThat(jdbcTemplate.queryForObject(
@@ -69,22 +68,21 @@ class CustomerPersistenceIntegrationTest {
 	}
 
 	@Test
-	void 같은_증권사를_다시_등록하면_내부_ID를_유지하고_인증정보를_교체한다() {
+	void 같은_증권사를_다시_등록하면_행을_유지하고_인증정보를_교체한다() {
 		final UUID customerId = registerCustomer("customer@example.com");
 		registerBroker(customerId, "old-client-id", "old-secret");
 		entityManager.flush();
-		final String customerBrokerId = jdbcTemplate.queryForObject(
-			"SELECT customer_broker_id FROM CUST.customer_broker WHERE customer_id = ?",
-			String.class, compact(customerId));
 
 		registerBroker(customerId, "new-client-id", "new-secret");
 		entityManager.flush();
 
+		final Integer rowCount = jdbcTemplate.queryForObject(
+			"SELECT COUNT(*) FROM CUST.customer_broker WHERE customer_id = ? AND broker = ?",
+			Integer.class, compact(customerId), "TOSS");
+		assertThat(rowCount).isEqualTo(1);
 		final var stored = jdbcTemplate.queryForMap(
-			"SELECT customer_broker_id, client_id, client_secret "
-				+ "FROM CUST.customer_broker WHERE customer_id = ?",
+			"SELECT client_id, client_secret FROM CUST.customer_broker WHERE customer_id = ?",
 			compact(customerId));
-		assertThat(stored).containsEntry("CUSTOMER_BROKER_ID", customerBrokerId);
 		assertThat(stored.get("CLIENT_ID")).asString().doesNotContain("new-client-id");
 		assertThat(stored.get("CLIENT_SECRET")).asString().doesNotContain("new-secret");
 	}

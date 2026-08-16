@@ -38,7 +38,6 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 	public void registerBroker(final ManageCustomerCommand.RegisterBroker command) {
 		final CustomerEntity customer = findCustomer(command.customerId());
 		customer.registerBroker(CustomerBrokerEntity.builder()
-			.customerBrokerId(UUID.randomUUID())
 			.customer(customer)
 			.brokerCode(command.brokerCode())
 			.clientId(command.clientId())
@@ -52,7 +51,6 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 	) {
 		final CustomerEntity customer = findCustomer(command.customerId());
 		customer.changeScheduledJob(CustomerScheduledJobEntity.builder()
-			.customerScheduledJobId(UUID.randomUUID())
 			.customer(customer)
 			.jobType(command.jobType())
 			.enabled(command.enabled())
