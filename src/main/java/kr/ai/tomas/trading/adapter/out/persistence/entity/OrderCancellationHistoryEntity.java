@@ -108,6 +108,7 @@ public class OrderCancellationHistoryEntity extends AuditableEntity {
 		this.errorCode = null;
 		this.completedAt = completedAt;
 		orderHistory.replaceBrokerOrderId(cancelledBrokerOrderId);
+		orderHistory.markCancelled(completedAt);
 	}
 
 	public void markFailure(final String errorCode, final Instant completedAt) {
