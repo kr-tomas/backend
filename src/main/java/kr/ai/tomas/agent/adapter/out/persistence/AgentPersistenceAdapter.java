@@ -46,6 +46,7 @@ public class AgentPersistenceAdapter implements AgentPort {
 			.sessionId(command.sessionId())
 			.role(command.role())
 			.content(command.content())
+			.provider(command.provider())
 			.build());
 		return toResult(saved);
 	}
@@ -62,6 +63,7 @@ public class AgentPersistenceAdapter implements AgentPort {
 		return AgentMessageResult.builder()
 			.role(entity.getRole())
 			.content(entity.getContent())
+			.provider(entity.getProvider())
 			.createdAt(entity.getCreatedAt())
 			.build();
 	}

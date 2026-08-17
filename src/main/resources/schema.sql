@@ -330,10 +330,12 @@ CREATE TABLE IF NOT EXISTS AGNT.agent_message (
     session_id CHAR(36) NOT NULL,
     role VARCHAR(16) NOT NULL,
     content CLOB NOT NULL,
+    provider VARCHAR(16),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT fk_agent_message_session
         FOREIGN KEY (session_id) REFERENCES AGNT.agent_session (session_id),
-    CONSTRAINT ck_agent_message_role CHECK (role IN ('USER', 'ASSISTANT'))
+    CONSTRAINT ck_agent_message_role CHECK (role IN ('USER', 'ASSISTANT')),
+    CONSTRAINT ck_agent_message_provider CHECK (provider IS NULL OR provider IN ('CHATGPT', 'CLAUDE', 'GEMINI'))
 );
 
 CREATE INDEX IF NOT EXISTS AGNT.idx_agent_message_session_id

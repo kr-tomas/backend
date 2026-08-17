@@ -219,6 +219,7 @@ erDiagram
 		char session_id FK
 		varchar role
 		clob content
+		varchar provider
 	}
 
 	AGNT_AGENT_SESSION ||--o{ AGNT_AGENT_MESSAGE : "session_id"

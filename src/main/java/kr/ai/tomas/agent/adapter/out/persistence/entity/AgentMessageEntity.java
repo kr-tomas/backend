@@ -14,6 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
+import kr.ai.tomas.agent.domain.type.LlmProvider;
 import kr.ai.tomas.agent.domain.type.MessageRole;
 import kr.ai.tomas.common.persistence.ObjectId;
 import lombok.AccessLevel;
@@ -39,14 +40,20 @@ public class AgentMessageEntity {
 	@Lob
 	@Column(name = "content", nullable = false)
 	private String content;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "provider", length = 16)
+	private LlmProvider provider;
 	@CreationTimestamp(source = SourceType.DB)
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
 	@Builder
-	private AgentMessageEntity(final ObjectId sessionId, final MessageRole role, final String content) {
+	private AgentMessageEntity(
+		final ObjectId sessionId, final MessageRole role, final String content, final LlmProvider provider
+	) {
 		this.sessionId = sessionId.value();
 		this.role = role;
 		this.content = content;
+		this.provider = provider;
 	}
 }

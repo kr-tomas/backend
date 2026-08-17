@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import kr.ai.tomas.agent.application.command.ManageAgentCommand;
 import kr.ai.tomas.agent.application.port.in.FindAgentSessionUseCase;
 import kr.ai.tomas.agent.application.port.in.ManageAgentUseCase;
+import kr.ai.tomas.agent.domain.type.LlmProvider;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
@@ -54,6 +55,7 @@ public class AgentController {
 		final var result = manageAgentUseCase.sendMessage(ManageAgentCommand.SendMessage.builder()
 			.sessionId(ObjectId.of(sessionId))
 			.content(request.content())
+			.provider(LlmProvider.from(request.provider()))
 			.build());
 		return ResponseEntity.ok(AgentResponse.Message.from(result));
 	}

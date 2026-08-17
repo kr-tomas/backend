@@ -14,7 +14,7 @@ public final class AgentResponse {
 	public record SessionCreated(String sessionId) {
 	}
 
-	public record Message(MessageRole role, String content, Instant createdAt) {
+	public record Message(MessageRole role, String content, String provider, Instant createdAt) {
 		/**
 		 * 애플리케이션 메시지 결과를 API 응답으로 변환합니다.
 		 *
@@ -22,7 +22,12 @@ public final class AgentResponse {
 		 * @return 변환된 메시지 API 응답
 		 */
 		public static Message from(final AgentMessageResult result) {
-			return new Message(result.role(), result.content(), result.createdAt());
+			return new Message(
+				result.role(),
+				result.content(),
+				result.provider() == null ? null : result.provider().name(),
+				result.createdAt()
+			);
 		}
 	}
 
