@@ -2,6 +2,8 @@ package kr.ai.tomas.account.domain.virtualaccount;
 
 import static org.assertj.core.api.AssertionsForClassTypes.*;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -96,5 +98,38 @@ class VirtualAccountNumberGeneratorTest {
 			.isInstanceOf(AccountException.class)
 			.extracting("code")
 			.isEqualTo(AccountErrorCode.VIRTUAL_ACCOUNT_SUBJECT_CODE_INVALID.getCode());
+	}
+
+	@Test
+	@DisplayName("기관코드가 null이면 예외가 발생한다")
+	void throwExceptionWhenInstitutionCodeIsNull() throws Exception {
+		assertThatThrownBy(() -> invokeValidateInstitutionCode(null))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.VIRTUAL_ACCOUNT_INSTITUTION_CODE_INVALID.getCode());
+	}
+
+	@Test
+	@DisplayName("기관코드가 숫자 3자리가 아니면 예외가 발생한다")
+	void throwExceptionWhenInstitutionCodeIsInvalid() throws Exception {
+		assertThatThrownBy(() -> invokeValidateInstitutionCode("26A"))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.VIRTUAL_ACCOUNT_INSTITUTION_CODE_INVALID.getCode());
+	}
+
+	/**
+	 * generate()에서는 InstitutionCode enum의 bankCode가 항상 숫자 3자리이므로
+	 * validateInstitutionCode의 예외 분기에 도달할 수 없어 리플렉션으로 직접 호출한다.
+	 */
+	private static void invokeValidateInstitutionCode(final String institutionCode) throws Throwable {
+		final Method method =
+			VirtualAccountNumberGenerator.class.getDeclaredMethod("validateInstitutionCode", String.class);
+		method.setAccessible(true);
+		try {
+			method.invoke(null, institutionCode);
+		} catch (final InvocationTargetException exception) {
+			throw exception.getCause();
+		}
 	}
 }

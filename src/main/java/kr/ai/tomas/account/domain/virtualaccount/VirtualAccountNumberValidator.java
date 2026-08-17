@@ -88,9 +88,6 @@ public final class VirtualAccountNumberValidator {
 		int sum = 0;
 		for (int index = 0; index < target.length(); index++) {
 			final int value = Character.digit(target.charAt(index), 36);
-			if (value < 0) {
-				throw new AccountException(AccountErrorCode.VIRTUAL_ACCOUNT_VERIFICATION_CHARACTER_INVALID);
-			}
 			sum += value * WEIGHTS[index];
 		}
 		return sum % 10;
