@@ -11,6 +11,7 @@
 - `ACCT`: 실제 증권사 계좌, 가상 계좌, 보유 주식, 거래 내역
 - `TRAD`: 주문 요청과 처리 결과 이력
 - `CUST`: 고객, 등록 증권사, 정기 작업 구독
+- `AGNT`: AI 에이전트 대화 세션과 메시지
 
 ## `EVLG.org_event_log`
 
@@ -265,6 +266,29 @@
 | `created_at`, `updated_at`  | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                         |
 
 - PK: `customer_id`, `job_type`
+
+## `AGNT.agent_session`
+
+AI 에이전트 대화 세션을 저장한다.
+
+| 컬럼                       | 타입                       | 필수 | 설명            |
+|----------------------------|----------------------------|-----:|-----------------|
+| `session_id`               | `CHAR(36)`                 |    Y | 세션 ObjectId   |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각  |
+
+## `AGNT.agent_message`
+
+세션에 속한 대화 메시지를 저장한다.
+
+| 컬럼         | 타입                       | 필수 | 설명                          |
+|--------------|----------------------------|-----:|-------------------------------|
+| `message_id` | `BIGINT`                   |    Y | 메시지 순번, PK, IDENTITY     |
+| `session_id` | `CHAR(36)`                 |    Y | 세션 FK                       |
+| `role`       | `VARCHAR(16)`              |    Y | `USER`, `ASSISTANT`           |
+| `content`    | `CLOB`                     |    Y | 메시지 본문                   |
+| `created_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성 시각                     |
+
+- 대화 이력 조회는 `session_id`, `created_at` 순으로 정렬한다.
 
 ## 변경 규칙
 

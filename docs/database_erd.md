@@ -26,6 +26,8 @@ erDiagram
 
 	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_BROKER : "등록 증권사"
 	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_SCHEDULED_JOB : "정기 작업 구독"
+
+	AGNT_AGENT_SESSION ||--o{ AGNT_AGENT_MESSAGE : "대화 메시지"
 ```
 
 - `EMAL.email_delivery_history`는 다른 테이블과 물리 외래 키가 없는 독립 이력 테이블이다.
@@ -203,3 +205,22 @@ erDiagram
 - 정정 성공 시 토스증권이 발급한 `amended_broker_order_id`를 주문의 현재 `broker_order_id`로 교체한다.
 - 주문 하나에는 최근 취소 이력이 없거나 하나만 존재한다.
 - 취소 테이블의 `client_order_id`는 PK이면서 주문 테이블을 참조하는 FK다.
+
+## AI 에이전트
+
+```mermaid
+erDiagram
+	AGNT_AGENT_SESSION {
+		char session_id PK
+	}
+
+	AGNT_AGENT_MESSAGE {
+		bigint message_id PK
+		char session_id FK
+		varchar role
+		clob content
+	}
+
+	AGNT_AGENT_SESSION ||--o{ AGNT_AGENT_MESSAGE : "session_id"
+```
+
