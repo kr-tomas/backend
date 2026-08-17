@@ -17,7 +17,9 @@ import jakarta.persistence.EntityManager;
 import kr.ai.tomas.account.adapter.out.persistence.repository.AccountJpaRepository;
 import kr.ai.tomas.account.adapter.out.persistence.repository.AccountTransactionJpaRepository;
 import kr.ai.tomas.account.application.command.ManageAccountCommand;
+import kr.ai.tomas.account.application.port.in.FindAccountUseCase;
 import kr.ai.tomas.account.application.port.in.ManageAccountUseCase;
+import kr.ai.tomas.account.application.result.AccountResult;
 import kr.ai.tomas.account.domain.exception.AccountErrorCode;
 import kr.ai.tomas.account.domain.exception.AccountException;
 import kr.ai.tomas.account.domain.type.Market;
@@ -36,6 +38,8 @@ class AccountPersistenceIntegrationTest {
 
 	@Autowired
 	ManageAccountUseCase manageAccountUseCase;
+	@Autowired
+	FindAccountUseCase findAccountUseCase;
 	@Autowired
 	JdbcTemplate jdbcTemplate;
 	@Autowired
@@ -205,6 +209,46 @@ class AccountPersistenceIntegrationTest {
 			.currency(Currency.KRW)
 			.transactedAt(Instant.parse("2026-08-13T01:00:00Z"))
 			.build()))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.ACCOUNT_NOT_FOUND.getCode());
+	}
+
+	@Test
+	void 계좌를_조회하면_가상계좌와_보유종목을_함께_반환한다() {
+		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+		final ObjectId virtualAccountId = manageAccountUseCase.registerVirtual(virtualCommand(brokerageAccountId));
+		manageAccountUseCase.saveHolding(ManageAccountCommand.SaveHolding.builder()
+			.accountId(virtualAccountId)
+			.market(Market.KOSPI)
+			.symbol("005930")
+			.quantity(BigDecimal.TEN)
+			.averagePrice(BigDecimal.valueOf(70000))
+			.currency(Currency.KRW)
+			.build());
+		entityManager.flush();
+		entityManager.clear();
+
+		final AccountResult result = findAccountUseCase.findAccount(brokerageAccountId);
+
+		assertThat(result.accountId()).isEqualTo(brokerageAccountId);
+		assertThat(result.broker()).isEqualTo("TOSS");
+		assertThat(result.accountNumber()).isEqualTo(ACCOUNT_NUMBER);
+		assertThat(result.virtualAccounts())
+			.extracting(AccountResult.VirtualAccount::accountId)
+			.containsExactly(virtualAccountId);
+		assertThat(result.holdings()).isEmpty();
+
+		final AccountResult virtualResult = findAccountUseCase.findAccount(virtualAccountId);
+		assertThat(virtualResult.accountId()).isEqualTo(virtualAccountId);
+		assertThat(virtualResult.holdings())
+			.extracting(AccountResult.Holding::market, AccountResult.Holding::symbol)
+			.containsExactly(tuple(Market.KOSPI, "005930"));
+	}
+
+	@Test
+	void 존재하지_않는_계좌를_조회하면_예외가_발생한다() {
+		assertThatThrownBy(() -> findAccountUseCase.findAccount(UNKNOWN_ACCOUNT_ID))
 			.isInstanceOf(AccountException.class)
 			.extracting("code")
 			.isEqualTo(AccountErrorCode.ACCOUNT_NOT_FOUND.getCode());

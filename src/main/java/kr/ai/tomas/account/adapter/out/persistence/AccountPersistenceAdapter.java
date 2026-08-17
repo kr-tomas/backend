@@ -2,6 +2,8 @@ package kr.ai.tomas.account.adapter.out.persistence;
 
 import static kr.ai.tomas.account.domain.exception.AccountErrorCode.*;
 
+import java.util.List;
+
 import kr.ai.tomas.account.adapter.out.persistence.entity.AccountEntity;
 import kr.ai.tomas.account.adapter.out.persistence.entity.AccountHoldingEntity;
 import kr.ai.tomas.account.adapter.out.persistence.entity.AccountHoldingId;
@@ -15,6 +17,7 @@ import kr.ai.tomas.account.adapter.out.persistence.repository.TossBrokerageAccou
 import kr.ai.tomas.account.adapter.out.persistence.repository.VirtualAccountJpaRepository;
 import kr.ai.tomas.account.application.command.ManageAccountCommand;
 import kr.ai.tomas.account.application.port.out.AccountPort;
+import kr.ai.tomas.account.application.result.AccountResult;
 import kr.ai.tomas.account.domain.exception.AccountException;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
@@ -127,6 +130,60 @@ public class AccountPersistenceAdapter implements AccountPort {
 			.currency(command.currency())
 			.transactedAt(command.transactedAt())
 			.build());
+	}
+
+	@Override
+	public AccountResult findAccount(final ObjectId accountId) {
+		return accountRepository.findById(accountId.value())
+			.map(this::toResult)
+			.or(() -> virtualAccountRepository.findById(accountId.value()).map(this::toResult))
+			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
+	}
+
+	private AccountResult toResult(final AccountEntity account) {
+		return AccountResult.builder()
+			.accountId(ObjectId.of(account.getAccountId()))
+			.broker(account.getBroker())
+			.accountNumber(account.getAccountNumber())
+			.accountName(account.getAccountName())
+			.registeredAmount(account.getRegisteredAmount())
+			.currency(account.getCurrency())
+			.virtualAccounts(account.getVirtualAccounts().stream()
+				.map(virtualAccount -> AccountResult.VirtualAccount.builder()
+					.accountId(ObjectId.of(virtualAccount.getAccountId()))
+					.accountNumber(virtualAccount.getAccountNumber())
+					.accountName(virtualAccount.getAccountName())
+					.registeredAmount(virtualAccount.getRegisteredAmount())
+					.currency(virtualAccount.getCurrency())
+					.build())
+				.toList())
+			.holdings(toHoldings(account.getAccountId()))
+			.build();
+	}
+
+	private AccountResult toResult(final VirtualAccountEntity virtualAccount) {
+		return AccountResult.builder()
+			.accountId(ObjectId.of(virtualAccount.getAccountId()))
+			.broker(virtualAccount.getAccount().getBroker())
+			.accountNumber(virtualAccount.getAccountNumber())
+			.accountName(virtualAccount.getAccountName())
+			.registeredAmount(virtualAccount.getRegisteredAmount())
+			.currency(virtualAccount.getCurrency())
+			.virtualAccounts(List.of())
+			.holdings(toHoldings(virtualAccount.getAccountId()))
+			.build();
+	}
+
+	private List<AccountResult.Holding> toHoldings(final String accountId) {
+		return holdingRepository.findByIdAccountId(accountId).stream()
+			.map(holding -> AccountResult.Holding.builder()
+				.market(holding.getId().market())
+				.symbol(holding.getId().symbol())
+				.quantity(holding.getQuantity())
+				.averagePrice(holding.getAveragePrice())
+				.currency(holding.getCurrency())
+				.build())
+			.toList();
 	}
 
 	private void requireAccountExists(final ObjectId accountId) {
