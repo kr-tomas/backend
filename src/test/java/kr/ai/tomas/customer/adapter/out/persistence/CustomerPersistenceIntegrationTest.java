@@ -12,8 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
+import kr.ai.tomas.customer.application.port.in.FindCustomerUseCase;
 import kr.ai.tomas.customer.application.port.in.FindScheduledJobRecipientsUseCase;
 import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
+import kr.ai.tomas.customer.application.result.CustomerResult;
 import kr.ai.tomas.customer.domain.exception.CustomerErrorCode;
 import kr.ai.tomas.customer.domain.exception.CustomerException;
 import kr.ai.tomas.customer.domain.type.ScheduledJobType;
@@ -28,6 +30,8 @@ class CustomerPersistenceIntegrationTest {
 	ManageCustomerUseCase manageCustomerUseCase;
 	@Autowired
 	FindScheduledJobRecipientsUseCase findRecipientsUseCase;
+	@Autowired
+	FindCustomerUseCase findCustomerUseCase;
 	@Autowired
 	JdbcTemplate jdbcTemplate;
 	@Autowired
@@ -121,6 +125,32 @@ class CustomerPersistenceIntegrationTest {
 				.build();
 
 		assertThatThrownBy(() -> manageCustomerUseCase.changeScheduledJobSubscription(command))
+			.isInstanceOf(CustomerException.class)
+			.extracting("code")
+			.isEqualTo(CustomerErrorCode.CUSTOMER_NOT_FOUND.getCode());
+	}
+
+	@Test
+	void 고객을_조회하면_증권사와_정기작업_구독_현황을_함께_반환한다() {
+		final ObjectId customerId = registerCustomer("customer@example.com");
+		registerBroker(customerId, "client-id", "client-secret");
+		changeSubscription(customerId, true);
+
+		final CustomerResult result = findCustomerUseCase.findCustomer(customerId);
+
+		assertThat(result.customerId()).isEqualTo(customerId);
+		assertThat(result.emailAddress()).isEqualTo("customer@example.com");
+		assertThat(result.brokers())
+			.extracting(CustomerResult.Broker::brokerCode)
+			.containsExactly("TOSS");
+		assertThat(result.scheduledJobs())
+			.extracting(CustomerResult.ScheduledJob::jobType, CustomerResult.ScheduledJob::enabled)
+			.containsExactly(tuple(ScheduledJobType.MACROECONOMIC_REPORT, true));
+	}
+
+	@Test
+	void 존재하지_않는_고객을_조회하면_예외가_발생한다() {
+		assertThatThrownBy(() -> findCustomerUseCase.findCustomer(UNKNOWN_CUSTOMER_ID))
 			.isInstanceOf(CustomerException.class)
 			.extracting("code")
 			.isEqualTo(CustomerErrorCode.CUSTOMER_NOT_FOUND.getCode());

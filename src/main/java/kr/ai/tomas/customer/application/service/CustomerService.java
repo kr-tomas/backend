@@ -7,9 +7,11 @@ import org.springframework.transaction.annotation.Transactional;
 import kr.ai.tomas.common.annotation.UseCase;
 import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
+import kr.ai.tomas.customer.application.port.in.FindCustomerUseCase;
 import kr.ai.tomas.customer.application.port.in.FindScheduledJobRecipientsUseCase;
 import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
 import kr.ai.tomas.customer.application.port.out.CustomerPort;
+import kr.ai.tomas.customer.application.result.CustomerResult;
 import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
 import lombok.RequiredArgsConstructor;
 
@@ -17,7 +19,8 @@ import lombok.RequiredArgsConstructor;
 @UseCase
 @RequiredArgsConstructor
 @Transactional
-public class CustomerService implements ManageCustomerUseCase, FindScheduledJobRecipientsUseCase {
+public class CustomerService implements
+	ManageCustomerUseCase, FindScheduledJobRecipientsUseCase, FindCustomerUseCase {
 	private final CustomerPort customerPort;
 
 	@Override
@@ -39,5 +42,11 @@ public class CustomerService implements ManageCustomerUseCase, FindScheduledJobR
 	@Transactional(readOnly = true)
 	public List<ScheduledJobRecipientResult> findMacroeconomicReportRecipients() {
 		return customerPort.findMacroeconomicReportRecipients();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public CustomerResult findCustomer(final ObjectId customerId) {
+		return customerPort.findCustomer(customerId);
 	}
 }

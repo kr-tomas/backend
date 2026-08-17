@@ -15,6 +15,7 @@ import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerScheduledJobE
 import kr.ai.tomas.customer.adapter.out.persistence.repository.CustomerJpaRepository;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
 import kr.ai.tomas.customer.application.port.out.CustomerPort;
+import kr.ai.tomas.customer.application.result.CustomerResult;
 import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
 import kr.ai.tomas.customer.domain.exception.CustomerException;
 import kr.ai.tomas.customer.domain.type.ScheduledJobType;
@@ -42,7 +43,7 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 
 	@Override
 	public void registerBroker(final ManageCustomerCommand.RegisterBroker command) {
-		final CustomerEntity customer = findCustomer(command.customerId());
+		final CustomerEntity customer = requireCustomer(command.customerId());
 		customer.registerBroker(CustomerBrokerEntity.builder()
 			.customer(customer)
 			.brokerCode(command.brokerCode())
@@ -55,7 +56,7 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 	public void changeScheduledJobSubscription(
 		final ManageCustomerCommand.ChangeScheduledJobSubscription command
 	) {
-		final CustomerEntity customer = findCustomer(command.customerId());
+		final CustomerEntity customer = requireCustomer(command.customerId());
 		customer.changeScheduledJob(CustomerScheduledJobEntity.builder()
 			.customer(customer)
 			.jobType(command.jobType())
@@ -74,7 +75,27 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 			.toList();
 	}
 
-	private CustomerEntity findCustomer(final ObjectId customerId) {
+	@Override
+	public CustomerResult findCustomer(final ObjectId customerId) {
+		final CustomerEntity customer = requireCustomer(customerId);
+		return CustomerResult.builder()
+			.customerId(ObjectId.of(customer.getCustomerId()))
+			.emailAddress(customer.getEmailAddress())
+			.brokers(customer.getBrokers().values().stream()
+				.map(broker -> CustomerResult.Broker.builder()
+					.brokerCode(broker.getBrokerCode())
+					.build())
+				.toList())
+			.scheduledJobs(customer.getScheduledJobs().values().stream()
+				.map(job -> CustomerResult.ScheduledJob.builder()
+					.jobType(job.getJobType())
+					.enabled(job.isEnabled())
+					.build())
+				.toList())
+			.build();
+	}
+
+	private CustomerEntity requireCustomer(final ObjectId customerId) {
 		return customerRepository.findById(customerId.value())
 			.orElseThrow(() -> new CustomerException(CUSTOMER_NOT_FOUND));
 	}
