@@ -52,7 +52,7 @@ class CollectMacroeconomicDataEventListenerTest {
 			ratesUseCase, indexUseCase, traceContext, Clock.fixed(now, ZoneOffset.UTC));
 		final String reportId = UUID.randomUUID().toString();
 		final EventTrace trace = EventTrace.original(new EventId(
-			"2026081003000000REPT" + "a".repeat(32) + "00"));
+			"2026081003000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00"));
 		traceContext.push(trace.next());
 		log.info("Testing macroeconomic collection event. reportId={}", reportId);
 
@@ -86,7 +86,7 @@ class CollectMacroeconomicDataEventListenerTest {
 			ratesUseCase, indexUseCase, new EventTraceContext(), Clock.systemUTC());
 
 		assertThatThrownBy(() -> listener.collect(new MacroeconomicDataRequestedEvent(
-			EventTrace.original(new EventId("2026081003000000REPT" + "a".repeat(32) + "00")),
+			EventTrace.original(new EventId("2026081003000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00")),
 			"20260810-macroeconomic-report", Instant.parse("2026-08-10T03:00:00Z"))))
 			.isSameAs(failure);
 		verifyNoInteractions(ratesUseCase);

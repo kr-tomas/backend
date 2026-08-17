@@ -82,7 +82,7 @@ class GeneratePortfolioReportEventListenerTest {
 
 		/* when & then */
 		assertThatThrownBy(() -> listener.generate(exchangeRate(EventTrace.original(
-			new EventId("2026081003000000REPT" + "a".repeat(32) + "00")))))
+			new EventId("2026081003000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00")))))
 			.isInstanceOf(ReportingException.class)
 			.hasFieldOrPropertyWithValue("code", "REPT00022");
 	}
@@ -100,7 +100,7 @@ class GeneratePortfolioReportEventListenerTest {
 		when(markdownPort.save(any())).thenReturn(new SavedMarkdownDocument("portfolio.md", 1024L));
 		when(pdfPort.convert(any())).thenReturn(new SavedPdfDocument("portfolio.pdf", 4096L));
 		final EventTrace trace = EventTrace.original(
-			new EventId("2026081003000000REPT" + "a".repeat(32) + "00")).next();
+			new EventId("2026081003000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00")).next();
 		final PortfolioDataCollectedEvent event = event(trace);
 		final PortfolioDataSnapshotPort snapshotPort = mock(PortfolioDataSnapshotPort.class);
 		when(snapshotPort.take("portfolio-request")).thenReturn(java.util.Optional.of(event));

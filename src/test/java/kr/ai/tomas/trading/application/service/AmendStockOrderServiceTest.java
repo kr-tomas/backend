@@ -75,6 +75,6 @@ class AmendStockOrderServiceTest {
 	}
 
 	private EventTrace trace() {
-		return EventTrace.original(new EventId("2026081400000000TRAD" + "a".repeat(32) + "00"));
+		return EventTrace.original(new EventId("2026081400000000TRAD" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00"));
 	}
 }

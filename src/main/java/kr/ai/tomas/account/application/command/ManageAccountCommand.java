@@ -36,6 +36,7 @@ public final class ManageAccountCommand {
 	@Builder
 	public record RegisterVirtual(
 		UUID brokerageAccountId,
+		String accountNumber,
 		String accountName,
 		BigDecimal registeredAmount,
 		Currency currency

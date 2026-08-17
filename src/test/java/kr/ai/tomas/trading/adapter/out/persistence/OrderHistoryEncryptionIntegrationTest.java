@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
 import kr.ai.tomas.common.currency.Currency;
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.trading.adapter.out.persistence.entity.OrderHistoryEntity;
 import kr.ai.tomas.trading.adapter.out.persistence.repository.OrderHistoryJpaRepository;
 import kr.ai.tomas.trading.domain.ClientOrderId;
@@ -46,7 +46,7 @@ class OrderHistoryEncryptionIntegrationTest {
 	void 주문_개인정보를_암호화하고_주문_ID로_조회하면_복호화한다() {
 		final OrderHistoryEntity order = OrderHistoryEntity.builder()
 			.clientOrderId(new ClientOrderId("TOSS202608150000000000000000000001"))
-			.originalEventId(UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"))
+			.originalEventId(ObjectId.of("aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa"))
 			.transactionDate("20260815")
 			.transactionTime("12000000")
 			.broker("TOSS")

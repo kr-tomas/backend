@@ -42,7 +42,7 @@ class GenerateMacroeconomicReportEventListenerTest {
 		final Map<String, BigDecimal> metrics = new LinkedHashMap<>();
 		metrics.put("금리", new BigDecimal("3.6500"));
 		final EventTrace trace = EventTrace.original(new EventId(
-			"2026081003000000REPT" + "a".repeat(32) + "00")).next();
+			"2026081003000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00")).next();
 		final EventTraceContext traceContext = new EventTraceContext();
 		traceContext.push(trace.next());
 		final var event = new MacroeconomicDataCollectedEvent(trace, reportId, Instant.parse("2026-08-10T03:00:00Z"),

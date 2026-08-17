@@ -24,6 +24,7 @@ import kr.ai.tomas.common.event.EventIdGenerator;
 import kr.ai.tomas.common.event.EventServiceCode;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.event.EventTraceContext;
+import kr.ai.tomas.common.persistence.ObjectIdGenerator;
 import kr.ai.tomas.common.retry.exception.RetryException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -112,7 +113,8 @@ class RetryAspectTest {
 				? CompletableFuture.failedFuture(serverError())
 				: CompletableFuture.completedFuture("success");
 		});
-		final EventTrace trace = new EventIdGenerator(Clock.systemUTC()).generate(EventServiceCode.EXCHANGE);
+		final EventTrace trace = new EventIdGenerator(Clock.systemUTC(), new ObjectIdGenerator(Clock.systemUTC()))
+			.generate(EventServiceCode.EXCHANGE);
 		eventTraceContext.push(trace);
 		try {
 			final Object result = aspect(delay -> { }).retry(joinPoint,

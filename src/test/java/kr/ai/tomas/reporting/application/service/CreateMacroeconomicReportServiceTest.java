@@ -77,6 +77,6 @@ class CreateMacroeconomicReportServiceTest {
 	/** 테스트용 원본 이벤트 추적 정보를 생성합니다. */
 	private static EventTrace trace() {
 		return EventTrace.original(new EventId(
-			"2026081003000000REPT" + "a".repeat(32) + "00"));
+			"2026081003000000REPT" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00"));
 	}
 }

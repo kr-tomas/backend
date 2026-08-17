@@ -2,9 +2,9 @@ package kr.ai.tomas.trading.application.command;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.UUID;
 
 import kr.ai.tomas.common.currency.Currency;
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.trading.domain.ClientOrderId;
 import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
@@ -25,7 +25,7 @@ public final class RecordOrderHistoryCommand {
 	@Builder
 	public record Prepare(
 		ClientOrderId clientOrderId,
-		UUID originalEventId,
+		ObjectId originalEventId,
 		String transactionDate,
 		String transactionTime,
 		String broker,
@@ -55,7 +55,7 @@ public final class RecordOrderHistoryCommand {
 	@Builder
 	public record PrepareAmendment(
 		String originalBrokerOrderId,
-		UUID originalEventId,
+		ObjectId originalEventId,
 		String transactionDate,
 		String transactionTime,
 		int accountSequence,
@@ -80,7 +80,7 @@ public final class RecordOrderHistoryCommand {
 	@Builder
 	public record PrepareCancellation(
 		String originalBrokerOrderId,
-		UUID originalEventId,
+		ObjectId originalEventId,
 		String transactionDate,
 		String transactionTime,
 		int accountSequence,

@@ -1,12 +1,13 @@
 package kr.ai.tomas.eventlog.adapter.out.persistence.entity;
 
+import java.io.Serial;
 import java.io.Serializable;
-import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Embeddable;
-import kr.ai.tomas.common.persistence.UuidWithoutHyphenConverter;
+import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.common.persistence.ObjectIdConverter;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -18,9 +19,12 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TrzEventLogId implements Serializable {
-	@Convert(converter = UuidWithoutHyphenConverter.class)
-	@Column(name = "trz_event_id", nullable = false, columnDefinition = "CHAR(32)")
-	private UUID transactionEventId;
+	@Serial
+	private static final long serialVersionUID = -2211008534691174441L;
+
+	@Convert(converter = ObjectIdConverter.class)
+	@Column(name = "trz_event_id", nullable = false, columnDefinition = "CHAR(36)")
+	private ObjectId transactionEventId;
 
 	@Column(name = "trz_tr_dt", nullable = false, columnDefinition = "CHAR(8)")
 	private String transactionDate;
@@ -33,7 +37,7 @@ public class TrzEventLogId implements Serializable {
 
 	@Builder
 	public TrzEventLogId(
-		final UUID transactionEventId,
+		final ObjectId transactionEventId,
 		final String transactionDate,
 		final String transactionTime,
 		final String sequenceNumber

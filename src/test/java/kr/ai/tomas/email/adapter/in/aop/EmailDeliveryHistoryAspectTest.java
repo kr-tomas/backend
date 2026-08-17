@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import kr.ai.tomas.common.event.EventId;
 import kr.ai.tomas.common.event.EventTrace;
 import kr.ai.tomas.common.event.EventTraceContext;
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.email.application.command.RecordEmailDeliveryCommand;
 import kr.ai.tomas.email.application.command.SendEmailCommand;
 import kr.ai.tomas.email.application.port.in.RecordEmailDeliveryUseCase;
@@ -34,7 +35,7 @@ class EmailDeliveryHistoryAspectTest {
 	private static final Logger log = LoggerFactory.getLogger(EmailDeliveryHistoryAspectTest.class);
 	private static final Instant NOW = Instant.parse("2026-08-12T00:00:00Z");
 	private static final String ORG_EVENT_VALUE =
-		"2026081201164619EMALaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa00";
+		"2026081201164619EMALaaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa00";
 
 	private RecordEmailDeliveryUseCase useCase;
 	private EventTraceContext traceContext;
@@ -71,7 +72,7 @@ class EmailDeliveryHistoryAspectTest {
 		final RecordEmailDeliveryCommand completed = captor.getAllValues().get(1);
 		assertThat(actual).isEqualTo(result);
 		assertThat(completed.originalEventId())
-			.isEqualTo(UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"));
+			.isEqualTo(ObjectId.of("aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa"));
 		assertThat(completed.transactionDate()).isEqualTo("20260812");
 		assertThat(completed.transactionTime()).isEqualTo("01164619");
 		assertThat(completed.status()).isEqualTo(EmailDeliveryStatus.SUCCESS);

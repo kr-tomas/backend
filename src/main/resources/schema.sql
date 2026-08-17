@@ -1,7 +1,7 @@
 CREATE SCHEMA IF NOT EXISTS EVLG;
 
 CREATE TABLE IF NOT EXISTS EVLG.org_event_log (
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     service_code CHAR(4) NOT NULL,
@@ -11,10 +11,10 @@ CREATE TABLE IF NOT EXISTS EVLG.org_event_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.trz_event_log (
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     org_tr_dt CHAR(8) NOT NULL,
     org_tr_tm CHAR(8) NOT NULL,
-    trz_event_id CHAR(32) NOT NULL,
+    trz_event_id CHAR(36) NOT NULL,
     trz_tr_dt CHAR(8) NOT NULL,
     trz_tr_tm CHAR(8) NOT NULL,
     trz_service_code CHAR(4) NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS EVLG.trz_event_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.trz_method_log (
-    trz_event_id CHAR(32) NOT NULL,
+    trz_event_id CHAR(36) NOT NULL,
     trz_tr_dt CHAR(8) NOT NULL,
     trz_tr_tm CHAR(8) NOT NULL,
     sequence_number CHAR(2) NOT NULL,
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS EVLG.trz_method_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.error_trz_log (
-    trz_event_id CHAR(32) NOT NULL,
+    trz_event_id CHAR(36) NOT NULL,
     trz_tr_dt CHAR(8) NOT NULL,
     trz_tr_tm CHAR(8) NOT NULL,
     sequence_number CHAR(2) NOT NULL,
@@ -92,7 +92,7 @@ CREATE INDEX IF NOT EXISTS EVLG.idx_trz_method_log_status
 CREATE SCHEMA IF NOT EXISTS EMAL;
 
 CREATE TABLE IF NOT EXISTS EMAL.email_delivery_history (
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     delivery_status VARCHAR(10) NOT NULL,
@@ -119,27 +119,28 @@ CREATE SCHEMA IF NOT EXISTS ACCT;
 
 CREATE TABLE IF NOT EXISTS ACCT.account (
     account_id CHAR(32) PRIMARY KEY,
-    brokerage_account_id CHAR(32),
-    account_type VARCHAR(10) NOT NULL,
-    broker VARCHAR(20),
-    account_number VARCHAR(512),
+    broker VARCHAR(20) NOT NULL,
+    account_number VARCHAR(512) NOT NULL,
     account_name VARCHAR(100) NOT NULL,
     registered_amount NUMERIC(20,4) NOT NULL,
     currency VARCHAR(3) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT fk_account_brokerage
-        FOREIGN KEY (brokerage_account_id) REFERENCES ACCT.account (account_id),
-    CONSTRAINT ck_account_type CHECK (account_type IN ('BROKERAGE', 'VIRTUAL')),
-    CONSTRAINT ck_account_brokerage_fields CHECK (
-        (account_type = 'BROKERAGE' AND brokerage_account_id IS NULL
-            AND broker IS NOT NULL AND account_number IS NOT NULL)
-        OR
-        (account_type = 'VIRTUAL' AND brokerage_account_id IS NOT NULL
-            AND broker IS NULL AND account_number IS NULL)
-    ),
-    CONSTRAINT uq_account_name UNIQUE (brokerage_account_id, account_name),
     CONSTRAINT uq_brokerage_account UNIQUE (broker, account_number)
+);
+
+CREATE TABLE IF NOT EXISTS ACCT.virtual_account (
+    account_id CHAR(32) PRIMARY KEY,
+    brokerage_account_id CHAR(32) NOT NULL,
+    account_number VARCHAR(20) NOT NULL,
+    account_name VARCHAR(100) NOT NULL,
+    registered_amount NUMERIC(20,4) NOT NULL,
+    currency VARCHAR(3) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_virtual_account_brokerage
+        FOREIGN KEY (brokerage_account_id) REFERENCES ACCT.account (account_id),
+    CONSTRAINT uq_virtual_account_name UNIQUE (brokerage_account_id, account_name)
 );
 
 CREATE TABLE IF NOT EXISTS ACCT.toss_brokerage_account (
@@ -151,6 +152,7 @@ CREATE TABLE IF NOT EXISTS ACCT.toss_brokerage_account (
     CONSTRAINT ck_toss_brokerage_account_sequence CHECK (account_sequence > 0)
 );
 
+-- account_id references either ACCT.account or ACCT.virtual_account; no FK since it spans two tables.
 CREATE TABLE IF NOT EXISTS ACCT.account_holding (
     account_id CHAR(32) NOT NULL,
     market VARCHAR(10) NOT NULL,
@@ -160,11 +162,10 @@ CREATE TABLE IF NOT EXISTS ACCT.account_holding (
     currency VARCHAR(3) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    PRIMARY KEY (account_id, market, symbol),
-    CONSTRAINT fk_account_holding_account
-        FOREIGN KEY (account_id) REFERENCES ACCT.account (account_id)
+    PRIMARY KEY (account_id, market, symbol)
 );
 
+-- account_id references either ACCT.account or ACCT.virtual_account; no FK since it spans two tables.
 CREATE TABLE IF NOT EXISTS ACCT.account_transaction (
     transaction_id CHAR(32) PRIMARY KEY,
     account_id CHAR(32) NOT NULL,
@@ -179,20 +180,18 @@ CREATE TABLE IF NOT EXISTS ACCT.account_transaction (
     currency VARCHAR(3) NOT NULL,
     transacted_at TIMESTAMP WITH TIME ZONE NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT fk_account_transaction_account
-        FOREIGN KEY (account_id) REFERENCES ACCT.account (account_id)
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS ACCT.idx_account_brokerage
-    ON ACCT.account (brokerage_account_id);
+CREATE INDEX IF NOT EXISTS ACCT.idx_virtual_account_brokerage
+    ON ACCT.virtual_account (brokerage_account_id);
 
 CREATE INDEX IF NOT EXISTS ACCT.idx_account_transaction_account_date
     ON ACCT.account_transaction (account_id, transacted_at);
 
 CREATE TABLE IF NOT EXISTS TRAD.order_history (
     client_order_id VARCHAR(36) PRIMARY KEY,
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     broker VARCHAR(20) NOT NULL,
@@ -228,7 +227,7 @@ CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_org_event
 
 CREATE TABLE IF NOT EXISTS TRAD.order_amendment_history (
     client_order_id VARCHAR(36) PRIMARY KEY,
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     account_sequence INTEGER NOT NULL,
@@ -257,7 +256,7 @@ CREATE INDEX IF NOT EXISTS TRAD.idx_order_amendment_org_event
 
 CREATE TABLE IF NOT EXISTS TRAD.order_cancellation_history (
     client_order_id VARCHAR(36) PRIMARY KEY,
-    org_event_id CHAR(32) NOT NULL,
+    org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
     account_sequence INTEGER NOT NULL,

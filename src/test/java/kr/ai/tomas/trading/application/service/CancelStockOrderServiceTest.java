@@ -72,6 +72,6 @@ class CancelStockOrderServiceTest {
 	}
 
 	private EventTrace trace() {
-		return EventTrace.original(new EventId("2026081500000000TRAD" + "a".repeat(32) + "00"));
+		return EventTrace.original(new EventId("2026081500000000TRAD" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00"));
 	}
 }

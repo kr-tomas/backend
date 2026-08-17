@@ -6,7 +6,6 @@ import static org.mockito.Mockito.*;
 
 import java.time.Instant;
 import java.util.Optional;
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -14,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.email.adapter.out.persistence.entity.EmailDeliveryHistoryEntity;
 import kr.ai.tomas.email.adapter.out.persistence.entity.EmailDeliveryHistoryId;
 import kr.ai.tomas.email.adapter.out.persistence.repository.EmailDeliveryHistoryJpaRepository;
@@ -24,7 +24,7 @@ import kr.ai.tomas.email.domain.exception.EmailException;
 
 class EmailDeliveryHistoryPersistenceAdapterTest {
 	private static final Logger log = LoggerFactory.getLogger(EmailDeliveryHistoryPersistenceAdapterTest.class);
-	private static final UUID ORG_EVENT_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+	private static final ObjectId ORG_EVENT_ID = ObjectId.of("aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa");
 	private static final MaskedEmailAddress RECIPIENT =
 		new MaskedEmailAddress("cust****", "example.com");
 

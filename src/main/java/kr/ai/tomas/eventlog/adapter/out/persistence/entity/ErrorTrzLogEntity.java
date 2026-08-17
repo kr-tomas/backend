@@ -29,7 +29,7 @@ public class ErrorTrzLogEntity {
 	@OneToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumns({
 		@JoinColumn(name = "trz_event_id", referencedColumnName = "trz_event_id", nullable = false,
-			columnDefinition = "CHAR(32)"),
+			columnDefinition = "CHAR(36)"),
 		@JoinColumn(name = "trz_tr_dt", referencedColumnName = "trz_tr_dt", nullable = false,
 			columnDefinition = "CHAR(8)"),
 		@JoinColumn(name = "trz_tr_tm", referencedColumnName = "trz_tr_tm", nullable = false,

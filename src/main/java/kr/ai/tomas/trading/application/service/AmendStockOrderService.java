@@ -75,7 +75,7 @@ public class AmendStockOrderService implements AmendStockOrderUseCase {
 	) {
 		return RecordOrderHistoryCommand.PrepareAmendment.builder()
 			.originalBrokerOrderId(command.originalOrderId())
-			.originalEventId(trace.orgEventId().uuid())
+			.originalEventId(trace.orgEventId().objectId())
 			.transactionDate(trace.orgEventId().transactionDate())
 			.transactionTime(trace.orgEventId().transactionTime())
 			.accountSequence(command.accountSequence())

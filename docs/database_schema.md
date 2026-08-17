@@ -84,25 +84,36 @@
 
 ## `ACCT.account`
 
-증권사에 실제 등록된 계좌와 이를 논리적으로 분리한 가상 계좌를 함께 저장한다.
+증권사에 실제 등록된 계좌를 저장한다.
 
-| 컬럼                       | 타입                       |   필수 | 설명                                           | 암호화여부 |
-|----------------------------|----------------------------|-------:|------------------------------------------------|-----------:|
-| `account_id`               | `CHAR(32)`                 |      Y | 시스템 계좌 UUID                               |          N |
-| `customer_id`              | `CHAR(32)`                 |      Y | 고객 FK                                        |          N |
-| `brokerage_account_id`     | `CHAR(32)`                 | 조건부 | 가상 계좌가 참조하는 실제 계좌 ID              |          N |
-| `account_type`             | `VARCHAR(10)`              |      Y | `BROKERAGE` 또는 `VIRTUAL`                     |          N |
-| `broker`                   | `VARCHAR(20)`              | 조건부 | 실제 계좌의 증권사 코드                        |          N |
-| `account_number`           | `VARCHAR(512)`             | 조건부 | 실제 증권사 계좌번호.                          |     조건부 |
-| `account_name`             | `VARCHAR(100)`             |      Y | 계좌 표시명 또는 가상 계좌명                   |          N |
-| `registered_amount`        | `NUMERIC(20,4)`            |      Y | 시스템에 등록한 금액. 실제 잔액과 다를 수 있음 |          N |
-| `currency`                 | `VARCHAR(3)`               |      Y | ISO 통화 코드                                  |          N |
-| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |      Y | 생성·수정 시각                                 |          N |
+| 컬럼                       | 타입                       | 필수 | 설명                                           | 암호화여부 |
+|----------------------------|----------------------------|-----:|------------------------------------------------|-----------:|
+| `account_id`               | `CHAR(32)`                 |    Y | 시스템 계좌 UUID                               |          N |
+| `broker`                   | `VARCHAR(20)`              |    Y | 증권사 코드                                    |          N |
+| `account_number`           | `VARCHAR(512)`             |    Y | 실제 증권사 계좌번호                           |          Y |
+| `account_name`             | `VARCHAR(100)`             |    Y | 계좌 표시명                                    |          N |
+| `registered_amount`        | `NUMERIC(20,4)`            |    Y | 시스템에 등록한 금액. 실제 잔액과 다를 수 있음 |          N |
+| `currency`                 | `VARCHAR(3)`               |    Y | ISO 통화 코드                                  |          N |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                                 |          N |
 
-- `BROKERAGE`: `broker`, `account_number` 필수. `brokerage_account_id`는 `NULL`.
-- `VIRTUAL`: `brokerage_account_id` 필수. `broker`, `account_number`는 `NULL`.
-- 실제 증권사 계좌는 `broker`, `account_number` 조합으로 유일하다.
-- 가상 계좌는 다른 가상 계좌를 상위 계좌로 사용할 수 없다. 애플리케이션에서 검증한다.
+- `broker`, `account_number` 조합으로 유일하다.
+
+## `ACCT.virtual_account`
+
+실제 증권사 계좌를 논리적으로 분리한 가상 계좌를 저장한다.
+
+| 컬럼                       | 타입                       | 필수 | 설명                                           | 암호화여부 |
+|----------------------------|----------------------------|-----:|------------------------------------------------|-----------:|
+| `account_id`               | `CHAR(32)`                 |    Y | 시스템 계좌 UUID                               |          N |
+| `brokerage_account_id`     | `CHAR(32)`                 |    Y | 상위 `ACCT.account` FK                         |          N |
+| `account_number`           | `VARCHAR(512)`             |    Y | 가상 계좌 자체 계좌번호. 평문 기준 최대 20자   |          Y |
+| `account_name`             | `VARCHAR(100)`             |    Y | 가상 계좌명                                    |          N |
+| `registered_amount`        | `NUMERIC(20,4)`            |    Y | 시스템에 등록한 금액. 실제 잔액과 다를 수 있음 |          N |
+| `currency`                 | `VARCHAR(3)`               |    Y | ISO 통화 코드                                  |          N |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                                 |          N |
+
+- `brokerage_account_id`는 반드시 `ACCT.account`(실제 계좌)를 참조한다. 가상 계좌를 상위 계좌로 사용할 수 없다.
+- 같은 상위 계좌 안에서 `account_name`은 유일하다.
 
 ## `ACCT.toss_brokerage_account`
 
@@ -122,7 +133,7 @@
 
 | 컬럼                       | 타입                       | 필수 | 설명                       |
 |----------------------------|----------------------------|-----:|----------------------------|
-| `account_id`               | `CHAR(32)`                 |    Y | 보유 주식을 소유한 계좌 ID |
+| `account_id`               | `CHAR(32)`                 |    Y | 보유 주식을 소유한 실제 또는 가상 계좌 ID. `ACCT.account`/`ACCT.virtual_account` 중 하나를 참조하므로 FK는 없다 |
 | `market`                   | `VARCHAR(10)`              |    Y | `Market` enum 값           |
 | `symbol`                   | `VARCHAR(6)`               |    Y | 종목 심볼. 최대 6자        |
 | `quantity`                 | `NUMERIC(20,4)`            |    Y | 보유 수량                  |
@@ -135,13 +146,13 @@
 
 ## `ACCT.account_transaction`
 
-실제 또는 가상 계좌에서 발생한 거래를 저장한다. 가상 계좌 거래라도 증권사 확인에 필요한 실제 계좌번호를 `account_number`에 함께 저장한다.
+실제 또는 가상 계좌에서 발생한 거래를 저장한다. 거래를 발생시킨 계좌 자신의 계좌번호(실제 계좌 거래는 실제 계좌번호, 가상 계좌 거래는 가상 계좌번호)를 `account_number`에 함께 저장한다.
 
-| 컬럼                       | 타입                       | 필수 | 설명                                 | 암호화여부 |
-|----------------------------|----------------------------|-----:|--------------------------------------|-----------:|
-| `transaction_id`           | `CHAR(32)`                 |    Y | 거래 UUID                            |          N |
-| `account_id`               | `CHAR(32)`                 |    Y | 거래를 귀속할 실제 또는 가상 계좌 ID |          N |
-| `account_number`           | `VARCHAR(512)`             |    Y | 증권사에 등록된 실제 계좌번호        |          Y |
+| 컬럼                       | 타입                       | 필수 | 설명                                                          | 암호화여부 |
+|----------------------------|----------------------------|-----:|-----------------------------------------------------------------|-----------:|
+| `transaction_id`           | `CHAR(32)`                 |    Y | 거래 UUID                                                        |          N |
+| `account_id`               | `CHAR(32)`                 |    Y | 거래를 귀속할 실제 또는 가상 계좌 ID. `ACCT.account`/`ACCT.virtual_account` 중 하나를 참조하므로 FK는 없다 |          N |
+| `account_number`           | `VARCHAR(512)`             |    Y | 거래를 발생시킨 계좌 자신의 계좌번호                             |          Y |
 | `broker_transaction_id`    | `VARCHAR(100)`             |    N | 증권사가 발급한 거래 식별자          |          N |
 | `transaction_type`         | `VARCHAR(30)`              |    Y | 거래 종류. 입출금·매수·매도 등       |          N |
 | `market`                   | `VARCHAR(10)`              |    N | 주식 거래의 `Market` enum 값         |          N |

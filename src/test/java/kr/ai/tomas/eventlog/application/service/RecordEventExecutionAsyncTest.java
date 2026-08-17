@@ -47,7 +47,7 @@ class RecordEventExecutionAsyncTest {
 		final Instant now = Instant.parse("2026-08-10T03:00:00Z");
 		return RecordEventExecutionCommand.builder()
 			.trace(EventTrace.original(new EventId(
-				"2026081003000000EVLG" + "a".repeat(32) + "00")))
+				"2026081003000000EVLG" + "aaaa-aaaa-aaaaaaaaaaaaaa-aaaaaaaaaaa" + "00")))
 			.serviceCode(EventServiceCode.EVENT_LOG)
 			.eventName("record")
 			.methodSignature("EventLog.record()")

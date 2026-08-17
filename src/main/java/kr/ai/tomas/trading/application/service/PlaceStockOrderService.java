@@ -59,7 +59,7 @@ public class PlaceStockOrderService implements PlaceStockOrderUseCase {
 	) {
 		return RecordOrderHistoryCommand.Prepare.builder()
 			.clientOrderId(clientOrderId)
-			.originalEventId(trace.orgEventId().uuid())
+			.originalEventId(trace.orgEventId().objectId())
 			.transactionDate(trace.orgEventId().transactionDate())
 			.transactionTime(trace.orgEventId().transactionTime())
 			.broker(command.broker().code())

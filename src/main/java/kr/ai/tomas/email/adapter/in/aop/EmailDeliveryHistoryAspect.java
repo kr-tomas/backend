@@ -45,7 +45,7 @@ public class EmailDeliveryHistoryAspect {
 		try {
 			final EmailDeliveryResult result = (EmailDeliveryResult)joinPoint.proceed();
 			recordSafely(RecordEmailDeliveryCommand.builder()
-				.originalEventId(trace.orgEventId().uuid())
+				.originalEventId(trace.orgEventId().objectId())
 				.transactionDate(trace.orgEventId().transactionDate())
 				.transactionTime(trace.orgEventId().transactionTime())
 				.recipient(recipient)
@@ -55,7 +55,7 @@ public class EmailDeliveryHistoryAspect {
 			return result;
 		} catch (final Throwable throwable) {
 			recordSafely(RecordEmailDeliveryCommand.builder()
-				.originalEventId(trace.orgEventId().uuid())
+				.originalEventId(trace.orgEventId().objectId())
 				.transactionDate(trace.orgEventId().transactionDate())
 				.transactionTime(trace.orgEventId().transactionTime())
 				.recipient(recipient)
@@ -73,7 +73,7 @@ public class EmailDeliveryHistoryAspect {
 		final MaskedEmailAddress recipient
 	) {
 		return RecordEmailDeliveryCommand.builder()
-			.originalEventId(trace.orgEventId().uuid())
+			.originalEventId(trace.orgEventId().objectId())
 			.transactionDate(trace.orgEventId().transactionDate())
 			.transactionTime(trace.orgEventId().transactionTime())
 			.recipient(recipient)

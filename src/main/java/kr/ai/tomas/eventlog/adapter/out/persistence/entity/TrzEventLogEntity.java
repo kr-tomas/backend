@@ -33,7 +33,7 @@ public class TrzEventLogEntity {
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumns({
 		@JoinColumn(name = "org_event_id", referencedColumnName = "org_event_id", nullable = false,
-			columnDefinition = "CHAR(32)"),
+			columnDefinition = "CHAR(36)"),
 		@JoinColumn(name = "org_tr_dt", referencedColumnName = "tr_dt", nullable = false),
 		@JoinColumn(name = "org_tr_tm", referencedColumnName = "tr_tm", nullable = false)
 	})
