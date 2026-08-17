@@ -26,7 +26,7 @@ public class CustomerScheduledJobEntity extends AuditableEntity {
 	private CustomerScheduledJobId id;
 	@MapsId("customerId")
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = "customer_id", nullable = false, columnDefinition = "CHAR(32)")
+	@JoinColumn(name = "customer_id", nullable = false, columnDefinition = "CHAR(36)")
 	private CustomerEntity customer;
 	@Column(name = "enabled", nullable = false)
 	private boolean enabled;

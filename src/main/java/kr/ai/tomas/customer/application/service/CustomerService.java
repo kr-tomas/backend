@@ -1,11 +1,11 @@
 package kr.ai.tomas.customer.application.service;
 
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.transaction.annotation.Transactional;
 
 import kr.ai.tomas.common.annotation.UseCase;
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
 import kr.ai.tomas.customer.application.port.in.FindScheduledJobRecipientsUseCase;
 import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
@@ -21,7 +21,7 @@ public class CustomerService implements ManageCustomerUseCase, FindScheduledJobR
 	private final CustomerPort customerPort;
 
 	@Override
-	public UUID registerCustomer(final ManageCustomerCommand.RegisterCustomer command) {
+	public ObjectId registerCustomer(final ManageCustomerCommand.RegisterCustomer command) {
 		return customerPort.registerCustomer(command);
 	}
 

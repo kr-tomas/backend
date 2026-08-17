@@ -1,7 +1,6 @@
 package kr.ai.tomas.account.adapter.out.persistence.entity;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
@@ -12,7 +11,7 @@ import jakarta.persistence.Table;
 import kr.ai.tomas.account.domain.type.Market;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
-import kr.ai.tomas.common.persistence.CompactUuid;
+import kr.ai.tomas.common.persistence.ObjectId;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -36,14 +35,14 @@ public class AccountHoldingEntity extends AuditableEntity {
 
 	@Builder
 	public AccountHoldingEntity(
-		final UUID accountId,
+		final ObjectId accountId,
 		final Market market,
 		final String symbol,
 		final BigDecimal quantity,
 		final BigDecimal averagePrice,
 		final Currency currency
 	) {
-		this.id = new AccountHoldingId(CompactUuid.compact(accountId), market, symbol);
+		this.id = new AccountHoldingId(accountId.value(), market, symbol);
 		update(quantity, averagePrice, currency);
 	}
 

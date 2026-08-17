@@ -118,7 +118,7 @@ CREATE SCHEMA IF NOT EXISTS TRAD;
 CREATE SCHEMA IF NOT EXISTS ACCT;
 
 CREATE TABLE IF NOT EXISTS ACCT.account (
-    account_id CHAR(32) PRIMARY KEY,
+    account_id CHAR(36) PRIMARY KEY,
     broker VARCHAR(20) NOT NULL,
     account_number VARCHAR(512) NOT NULL,
     account_name VARCHAR(100) NOT NULL,
@@ -130,8 +130,8 @@ CREATE TABLE IF NOT EXISTS ACCT.account (
 );
 
 CREATE TABLE IF NOT EXISTS ACCT.virtual_account (
-    account_id CHAR(32) PRIMARY KEY,
-    brokerage_account_id CHAR(32) NOT NULL,
+    account_id CHAR(36) PRIMARY KEY,
+    brokerage_account_id CHAR(36) NOT NULL,
     account_number VARCHAR(20) NOT NULL,
     account_name VARCHAR(100) NOT NULL,
     registered_amount NUMERIC(20,4) NOT NULL,
@@ -144,7 +144,7 @@ CREATE TABLE IF NOT EXISTS ACCT.virtual_account (
 );
 
 CREATE TABLE IF NOT EXISTS ACCT.toss_brokerage_account (
-    account_id CHAR(32) PRIMARY KEY,
+    account_id CHAR(36) PRIMARY KEY,
     account_sequence INTEGER NOT NULL,
     CONSTRAINT fk_toss_brokerage_account
         FOREIGN KEY (account_id) REFERENCES ACCT.account (account_id),
@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS ACCT.toss_brokerage_account (
 
 -- account_id references either ACCT.account or ACCT.virtual_account; no FK since it spans two tables.
 CREATE TABLE IF NOT EXISTS ACCT.account_holding (
-    account_id CHAR(32) NOT NULL,
+    account_id CHAR(36) NOT NULL,
     market VARCHAR(10) NOT NULL,
     symbol VARCHAR(6) NOT NULL,
     quantity NUMERIC(20,4) NOT NULL,
@@ -167,8 +167,8 @@ CREATE TABLE IF NOT EXISTS ACCT.account_holding (
 
 -- account_id references either ACCT.account or ACCT.virtual_account; no FK since it spans two tables.
 CREATE TABLE IF NOT EXISTS ACCT.account_transaction (
-    transaction_id CHAR(32) PRIMARY KEY,
-    account_id CHAR(32) NOT NULL,
+    transaction_id CHAR(36) PRIMARY KEY,
+    account_id CHAR(36) NOT NULL,
     account_number VARCHAR(512) NOT NULL,
     broker_transaction_id VARCHAR(512),
     transaction_type VARCHAR(30) NOT NULL,
@@ -282,7 +282,7 @@ CREATE INDEX IF NOT EXISTS TRAD.idx_order_cancellation_org_event
 CREATE SCHEMA IF NOT EXISTS CUST;
 
 CREATE TABLE IF NOT EXISTS CUST.customer (
-    customer_id CHAR(32) PRIMARY KEY,
+    customer_id CHAR(36) PRIMARY KEY,
     email_address VARCHAR(1024) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -290,7 +290,7 @@ CREATE TABLE IF NOT EXISTS CUST.customer (
 );
 
 CREATE TABLE IF NOT EXISTS CUST.customer_broker (
-    customer_id CHAR(32) NOT NULL,
+    customer_id CHAR(36) NOT NULL,
     broker VARCHAR(20) NOT NULL,
     client_id VARCHAR(512) NOT NULL,
     client_secret VARCHAR(1024) NOT NULL,
@@ -302,7 +302,7 @@ CREATE TABLE IF NOT EXISTS CUST.customer_broker (
 );
 
 CREATE TABLE IF NOT EXISTS CUST.customer_scheduled_job (
-    customer_id CHAR(32) NOT NULL,
+    customer_id CHAR(36) NOT NULL,
     job_type VARCHAR(50) NOT NULL,
     enabled BOOLEAN NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,

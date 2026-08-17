@@ -1,14 +1,14 @@
 package kr.ai.tomas.customer.application.port.out;
 
 import java.util.List;
-import java.util.UUID;
 
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
 import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
 
 /** 고객, 증권사 등록과 정기 작업 구독 저장소를 추상화합니다. */
 public interface CustomerPort {
-	UUID registerCustomer(ManageCustomerCommand.RegisterCustomer command);
+	ObjectId registerCustomer(ManageCustomerCommand.RegisterCustomer command);
 
 	void registerBroker(ManageCustomerCommand.RegisterBroker command);
 

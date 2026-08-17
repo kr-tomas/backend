@@ -1,6 +1,6 @@
 # 데이터베이스 테이블 명세
 
-`src/main/resources/schema.sql`을 기준으로 TOMAS가 직접 관리하는 테이블을 설명한다. Java의 UUID는 데이터베이스에 하이픈 없는 소문자 `CHAR(32)`로 저장한다.
+`src/main/resources/schema.sql`을 기준으로 TOMAS가 직접 관리하는 테이블을 설명한다. Java의 UUID는 데이터베이스에 하이픈 없는 소문자 `CHAR(32)`로 저장한다. 계좌·고객 식별자는 `ObjectId`를 하이픈 포함 36자 `CHAR(36)`으로 저장한다.
 
 테이블 관계는 [데이터베이스 ERD](database_erd.md)를 참고한다.
 
@@ -77,7 +77,7 @@
 | `org_event_id`, `tr_dt`, `tr_tm` | `CHAR`                     |    Y | 원거래 식별자와 일시             |          N |
 | `delivery_status`                | `VARCHAR(10)`              |    Y | `PREPARING`, `SUCCESS`, `FAILED` |          N |
 | `error_code`                     | `CHAR(9)`                  |    N | 발송 실패 코드                   |          N |
-| `customer_id`                    | `CHAR(32)`                 |    Y | 고객 FK                          |          N |
+| `customer_id`                    | `CHAR(36)`                 |    Y | 고객 FK                          |          N |
 | `email_address`                  | `VARCHAR(512)`             |    Y | 수신 이메일                      |          Y |
 | `completed_at`                   | `TIMESTAMP WITH TIME ZONE` |    N | 발송 완료 시각                   |          N |
 | `created_at`, `updated_at`       | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                   |          N |
@@ -88,7 +88,7 @@
 
 | 컬럼                       | 타입                       | 필수 | 설명                                           | 암호화여부 |
 |----------------------------|----------------------------|-----:|------------------------------------------------|-----------:|
-| `account_id`               | `CHAR(32)`                 |    Y | 시스템 계좌 UUID                               |          N |
+| `account_id`               | `CHAR(36)`                 |    Y | 시스템 계좌 ObjectId                               |          N |
 | `broker`                   | `VARCHAR(20)`              |    Y | 증권사 코드                                    |          N |
 | `account_number`           | `VARCHAR(512)`             |    Y | 실제 증권사 계좌번호                           |          Y |
 | `account_name`             | `VARCHAR(100)`             |    Y | 계좌 표시명                                    |          N |
@@ -104,8 +104,8 @@
 
 | 컬럼                       | 타입                       | 필수 | 설명                                           | 암호화여부 |
 |----------------------------|----------------------------|-----:|------------------------------------------------|-----------:|
-| `account_id`               | `CHAR(32)`                 |    Y | 시스템 계좌 UUID                               |          N |
-| `brokerage_account_id`     | `CHAR(32)`                 |    Y | 상위 `ACCT.account` FK                         |          N |
+| `account_id`               | `CHAR(36)`                 |    Y | 시스템 계좌 ObjectId                               |          N |
+| `brokerage_account_id`     | `CHAR(36)`                 |    Y | 상위 `ACCT.account` FK                         |          N |
 | `account_number`           | `VARCHAR(512)`             |    Y | 가상 계좌 자체 계좌번호. 평문 기준 최대 20자   |          Y |
 | `account_name`             | `VARCHAR(100)`             |    Y | 가상 계좌명                                    |          N |
 | `registered_amount`        | `NUMERIC(20,4)`            |    Y | 시스템에 등록한 금액. 실제 잔액과 다를 수 있음 |          N |
@@ -121,7 +121,7 @@
 
 | 컬럼               | 타입       | 필수 | 설명                                                |
 |--------------------|------------|-----:|-----------------------------------------------------|
-| `account_id`       | `CHAR(32)` |    Y | `ACCT.account`의 토스증권 실제 계좌 ID              |
+| `account_id`       | `CHAR(36)` |    Y | `ACCT.account`의 토스증권 실제 계좌 ID              |
 | `account_sequence` | `INTEGER`  |    Y | 토스증권 API의 `accountSeq`. 1 이상의 계좌 일련번호 |
 
 - PK/FK: `account_id`
@@ -133,7 +133,7 @@
 
 | 컬럼                       | 타입                       | 필수 | 설명                       |
 |----------------------------|----------------------------|-----:|----------------------------|
-| `account_id`               | `CHAR(32)`                 |    Y | 보유 주식을 소유한 실제 또는 가상 계좌 ID. `ACCT.account`/`ACCT.virtual_account` 중 하나를 참조하므로 FK는 없다 |
+| `account_id`               | `CHAR(36)`                 |    Y | 보유 주식을 소유한 실제 또는 가상 계좌 ID. `ACCT.account`/`ACCT.virtual_account` 중 하나를 참조하므로 FK는 없다 |
 | `market`                   | `VARCHAR(10)`              |    Y | `Market` enum 값           |
 | `symbol`                   | `VARCHAR(6)`               |    Y | 종목 심볼. 최대 6자        |
 | `quantity`                 | `NUMERIC(20,4)`            |    Y | 보유 수량                  |
@@ -150,8 +150,8 @@
 
 | 컬럼                       | 타입                       | 필수 | 설명                                                          | 암호화여부 |
 |----------------------------|----------------------------|-----:|-----------------------------------------------------------------|-----------:|
-| `transaction_id`           | `CHAR(32)`                 |    Y | 거래 UUID                                                        |          N |
-| `account_id`               | `CHAR(32)`                 |    Y | 거래를 귀속할 실제 또는 가상 계좌 ID. `ACCT.account`/`ACCT.virtual_account` 중 하나를 참조하므로 FK는 없다 |          N |
+| `transaction_id`           | `CHAR(36)`                 |    Y | 거래 ObjectId                                                        |          N |
+| `account_id`               | `CHAR(36)`                 |    Y | 거래를 귀속할 실제 또는 가상 계좌 ID. `ACCT.account`/`ACCT.virtual_account` 중 하나를 참조하므로 FK는 없다 |          N |
 | `account_number`           | `VARCHAR(512)`             |    Y | 거래를 발생시킨 계좌 자신의 계좌번호                             |          Y |
 | `broker_transaction_id`    | `VARCHAR(100)`             |    N | 증권사가 발급한 거래 식별자          |          N |
 | `transaction_type`         | `VARCHAR(30)`              |    Y | 거래 종류. 입출금·매수·매도 등       |          N |
@@ -234,7 +234,7 @@
 
 | 컬럼                       | 타입                       | 필수 | 설명                            | 암호화여부 |
 |----------------------------|----------------------------|-----:|---------------------------------|-----------:|
-| `customer_id`              | `CHAR(32)`                 |    Y | 고객 UUID                       |          N |
+| `customer_id`              | `CHAR(36)`                 |    Y | 고객 ObjectId                       |          N |
 | `email_address`            | `VARCHAR(512)`             |    Y | 리포트 수신 이메일. 고객별 유일 |          Y |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                  |          N |
 
@@ -244,7 +244,7 @@
 
 | 컬럼                       | 타입                       | 필수 | 설명                         |
 |----------------------------|----------------------------|-----:|------------------------------|
-| `customer_id`              | `CHAR(32)`                 |    Y | 고객 FK, PK                  |
+| `customer_id`              | `CHAR(36)`                 |    Y | 고객 FK, PK                  |
 | `broker`                   | `VARCHAR(20)`              |    Y | 증권사 코드, PK              |
 | `client_id`                | `VARCHAR(200)`             |    Y | Open API 인증 Client ID      |
 | `client_secret`            | `VARCHAR(500)`             |    Y | Open API 인증 Client Secret  |
@@ -259,7 +259,7 @@
 
 | 컬럼                        | 타입                       | 필수 | 설명                                   |
 |-----------------------------|----------------------------|-----:|----------------------------------------|
-| `customer_id`               | `CHAR(32)`                 |    Y | 고객 FK, PK                            |
+| `customer_id`               | `CHAR(36)`                 |    Y | 고객 FK, PK                            |
 | `job_type`                  | `VARCHAR(50)`              |    Y | 정기 작업. 현재 `MACROECONOMIC_REPORT`, PK |
 | `enabled`                   | `BOOLEAN`                  |    Y | 정기 작업 신청 여부                    |
 | `created_at`, `updated_at`  | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                         |

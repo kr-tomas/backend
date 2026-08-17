@@ -11,7 +11,7 @@ import kr.ai.tomas.account.domain.type.Market;
 /** {@link AccountHoldingEntity}의 복합키(계좌 ID, 거래소, 종목코드)입니다. */
 @Embeddable
 public record AccountHoldingId(
-	@Column(name = "account_id", columnDefinition = "CHAR(32)")
+	@Column(name = "account_id", columnDefinition = "CHAR(36)")
 	String accountId,
 	@Enumerated(EnumType.STRING)
 	@Column(name = "market", length = 10)

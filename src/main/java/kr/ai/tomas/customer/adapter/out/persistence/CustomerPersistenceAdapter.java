@@ -3,11 +3,12 @@ package kr.ai.tomas.customer.adapter.out.persistence;
 import static kr.ai.tomas.customer.domain.exception.CustomerErrorCode.*;
 
 import java.util.List;
-import java.util.UUID;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
-import kr.ai.tomas.common.persistence.CompactUuid;
+import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.common.persistence.ObjectIdGenerator;
+import kr.ai.tomas.common.persistence.TimestampMode;
 import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerBrokerEntity;
 import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerEntity;
 import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerScheduledJobEntity;
@@ -22,11 +23,16 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Adapter(type = AdapterType.OUT)
 public class CustomerPersistenceAdapter implements CustomerPort {
+	private static final String SERVICE_CODE = "CUST";
+	private static final String CUSTOMER_CATEGORY_CODE = "CSTM";
+
+	private final ObjectIdGenerator objectIdGenerator;
 	private final CustomerJpaRepository customerRepository;
 
 	@Override
-	public UUID registerCustomer(final ManageCustomerCommand.RegisterCustomer command) {
-		final UUID customerId = UUID.randomUUID();
+	public ObjectId registerCustomer(final ManageCustomerCommand.RegisterCustomer command) {
+		final ObjectId customerId = objectIdGenerator.generate(
+			SERVICE_CODE, CUSTOMER_CATEGORY_CODE, TimestampMode.VISIBLE);
 		customerRepository.save(CustomerEntity.builder()
 			.customerId(customerId)
 			.emailAddress(command.emailAddress())
@@ -62,14 +68,14 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 		final ScheduledJobType jobType = ScheduledJobType.MACROECONOMIC_REPORT;
 		return customerRepository.findSubscribedCustomers(jobType).stream()
 			.map(customer -> ScheduledJobRecipientResult.builder()
-				.customerId(CompactUuid.hyphenate(customer.getCustomerId()))
+				.customerId(ObjectId.of(customer.getCustomerId()))
 				.emailAddress(customer.getEmailAddress())
 				.build())
 			.toList();
 	}
 
-	private CustomerEntity findCustomer(final UUID customerId) {
-		return customerRepository.findById(CompactUuid.compact(customerId))
+	private CustomerEntity findCustomer(final ObjectId customerId) {
+		return customerRepository.findById(customerId.value())
 			.orElseThrow(() -> new CustomerException(CUSTOMER_NOT_FOUND));
 	}
 }
