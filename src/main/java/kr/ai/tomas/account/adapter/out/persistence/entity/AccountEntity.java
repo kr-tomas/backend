@@ -3,7 +3,6 @@ package kr.ai.tomas.account.adapter.out.persistence.entity;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -16,7 +15,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
-import kr.ai.tomas.common.persistence.CompactUuid;
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.common.persistence.SearchableEncryptedStringConverter;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -30,7 +29,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AccountEntity extends AuditableEntity {
 	@Id
-	@Column(name = "account_id", columnDefinition = "CHAR(32)")
+	@Column(name = "account_id", columnDefinition = "CHAR(36)")
 	private String accountId;
 	@Column(name = "broker", nullable = false, length = 20)
 	private String broker;
@@ -49,14 +48,14 @@ public class AccountEntity extends AuditableEntity {
 
 	@Builder
 	public AccountEntity(
-		final UUID accountId,
+		final ObjectId accountId,
 		final String broker,
 		final String accountNumber,
 		final String accountName,
 		final BigDecimal registeredAmount,
 		final Currency currency
 	) {
-		this.accountId = CompactUuid.compact(accountId);
+		this.accountId = accountId.value();
 		this.broker = broker;
 		this.accountNumber = accountNumber;
 		this.accountName = accountName;

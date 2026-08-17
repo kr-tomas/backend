@@ -2,10 +2,10 @@ package kr.ai.tomas.account.application.command;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.UUID;
 
 import kr.ai.tomas.account.domain.type.Market;
 import kr.ai.tomas.common.currency.Currency;
+import kr.ai.tomas.common.persistence.ObjectId;
 import lombok.Builder;
 
 /** 실제 증권사 계좌와 가상 계좌의 자산 이력을 저장하는 명령 모음입니다. */
@@ -35,7 +35,7 @@ public final class ManageAccountCommand {
 
 	@Builder
 	public record RegisterVirtual(
-		UUID brokerageAccountId,
+		ObjectId brokerageAccountId,
 		String accountNumber,
 		String accountName,
 		BigDecimal registeredAmount,
@@ -45,7 +45,7 @@ public final class ManageAccountCommand {
 
 	@Builder
 	public record SaveHolding(
-		UUID accountId,
+		ObjectId accountId,
 		Market market,
 		String symbol,
 		BigDecimal quantity,
@@ -56,8 +56,8 @@ public final class ManageAccountCommand {
 
 	@Builder
 	public record RecordTransaction(
-		UUID transactionId,
-		UUID accountId,
+		ObjectId transactionId,
+		ObjectId accountId,
 		String brokerTransactionId,
 		String transactionType,
 		Market market,

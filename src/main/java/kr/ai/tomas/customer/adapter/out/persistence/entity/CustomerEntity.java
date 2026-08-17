@@ -2,7 +2,6 @@ package kr.ai.tomas.customer.adapter.out.persistence.entity;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -13,7 +12,7 @@ import jakarta.persistence.MapKey;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import kr.ai.tomas.common.persistence.AuditableEntity;
-import kr.ai.tomas.common.persistence.CompactUuid;
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.common.persistence.SearchableEncryptedStringConverter;
 import kr.ai.tomas.customer.domain.type.ScheduledJobType;
 import lombok.AccessLevel;
@@ -28,7 +27,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class CustomerEntity extends AuditableEntity {
 	@Id
-	@Column(name = "customer_id", columnDefinition = "CHAR(32)")
+	@Column(name = "customer_id", columnDefinition = "CHAR(36)")
 	private String customerId;
 	@Column(name = "email_address", nullable = false, unique = true, length = 1024)
 	@Convert(converter = SearchableEncryptedStringConverter.class)
@@ -41,8 +40,8 @@ public class CustomerEntity extends AuditableEntity {
 	private final Map<ScheduledJobType, CustomerScheduledJobEntity> scheduledJobs = new HashMap<>();
 
 	@Builder
-	private CustomerEntity(final UUID customerId, final String emailAddress) {
-		this.customerId = CompactUuid.compact(customerId);
+	private CustomerEntity(final ObjectId customerId, final String emailAddress) {
+		this.customerId = customerId.value();
 		this.emailAddress = emailAddress;
 	}
 

@@ -2,7 +2,6 @@ package kr.ai.tomas.account.adapter.out.persistence.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -14,8 +13,8 @@ import jakarta.persistence.Table;
 import kr.ai.tomas.account.domain.type.Market;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
-import kr.ai.tomas.common.persistence.CompactUuid;
 import kr.ai.tomas.common.persistence.EncryptedStringConverter;
+import kr.ai.tomas.common.persistence.ObjectId;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,9 +27,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AccountTransactionEntity extends AuditableEntity {
 	@Id
-	@Column(name = "transaction_id", columnDefinition = "CHAR(32)")
+	@Column(name = "transaction_id", columnDefinition = "CHAR(36)")
 	private String transactionId;
-	@Column(name = "account_id", nullable = false, columnDefinition = "CHAR(32)")
+	@Column(name = "account_id", nullable = false, columnDefinition = "CHAR(36)")
 	private String accountId;
 	@Column(name = "account_number", nullable = false, length = 512)
 	@Convert(converter = EncryptedStringConverter.class)
@@ -59,8 +58,8 @@ public class AccountTransactionEntity extends AuditableEntity {
 
 	@Builder
 	public AccountTransactionEntity(
-		final UUID transactionId,
-		final UUID accountId,
+		final ObjectId transactionId,
+		final ObjectId accountId,
 		final String accountNumber,
 		final String brokerTransactionId,
 		final String transactionType,
@@ -72,8 +71,8 @@ public class AccountTransactionEntity extends AuditableEntity {
 		final Currency currency,
 		final Instant transactedAt
 	) {
-		this.transactionId = CompactUuid.compact(transactionId);
-		this.accountId = CompactUuid.compact(accountId);
+		this.transactionId = transactionId.value();
+		this.accountId = accountId.value();
 		this.accountNumber = accountNumber;
 		this.brokerTransactionId = brokerTransactionId;
 		this.transactionType = transactionType;

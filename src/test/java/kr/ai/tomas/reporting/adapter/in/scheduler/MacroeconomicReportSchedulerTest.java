@@ -5,10 +5,10 @@ import static org.mockito.Mockito.*;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.application.port.in.FindScheduledJobRecipientsUseCase;
 import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
 import kr.ai.tomas.reporting.application.port.in.CreateMacroeconomicReportUseCase;
@@ -77,7 +77,7 @@ class MacroeconomicReportSchedulerTest {
 	private List<ScheduledJobRecipientResult> recipients(final String... emails) {
 		return java.util.Arrays.stream(emails)
 			.map(email -> ScheduledJobRecipientResult.builder()
-				.customerId(UUID.randomUUID())
+				.customerId(ObjectId.of("CUST-CSTM-20260813000000-aaaaaaaaaaa"))
 				.emailAddress(email)
 				.build())
 			.toList();

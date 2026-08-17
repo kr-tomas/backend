@@ -2,8 +2,6 @@ package kr.ai.tomas.customer.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.*;
 
-import java.util.UUID;
-
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
 import kr.ai.tomas.customer.application.port.in.FindScheduledJobRecipientsUseCase;
 import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
@@ -22,8 +21,8 @@ import kr.ai.tomas.customer.domain.type.ScheduledJobType;
 @Transactional
 @SpringBootTest(properties = "database.encryption-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
 class CustomerPersistenceIntegrationTest {
-	private static final UUID UNKNOWN_CUSTOMER_ID =
-		UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+	private static final ObjectId UNKNOWN_CUSTOMER_ID =
+		ObjectId.of("CUST-CSTM-20260813000000-aaaaaaaaaaa");
 
 	@Autowired
 	ManageCustomerUseCase manageCustomerUseCase;
@@ -43,7 +42,7 @@ class CustomerPersistenceIntegrationTest {
 
 	@Test
 	void 고객과_증권사_인증정보를_등록한다() {
-		final UUID customerId = registerCustomer("customer@example.com");
+		final ObjectId customerId = registerCustomer("customer@example.com");
 
 		manageCustomerUseCase.registerBroker(ManageCustomerCommand.RegisterBroker.builder()
 			.customerId(customerId)
@@ -56,20 +55,20 @@ class CustomerPersistenceIntegrationTest {
 		final var stored = jdbcTemplate.queryForMap(
 			"SELECT customer_id, broker, client_id, client_secret "
 				+ "FROM CUST.customer_broker WHERE customer_id = ?",
-			compact(customerId));
+			customerId.value());
 		assertThat(stored)
-			.containsEntry("CUSTOMER_ID", compact(customerId))
+			.containsEntry("CUSTOMER_ID", customerId.value())
 			.containsEntry("BROKER", "TOSS");
 		assertThat(jdbcTemplate.queryForObject(
 			"SELECT email_address FROM CUST.customer WHERE customer_id = ?",
-			String.class, compact(customerId))).doesNotContain("customer@example.com");
+			String.class, customerId.value())).doesNotContain("customer@example.com");
 		assertThat(stored.get("CLIENT_ID")).asString().doesNotContain("toss-client-id");
 		assertThat(stored.get("CLIENT_SECRET")).asString().doesNotContain("toss-client-secret");
 	}
 
 	@Test
 	void 같은_증권사를_다시_등록하면_행을_유지하고_인증정보를_교체한다() {
-		final UUID customerId = registerCustomer("customer@example.com");
+		final ObjectId customerId = registerCustomer("customer@example.com");
 		registerBroker(customerId, "old-client-id", "old-secret");
 		entityManager.flush();
 
@@ -78,19 +77,19 @@ class CustomerPersistenceIntegrationTest {
 
 		final Integer rowCount = jdbcTemplate.queryForObject(
 			"SELECT COUNT(*) FROM CUST.customer_broker WHERE customer_id = ? AND broker = ?",
-			Integer.class, compact(customerId), "TOSS");
+			Integer.class, customerId.value(), "TOSS");
 		assertThat(rowCount).isEqualTo(1);
 		final var stored = jdbcTemplate.queryForMap(
 			"SELECT client_id, client_secret FROM CUST.customer_broker WHERE customer_id = ?",
-			compact(customerId));
+			customerId.value());
 		assertThat(stored.get("CLIENT_ID")).asString().doesNotContain("new-client-id");
 		assertThat(stored.get("CLIENT_SECRET")).asString().doesNotContain("new-secret");
 	}
 
 	@Test
 	void 거시경제_리포트를_신청한_고객만_조회한다() {
-		final UUID enabledCustomerId = registerCustomer("enabled@example.com");
-		final UUID disabledCustomerId = registerCustomer("disabled@example.com");
+		final ObjectId enabledCustomerId = registerCustomer("enabled@example.com");
+		final ObjectId disabledCustomerId = registerCustomer("disabled@example.com");
 		changeSubscription(enabledCustomerId, true);
 		changeSubscription(disabledCustomerId, false);
 
@@ -104,7 +103,7 @@ class CustomerPersistenceIntegrationTest {
 
 	@Test
 	void 정기_작업_신청을_해지하면_수신자에서_제외한다() {
-		final UUID customerId = registerCustomer("customer@example.com");
+		final ObjectId customerId = registerCustomer("customer@example.com");
 		changeSubscription(customerId, true);
 
 		changeSubscription(customerId, false);
@@ -127,14 +126,14 @@ class CustomerPersistenceIntegrationTest {
 			.isEqualTo(CustomerErrorCode.CUSTOMER_NOT_FOUND.getCode());
 	}
 
-	private UUID registerCustomer(final String emailAddress) {
+	private ObjectId registerCustomer(final String emailAddress) {
 		return manageCustomerUseCase.registerCustomer(ManageCustomerCommand.RegisterCustomer.builder()
 			.emailAddress(emailAddress)
 			.build());
 	}
 
 	private void registerBroker(
-		final UUID customerId,
+		final ObjectId customerId,
 		final String clientId,
 		final String clientSecret
 	) {
@@ -146,16 +145,12 @@ class CustomerPersistenceIntegrationTest {
 			.build());
 	}
 
-	private void changeSubscription(final UUID customerId, final boolean enabled) {
+	private void changeSubscription(final ObjectId customerId, final boolean enabled) {
 		manageCustomerUseCase.changeScheduledJobSubscription(
 			ManageCustomerCommand.ChangeScheduledJobSubscription.builder()
 				.customerId(customerId)
 				.jobType(ScheduledJobType.MACROECONOMIC_REPORT)
 				.enabled(enabled)
 				.build());
-	}
-
-	private String compact(final UUID id) {
-		return id.toString().replace("-", "");
 	}
 }

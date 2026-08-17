@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TossBrokerageAccountEntity {
 	@Id
-	@Column(name = "account_id", columnDefinition = "CHAR(32)")
+	@Column(name = "account_id", columnDefinition = "CHAR(36)")
 	private String accountId;
 	@Column(name = "account_sequence", nullable = false)
 	private int accountSequence;

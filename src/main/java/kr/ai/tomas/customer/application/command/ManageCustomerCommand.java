@@ -1,7 +1,6 @@
 package kr.ai.tomas.customer.application.command;
 
-import java.util.UUID;
-
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.domain.type.ScheduledJobType;
 import lombok.Builder;
 
@@ -16,7 +15,7 @@ public final class ManageCustomerCommand {
 
 	@Builder
 	public record RegisterBroker(
-		UUID customerId,
+		ObjectId customerId,
 		String brokerCode,
 		String clientId,
 		String clientSecret
@@ -25,7 +24,7 @@ public final class ManageCustomerCommand {
 
 	@Builder
 	public record ChangeScheduledJobSubscription(
-		UUID customerId,
+		ObjectId customerId,
 		ScheduledJobType jobType,
 		boolean enabled
 	) {

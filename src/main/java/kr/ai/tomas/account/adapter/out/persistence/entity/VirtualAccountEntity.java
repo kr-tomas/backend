@@ -1,7 +1,6 @@
 package kr.ai.tomas.account.adapter.out.persistence.entity;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,7 +15,7 @@ import kr.ai.tomas.account.domain.exception.AccountErrorCode;
 import kr.ai.tomas.account.domain.exception.AccountException;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.AuditableEntity;
-import kr.ai.tomas.common.persistence.CompactUuid;
+import kr.ai.tomas.common.persistence.ObjectId;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -31,7 +30,7 @@ public class VirtualAccountEntity extends AuditableEntity {
 	private static final int ACCOUNT_NUMBER_MAX_LENGTH = 20;
 
 	@Id
-	@Column(name = "account_id", columnDefinition = "CHAR(32)")
+	@Column(name = "account_id", columnDefinition = "CHAR(36)")
 	private String accountId;
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "brokerage_account_id", nullable = false)
@@ -48,7 +47,7 @@ public class VirtualAccountEntity extends AuditableEntity {
 
 	@Builder
 	public VirtualAccountEntity(
-		final UUID accountId,
+		final ObjectId accountId,
 		final AccountEntity account,
 		final String accountNumber,
 		final String accountName,
@@ -58,7 +57,7 @@ public class VirtualAccountEntity extends AuditableEntity {
 		if (accountNumber.length() > ACCOUNT_NUMBER_MAX_LENGTH) {
 			throw new AccountException(AccountErrorCode.VIRTUAL_ACCOUNT_NUMBER_TOO_LONG);
 		}
-		this.accountId = CompactUuid.compact(accountId);
+		this.accountId = accountId.value();
 		this.account = account;
 		this.accountNumber = accountNumber;
 		this.accountName = accountName;
