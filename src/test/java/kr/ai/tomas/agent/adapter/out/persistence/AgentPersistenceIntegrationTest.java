@@ -46,7 +46,7 @@ class AgentPersistenceIntegrationTest {
 		final ObjectId sessionId = manageAgentUseCase.startSession();
 
 		assertThat(sessionId.serviceCode()).isEqualTo("AGNT");
-		assertThat(sessionId.categoryCode()).isEqualTo("SESS");
+		assertThat(sessionId.categoryCode()).isEqualTo("SSCR");
 	}
 
 	@Test
