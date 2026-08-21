@@ -58,6 +58,17 @@ agent:
       api-key: ${GEMINI_API_KEY:}
       model: ${GEMINI_MODEL:gemini-2.0-flash}
 
+trading:
+  auto-trading:
+    enabled: ${AUTO_TRADING_ENABLED:false}
+    broker: ${AUTO_TRADING_BROKER:TOSS}
+    account-sequence: ${AUTO_TRADING_ACCOUNT_SEQUENCE:1}
+    buy-ratio: ${AUTO_TRADING_BUY_RATIO:0.1}
+    provider: ${AUTO_TRADING_LLM_PROVIDER:CHATGPT}
+    schedule:
+      cron: ${AUTO_TRADING_CRON:0 5 10 * * *}
+      zone: ${AUTO_TRADING_ZONE:Asia/Seoul}
+
 broker:
   order:
     enabled: ${BROKER_ORDER_ENABLED:false}
