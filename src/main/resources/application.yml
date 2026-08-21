@@ -9,18 +9,19 @@ spring:
 database:
   encryption-key: ${DATABASE_ENCRYPTION_KEY:}
 
-email:
-  host: ${MAIL_HOST:localhost}
-  port: ${MAIL_PORT:1025}
-  username: ${MAIL_USERNAME:}
-  password: ${MAIL_PASSWORD:}
-  sender-address: ${MAIL_SENDER_ADDRESS:noreply@tomas.local}
-  sender-name: ${MAIL_SENDER_NAME:TOMAS}
-  auth: ${MAIL_SMTP_AUTH:false}
-  start-tls: ${MAIL_SMTP_START_TLS:false}
-  connection-timeout-millis: ${MAIL_SMTP_CONNECTION_TIMEOUT_MILLIS:5000}
-  read-timeout-millis: ${MAIL_SMTP_READ_TIMEOUT_MILLIS:5000}
-  write-timeout-millis: ${MAIL_SMTP_WRITE_TIMEOUT_MILLIS:5000}
+notification:
+  email:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    sender-address: ${MAIL_SENDER_ADDRESS:noreply@tomas.local}
+    sender-name: ${MAIL_SENDER_NAME:TOMAS}
+    auth: ${MAIL_SMTP_AUTH:false}
+    start-tls: ${MAIL_SMTP_START_TLS:false}
+    connection-timeout-millis: ${MAIL_SMTP_CONNECTION_TIMEOUT_MILLIS:5000}
+    read-timeout-millis: ${MAIL_SMTP_READ_TIMEOUT_MILLIS:5000}
+    write-timeout-millis: ${MAIL_SMTP_WRITE_TIMEOUT_MILLIS:5000}
 
 new-york-fed:
   base-url: https://markets.newyorkfed.org

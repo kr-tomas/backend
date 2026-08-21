@@ -3,7 +3,7 @@ package kr.ai.tomas.reporting.application.result;
 import java.time.Instant;
 import java.util.UUID;
 
-import kr.ai.tomas.email.domain.EmailDeliveryResult;
+import kr.ai.tomas.notification.domain.email.EmailDeliveryResult;
 import kr.ai.tomas.reporting.domain.ReportId;
 
 /**

@@ -57,7 +57,7 @@ class RequestReportEmailServiceTest {
 
 		assertThatThrownBy(() -> service.requestReportEmail(
 			new SendReportEmailCommand("report", "invalid-email")))
-			.isInstanceOf(kr.ai.tomas.email.domain.exception.EmailException.class);
+			.isInstanceOf(kr.ai.tomas.notification.domain.email.exception.EmailException.class);
 		verifyNoInteractions(executor, sendUseCase);
 	}
 

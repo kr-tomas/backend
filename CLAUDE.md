@@ -51,13 +51,13 @@ SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
 | `analysis` | 거시경제 데이터 수집 (CNN Fear&Greed, New York Fed 기준금리) |
 | `exchange` | 환율 조회 (Naver) |
 | `reporting` | Markdown 문서 생성, PDF 변환, 리포트 이메일 요청 |
-| `email` | 이메일 메시지 구성, SMTP 발송, 발송 이력 저장 |
+| `notification` | 알림 채널(현재 이메일) 메시지 구성, SMTP 발송, 발송 이력 저장 |
 | `eventlog` | 이벤트 실행 로그 저장, 이벤트 송수신 AOP 로깅 |
 | `common` | OPEN 모듈. 어노테이션, 이벤트 추적, 재시도, 로깅, 공통 persistence/time |
 | `infrastructure` | 기술 Bean만 제공 (RestTemplate, Caffeine, Jackson serializer) |
 
 - 다른 모듈에 공개하는 것은 `application.port.in`, `application.command`, `application.result`, `event`뿐이다. `domain`, `application.service`, `application.port.out`, `adapter`, `config`, `persistence`는 모듈 외부에서 참조 금지.
-- 이벤트 패키지는 `@NamedInterface("events")`, email 공개 API는 `@NamedInterface("api")`로 노출한다. 새 크로스모듈 공개 지점을 만들면 Named Interface와 대상 모듈의 `allowedDependencies`를 함께 수정해야 한다.
+- 이벤트 패키지는 `@NamedInterface("events")`, notification 공개 API는 `@NamedInterface("api")`로 노출한다. 새 크로스모듈 공개 지점을 만들면 Named Interface와 대상 모듈의 `allowedDependencies`를 함께 수정해야 한다.
 - 모듈 간 동기 통신은 상대 모듈의 Public UseCase, 후속 처리는 이벤트로 한다. 다른 모듈의 Service/Entity/Repository/Client 직접 참조 금지.
 
 ### 모듈 내부 (헥사고날)

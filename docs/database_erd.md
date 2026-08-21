@@ -9,7 +9,7 @@ erDiagram
 	EVLG_ORG_EVENT_LOG ||--o{ EVLG_TRZ_EVENT_LOG : "원거래"
 	EVLG_TRZ_EVENT_LOG ||--o{ EVLG_TRZ_METHOD_LOG : "처리 메서드"
 	EVLG_TRZ_METHOD_LOG ||--o| EVLG_ERROR_TRZ_LOG : "실패 상세"
-	EMAL_EMAIL_DELIVERY_HISTORY {
+	NOTI_EMAIL_DELIVERY_HISTORY {
 		char org_event_id PK
 		char tr_dt PK
 		char tr_tm PK
@@ -30,7 +30,7 @@ erDiagram
 	AGNT_AGENT_SESSION ||--o{ AGNT_AGENT_MESSAGE : "대화 메시지"
 ```
 
-- `EMAL.email_delivery_history`는 다른 테이블과 물리 외래 키가 없는 독립 이력 테이블이다.
+- `NOTI.email_delivery_history`는 다른 테이블과 물리 외래 키가 없는 독립 이력 테이블이다.
 - 이벤트 ID와 원거래 ID처럼 업무상 연결되는 값이 있어도 `schema.sql`에 외래 키가 없으면 ERD 관계로 표시하지 않는다.
 
 ## 고객

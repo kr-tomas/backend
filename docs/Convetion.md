@@ -1273,7 +1273,7 @@ final Optional<SavedPdfDocument> existing = markdownToPdfPort.find(markdownFileN
 업무 이력 테이블은 발행 또는 소유 서비스의 4자리 서비스 코드를 스키마명으로 사용한다.
 
 - 이벤트 로그는 `EVLG` 스키마에서 관리한다.
-- 이메일 발송 이력은 `EMAL` 스키마에서 관리한다.
+- 알림 발송 이력은 `NOTI` 스키마에서 관리한다.
 - JPA Entity는 `@Table(schema = "서비스코드")`로 소유 스키마를 명시한다.
 - SQL의 테이블, 외래키와 인덱스에도 스키마를 명시한다.
 

@@ -7,7 +7,7 @@
 ## 스키마 관계
 
 - `EVLG`: 이벤트와 메서드 실행 로그
-- `EMAL`: 이메일 발송 이력
+- `NOTI`: 알림 채널 발송 이력(현재 이메일)
 - `ACCT`: 실제 증권사 계좌, 가상 계좌, 보유 주식, 거래 내역
 - `TRAD`: 주문 요청과 처리 결과 이력
 - `CUST`: 고객, 등록 증권사, 정기 작업 구독
@@ -69,7 +69,7 @@
 | `error_message`       | `VARCHAR(2000)` |    N | 예외 메시지         |
 | `stack_trace`         | `CLOB`          |    Y | 스택 트레이스       |
 
-## `EMAL.email_delivery_history`
+## `NOTI.email_delivery_history`
 
 이메일 발송 준비와 최종 결과를 저장한다.
 

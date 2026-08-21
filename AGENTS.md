@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-TOMAS is a Java 21 modular monolith built with Spring Boot 4.1 and Spring Modulith. Application modules live under `src/main/java/kr/ai/tomas/`: `trading`, `analysis`, `exchange`, `reporting`, `email`, `eventlog`, `common`, and `infrastructure`. Each top-level package represents one application module, with boundaries declared in `package-info.java` using `@ApplicationModule`.
+TOMAS is a Java 21 modular monolith built with Spring Boot 4.1 and Spring Modulith. Application modules live under `src/main/java/kr/ai/tomas/`: `trading`, `analysis`, `exchange`, `reporting`, `notification`, `eventlog`, `common`, and `infrastructure`. Each top-level package represents one application module, with boundaries declared in `package-info.java` using `@ApplicationModule`.
 
 Keep module internals organized as `adapter.in → application.port.in → application.service → domain`; outbound dependencies follow `application.port.out ← adapter.out`. Tests mirror production packages under `src/test/java/kr/ai/tomas/`. Configuration, fonts, and images belong in `src/main/resources/`; architecture and convention documents belong in `docs/`.
 

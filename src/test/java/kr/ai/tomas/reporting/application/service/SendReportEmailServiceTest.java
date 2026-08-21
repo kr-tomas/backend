@@ -9,9 +9,9 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import kr.ai.tomas.email.application.command.SendEmailCommand;
-import kr.ai.tomas.email.application.port.in.SendEmailUseCase;
-import kr.ai.tomas.email.domain.EmailDeliveryResult;
+import kr.ai.tomas.notification.application.command.SendEmailCommand;
+import kr.ai.tomas.notification.application.port.in.SendEmailUseCase;
+import kr.ai.tomas.notification.domain.email.EmailDeliveryResult;
 import kr.ai.tomas.reporting.application.command.FindReportPdfCommand;
 import kr.ai.tomas.reporting.application.command.SendReportEmailCommand;
 import kr.ai.tomas.reporting.application.port.in.FindReportPdfUseCase;
