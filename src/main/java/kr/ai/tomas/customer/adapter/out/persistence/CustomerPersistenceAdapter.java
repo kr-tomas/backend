@@ -18,22 +18,19 @@ import kr.ai.tomas.customer.application.port.out.CustomerPort;
 import kr.ai.tomas.customer.application.result.CustomerResult;
 import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
 import kr.ai.tomas.customer.domain.exception.CustomerException;
+import kr.ai.tomas.customer.domain.type.CustomerObjectIdCode;
 import kr.ai.tomas.customer.domain.type.ScheduledJobType;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Adapter(type = AdapterType.OUT)
 public class CustomerPersistenceAdapter implements CustomerPort {
-	private static final String SERVICE_CODE = "CUST";
-	private static final String CUSTOMER_CATEGORY_CODE = "CSTM";
-
 	private final ObjectIdGenerator objectIdGenerator;
 	private final CustomerJpaRepository customerRepository;
 
 	@Override
 	public ObjectId registerCustomer(final ManageCustomerCommand.RegisterCustomer command) {
-		final ObjectId customerId = objectIdGenerator.generate(
-			SERVICE_CODE, CUSTOMER_CATEGORY_CODE, TimestampMode.VISIBLE);
+		final ObjectId customerId = objectIdGenerator.generate(CustomerObjectIdCode.CUSTOMER, TimestampMode.VISIBLE);
 		customerRepository.save(CustomerEntity.builder()
 			.customerId(customerId)
 			.emailAddress(command.emailAddress())

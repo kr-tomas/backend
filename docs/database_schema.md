@@ -286,6 +286,7 @@ AI 에이전트 대화 세션을 저장한다.
 | `session_id` | `CHAR(36)`                 |    Y | 세션 FK                       |
 | `role`       | `VARCHAR(16)`              |    Y | `USER`, `ASSISTANT`           |
 | `content`    | `CLOB`                     |    Y | 메시지 본문                   |
+| `provider`   | `VARCHAR(16)`              |    N | 응답한 LLM: `CHATGPT`, `CLAUDE`, `GEMINI` |
 | `created_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성 시각                     |
 
 - 대화 이력 조회는 `session_id`, `created_at` 순으로 정렬한다.

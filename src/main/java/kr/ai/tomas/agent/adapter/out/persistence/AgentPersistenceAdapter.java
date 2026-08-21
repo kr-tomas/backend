@@ -12,6 +12,7 @@ import kr.ai.tomas.agent.application.command.ManageAgentCommand;
 import kr.ai.tomas.agent.application.port.out.AgentPort;
 import kr.ai.tomas.agent.application.result.AgentMessageResult;
 import kr.ai.tomas.agent.domain.exception.AgentException;
+import kr.ai.tomas.agent.domain.type.AgentObjectIdCode;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.persistence.ObjectId;
@@ -22,17 +23,13 @@ import lombok.RequiredArgsConstructor;
 @Adapter(type = AdapterType.OUT)
 @RequiredArgsConstructor
 public class AgentPersistenceAdapter implements AgentPort {
-	private static final String SERVICE_CODE = "AGNT";
-	private static final String SESSION_CATEGORY_CODE = "SESS";
-
 	private final ObjectIdGenerator objectIdGenerator;
 	private final AgentSessionJpaRepository sessionRepository;
 	private final AgentMessageJpaRepository messageRepository;
 
 	@Override
 	public ObjectId createSession() {
-		final ObjectId sessionId = objectIdGenerator.generate(
-			SERVICE_CODE, SESSION_CATEGORY_CODE, TimestampMode.VISIBLE);
+		final ObjectId sessionId = objectIdGenerator.generate(AgentObjectIdCode.SESSION, TimestampMode.VISIBLE);
 		sessionRepository.save(AgentSessionEntity.builder()
 			.sessionId(sessionId)
 			.build());
@@ -42,10 +39,13 @@ public class AgentPersistenceAdapter implements AgentPort {
 	@Override
 	public AgentMessageResult saveMessage(final ManageAgentCommand.SaveMessage command) {
 		requireSession(command.sessionId());
+		final ObjectId messageId = objectIdGenerator.generate(AgentObjectIdCode.MESSAGE, TimestampMode.VISIBLE);
 		final AgentMessageEntity saved = messageRepository.saveAndFlush(AgentMessageEntity.builder()
+			.messageId(messageId)
 			.sessionId(command.sessionId())
 			.role(command.role())
 			.content(command.content())
+			.provider(command.provider())
 			.build());
 		return toResult(saved);
 	}
@@ -62,6 +62,7 @@ public class AgentPersistenceAdapter implements AgentPort {
 		return AgentMessageResult.builder()
 			.role(entity.getRole())
 			.content(entity.getContent())
+			.provider(entity.getProvider())
 			.createdAt(entity.getCreatedAt())
 			.build();
 	}

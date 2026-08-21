@@ -8,7 +8,6 @@ import kr.ai.tomas.agent.application.command.ManageAgentCommand;
 import kr.ai.tomas.agent.application.port.in.FindAgentSessionUseCase;
 import kr.ai.tomas.agent.application.port.in.ManageAgentUseCase;
 import kr.ai.tomas.agent.application.port.out.AgentPort;
-import kr.ai.tomas.agent.application.port.out.LlmPort;
 import kr.ai.tomas.agent.application.result.AgentMessageResult;
 import kr.ai.tomas.agent.application.result.AgentSessionResult;
 import kr.ai.tomas.agent.domain.type.MessageRole;
@@ -22,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 public class AgentService implements ManageAgentUseCase, FindAgentSessionUseCase {
 	private final AgentPort agentPort;
-	private final LlmPort llmPort;
+	private final LlmProviderRegistry llmProviderRegistry;
 
 	@Override
 	public ObjectId startSession() {
@@ -38,11 +37,13 @@ public class AgentService implements ManageAgentUseCase, FindAgentSessionUseCase
 			.content(command.content())
 			.build());
 
-		final String reply = llmPort.generateReply(history, command.content());
+		final String reply = llmProviderRegistry.resolve(command.provider())
+			.generateReply(history, command.content());
 		return agentPort.saveMessage(ManageAgentCommand.SaveMessage.builder()
 			.sessionId(command.sessionId())
 			.role(MessageRole.ASSISTANT)
 			.content(reply)
+			.provider(command.provider())
 			.build());
 	}
 
