@@ -134,8 +134,8 @@ POST /api/v1/reporting/portfolio-reports
 # Reporting Hexagonal
 
 리포트 생성, PDF 저장·조회와 리포트 전달 오케스트레이션을 담당합니다.
-리포트 이메일 발송 시 reporting이 PDF를 조회한 후 email::api의
-SendEmailUseCase를 호출합니다. email 모듈은 reporting과 파일 저장 경로를
+리포트 이메일 발송 시 reporting이 PDF를 조회한 후 notification::api의
+SendEmailUseCase를 호출합니다. notification 모듈은 reporting과 파일 저장 경로를
 알지 않습니다.
 
 ## 리포트 이메일 발송 흐름

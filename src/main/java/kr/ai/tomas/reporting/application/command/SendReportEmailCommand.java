@@ -1,6 +1,6 @@
 package kr.ai.tomas.reporting.application.command;
 
-import kr.ai.tomas.email.domain.EmailAddress;
+import kr.ai.tomas.notification.domain.email.EmailAddress;
 import kr.ai.tomas.reporting.domain.ReportId;
 import lombok.Builder;
 

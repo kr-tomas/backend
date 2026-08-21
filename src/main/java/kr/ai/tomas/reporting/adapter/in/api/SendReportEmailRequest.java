@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-import kr.ai.tomas.email.domain.EmailAddress;
+import kr.ai.tomas.notification.domain.email.EmailAddress;
 import kr.ai.tomas.reporting.application.command.SendReportEmailCommand;
 
 /**

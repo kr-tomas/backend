@@ -21,7 +21,7 @@ IntelliJ IDEA의 HTTP Client로 현재 Controller에 노출된 모든 API를 실
 - `trading-market.http`: 시장 일정, 시세, 캔들, 체결, 호가, 가격 제한, 종목 정보
 - `trading-order.http`: 주문, 정정, 취소
 - `reporting.http`: Markdown, PDF, 포트폴리오·거시경제 리포트, 리포트 이메일
-- `email.http`: 일반 이메일 발송
+- `notification-email.http`: 알림(이메일 채널) 발송
 
 ## 실행 조건
 

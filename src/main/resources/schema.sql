@@ -89,9 +89,9 @@ CREATE INDEX IF NOT EXISTS EVLG.idx_trz_method_log_completed_at
 CREATE INDEX IF NOT EXISTS EVLG.idx_trz_method_log_status
     ON EVLG.trz_method_log (execution_status, completed_at);
 
-CREATE SCHEMA IF NOT EXISTS EMAL;
+CREATE SCHEMA IF NOT EXISTS NOTI;
 
-CREATE TABLE IF NOT EXISTS EMAL.email_delivery_history (
+CREATE TABLE IF NOT EXISTS NOTI.email_delivery_history (
     org_event_id CHAR(36) NOT NULL,
     tr_dt CHAR(8) NOT NULL,
     tr_tm CHAR(8) NOT NULL,
@@ -107,11 +107,11 @@ CREATE TABLE IF NOT EXISTS EMAL.email_delivery_history (
         CHECK (delivery_status IN ('PREPARING', 'SUCCESS', 'FAILED'))
 );
 
-CREATE INDEX IF NOT EXISTS EMAL.idx_email_delivery_history_status
-    ON EMAL.email_delivery_history (delivery_status, completed_at);
+CREATE INDEX IF NOT EXISTS NOTI.idx_email_delivery_history_status
+    ON NOTI.email_delivery_history (delivery_status, completed_at);
 
-CREATE INDEX IF NOT EXISTS EMAL.idx_email_delivery_history_domain
-    ON EMAL.email_delivery_history (email_domain);
+CREATE INDEX IF NOT EXISTS NOTI.idx_email_delivery_history_domain
+    ON NOTI.email_delivery_history (email_domain);
 
 CREATE SCHEMA IF NOT EXISTS TRAD;
 
