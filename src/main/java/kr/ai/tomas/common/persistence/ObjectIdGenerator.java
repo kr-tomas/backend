@@ -43,6 +43,25 @@ public class ObjectIdGenerator {
 	) {
 		validate(serviceCode, categoryCode);
 
+		return generateWithoutValidation(serviceCode, categoryCode, timestampMode);
+	}
+
+	/**
+	 * {@link ObjectIdCode}와 타임스탬프 노출 여부로 신규 {@link ObjectId}를 생성합니다.
+	 *
+	 * @param code 모듈별로 정의된 서비스 코드/카테고리 코드
+	 * @param timestampMode 타임스탬프를 그대로 노출할지 해시로 감출지 여부
+	 * @return 생성된 ObjectId
+	 */
+	public ObjectId generate(final ObjectIdCode code, final TimestampMode timestampMode) {
+		return generate(code.getServiceCode(), code.getCategoryCode(), timestampMode);
+	}
+
+	private ObjectId generateWithoutValidation(
+		final String serviceCode,
+		final String categoryCode,
+		final TimestampMode timestampMode
+	) {
 		final String timestamp = LocalDateTime.now(clock).format(TIMESTAMP_FORMATTER);
 
 		final String timePart = switch (timestampMode) {

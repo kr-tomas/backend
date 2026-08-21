@@ -316,3 +316,27 @@ CREATE TABLE IF NOT EXISTS CUST.customer_scheduled_job (
 
 CREATE INDEX IF NOT EXISTS CUST.idx_customer_scheduled_job_enabled
     ON CUST.customer_scheduled_job (job_type, enabled);
+
+CREATE SCHEMA IF NOT EXISTS AGNT;
+
+CREATE TABLE IF NOT EXISTS AGNT.agent_session (
+    session_id CHAR(36) PRIMARY KEY,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS AGNT.agent_message (
+    message_id CHAR(36) PRIMARY KEY,
+    session_id CHAR(36) NOT NULL,
+    role VARCHAR(16) NOT NULL,
+    content CLOB NOT NULL,
+    provider VARCHAR(16),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_agent_message_session
+        FOREIGN KEY (session_id) REFERENCES AGNT.agent_session (session_id),
+    CONSTRAINT ck_agent_message_role CHECK (role IN ('USER', 'ASSISTANT')),
+    CONSTRAINT ck_agent_message_provider CHECK (provider IS NULL OR provider IN ('CHATGPT', 'CLAUDE', 'GEMINI'))
+);
+
+CREATE INDEX IF NOT EXISTS AGNT.idx_agent_message_session_id
+    ON AGNT.agent_message (session_id);

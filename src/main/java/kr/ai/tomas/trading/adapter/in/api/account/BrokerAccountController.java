@@ -20,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/account")
 @Adapter(type = AdapterType.IN)
-public class AccountController {
+public class BrokerAccountController {
 	private final FindAccountsUseCase findAccountsUseCase;
 
 	/**

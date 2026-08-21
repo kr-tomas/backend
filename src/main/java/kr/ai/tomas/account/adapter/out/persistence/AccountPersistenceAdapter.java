@@ -19,6 +19,7 @@ import kr.ai.tomas.account.application.command.ManageAccountCommand;
 import kr.ai.tomas.account.application.port.out.AccountPort;
 import kr.ai.tomas.account.application.result.AccountResult;
 import kr.ai.tomas.account.domain.exception.AccountException;
+import kr.ai.tomas.account.domain.type.AccountObjectIdCode;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.persistence.ObjectId;
@@ -30,10 +31,6 @@ import lombok.RequiredArgsConstructor;
 @Adapter(type = AdapterType.OUT)
 @RequiredArgsConstructor
 public class AccountPersistenceAdapter implements AccountPort {
-	private static final String SERVICE_CODE = "ACCT";
-	private static final String BROKERAGE_ACCOUNT_CATEGORY_CODE = "ACNT";
-	private static final String VIRTUAL_ACCOUNT_CATEGORY_CODE = "VACT";
-
 	private final ObjectIdGenerator objectIdGenerator;
 	private final AccountJpaRepository accountRepository;
 	private final VirtualAccountJpaRepository virtualAccountRepository;
@@ -44,7 +41,7 @@ public class AccountPersistenceAdapter implements AccountPort {
 	@Override
 	public ObjectId registerBrokerage(final ManageAccountCommand.RegisterBrokerage command) {
 		final ObjectId accountId = objectIdGenerator.generate(
-			SERVICE_CODE, BROKERAGE_ACCOUNT_CATEGORY_CODE, TimestampMode.VISIBLE);
+			AccountObjectIdCode.BROKERAGE_ACCOUNT, TimestampMode.VISIBLE);
 		accountRepository.saveAndFlush(AccountEntity.builder()
 			.accountId(accountId)
 			.broker(command.broker())
@@ -59,7 +56,7 @@ public class AccountPersistenceAdapter implements AccountPort {
 	@Override
 	public ObjectId registerTossBrokerage(final ManageAccountCommand.RegisterTossBrokerage command) {
 		final ObjectId accountId = objectIdGenerator.generate(
-			SERVICE_CODE, BROKERAGE_ACCOUNT_CATEGORY_CODE, TimestampMode.VISIBLE);
+			AccountObjectIdCode.BROKERAGE_ACCOUNT, TimestampMode.VISIBLE);
 		accountRepository.saveAndFlush(AccountEntity.builder()
 			.accountId(accountId)
 			.broker("TOSS")
@@ -78,7 +75,7 @@ public class AccountPersistenceAdapter implements AccountPort {
 			.findById(command.brokerageAccountId().value())
 			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
 		final ObjectId accountId = objectIdGenerator.generate(
-			SERVICE_CODE, VIRTUAL_ACCOUNT_CATEGORY_CODE, TimestampMode.VISIBLE);
+			AccountObjectIdCode.VIRTUAL_ACCOUNT, TimestampMode.VISIBLE);
 		virtualAccountRepository.save(VirtualAccountEntity.builder()
 			.accountId(accountId)
 			.account(brokerageAccount)

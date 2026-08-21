@@ -38,6 +38,25 @@ reporting:
       cron: ${MACROECONOMIC_REPORT_CRON:0 0 8 * * *}
       zone: ${MACROECONOMIC_REPORT_ZONE:Asia/Seoul}
 
+agent:
+  llm:
+    timeout:
+      connect-millis: ${AGENT_LLM_CONNECT_TIMEOUT_MILLIS:3000}
+      read-millis: ${AGENT_LLM_READ_TIMEOUT_MILLIS:20000}
+    openai:
+      base-url: https://api.openai.com
+      api-key: ${OPENAI_API_KEY:}
+      model: ${OPENAI_MODEL:gpt-4o-mini}
+    claude:
+      base-url: https://api.anthropic.com
+      api-key: ${ANTHROPIC_API_KEY:}
+      model: ${ANTHROPIC_MODEL:claude-sonnet-4-5}
+      anthropic-version: 2023-06-01
+    gemini:
+      base-url: https://generativelanguage.googleapis.com
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-2.0-flash}
+
 broker:
   order:
     enabled: ${BROKER_ORDER_ENABLED:false}
