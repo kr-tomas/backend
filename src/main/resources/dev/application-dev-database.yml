@@ -2,6 +2,8 @@ logging:
   level:
     kr.ai.tomas.common.logging.MethodCallLoggingAspect: DEBUG
     kr.ai.tomas.eventlog.adapter.in.aop.EventCallLoggingAspect: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
 
 spring:
   datasource:
@@ -9,8 +11,6 @@ spring:
     driver-class-name: org.postgresql.Driver
     username: ${SPRING_DATASOURCE_USERNAME:sa}
     password: ${SPRING_DATASOURCE_PASSWORD:}
-  jpa:
-    show-sql: true
   sql:
     init:
       mode: always
