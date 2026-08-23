@@ -42,6 +42,7 @@
 - [decision] 자동매매 설정은 `trading.auto-trading.*`(`account-id`, `buy-ratio`, `provider`, `prompt-location`, `korea.{enabled,cron,zone}`, `united-states.{enabled,cron,zone}`)로 관리한다. 시장별 `enabled` 기본값은 false, 기본 cron은 월~금 5분 주기다. 매매 판단 프롬프트는 `prompt-location`이 가리키는 외부 파일을 매 호출마다 다시 읽어 무중단 교체가 가능하며, 기본값은 `classpath:prompts/trading-advice.md`다. — @claude, 2026-08-23
 - [decision] `account` 모듈의 `application.port.in`, `application.result`, `domain.type` 패키지에 `@NamedInterface("api")` package-info를 추가해 공개했다. `AccountResult`는 토스증권 계좌에만 존재하는 `accountSequence`를 함께 노출해, 다른 모듈이 계좌 식별자 하나로 증권사·계좌번호·계좌 일련번호를 해석할 수 있다. — @claude, 2026-08-23
 - [decision] `agent`·`analysis` 모듈의 `application.port.in`, `application.command`, `application.result`, `domain.type` 패키지에 `@NamedInterface("api")` package-info를 추가해 다른 모듈에 공개했다. `trading`이 이 두 모듈의 UseCase를 Out Adapter에서 호출한다. — @claude, 2026-08-22
+- [decision] 로컬 PostgreSQL 컨테이너는 루트 `run-postgresql.sh`로 실행하며 기본 컨테이너/볼륨은 `tomas-postgresql`/`tomas-postgresql-data`, 접속값은 `POSTGRES_*` 환경변수로 재정의한다. — @codex, 2026-08-23
 
 - [decision] `adapter.in`의 모든 진입 함수는 `@EventTracked`를 선언해 이벤트 로그를 남긴다. Controller·Scheduler는 `ORIGINAL`, 이벤트 리스너는 `NEXT`/`CURRENT`, Application Service는 `REQUIRED`를 사용한다. 이에 맞춰 `EventServiceCode`에 `ACCOUNT(ACCT)`, `AGENT(AGNT)`, `CUSTOMER(CUST)`를 추가하고 기존 `ORIGINAL` Service(리포트 생성, 주문 접수·정정·취소)를 `REQUIRED`로 변경했다. — @claude, 2026-08-23
 
