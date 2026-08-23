@@ -1,11 +1,34 @@
 services:
+  postgresql:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tomas
+      POSTGRES_USER: tomas
+      POSTGRES_PASSWORD: tomas
+    volumes:
+      - postgresql-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tomas -d tomas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   tomas:
     build: .
+    depends_on:
+      postgresql:
+        condition: service_healthy
     ports:
       - "${TOMAS_PORT:-8080}:8080"
     environment:
       SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresql:5432/tomas
+      SPRING_DATASOURCE_USERNAME: tomas
+      SPRING_DATASOURCE_PASSWORD: tomas
       BROKER_TOSS_CLIENT_ID: ${BROKER_TOSS_CLIENT_ID}
       BROKER_TOSS_CLIENT_SECRET: ${BROKER_TOSS_CLIENT_SECRET}
       MAIL_USERNAME: ${MAIL_USERNAME}
       MAIL_PASSWORD: ${MAIL_PASSWORD}
+
+volumes:
+  postgresql-data:

@@ -6,9 +6,6 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
-database:
-  encryption-key: ${DATABASE_ENCRYPTION_KEY:}
-
 notification:
   email:
     host: ${MAIL_HOST:localhost}

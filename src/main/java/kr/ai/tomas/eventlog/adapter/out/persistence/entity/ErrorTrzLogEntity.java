@@ -7,7 +7,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinColumns;
-import jakarta.persistence.Lob;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -47,14 +46,12 @@ public class ErrorTrzLogEntity {
 	@Column(name = "exception_type", nullable = false, length = 255)
 	private String exceptionType;
 
-	@Lob
 	@Convert(converter = EncryptedStringConverter.class)
-	@Column(name = "error_message")
+	@Column(name = "error_message", columnDefinition = "TEXT")
 	private String errorMessage;
 
-	@Lob
 	@Convert(converter = EncryptedStringConverter.class)
-	@Column(name = "stack_trace", nullable = false)
+	@Column(name = "stack_trace", nullable = false, columnDefinition = "TEXT")
 	private String stackTrace;
 
 	@Builder

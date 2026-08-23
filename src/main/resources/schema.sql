@@ -1,25 +1,25 @@
 CREATE SCHEMA IF NOT EXISTS EVLG;
 
 CREATE TABLE IF NOT EXISTS EVLG.org_event_log (
-    org_event_id CHAR(36) NOT NULL,
-    tr_dt CHAR(8) NOT NULL,
-    tr_tm CHAR(8) NOT NULL,
-    service_code CHAR(4) NOT NULL,
-    sequence_number CHAR(2) NOT NULL DEFAULT '00',
+    org_event_id VARCHAR(36) NOT NULL,
+    tr_dt VARCHAR(8) NOT NULL,
+    tr_tm VARCHAR(8) NOT NULL,
+    service_code VARCHAR(4) NOT NULL,
+    sequence_number VARCHAR(2) NOT NULL DEFAULT '00',
     CONSTRAINT pk_org_event_log PRIMARY KEY (org_event_id, tr_dt, tr_tm),
     CONSTRAINT ck_org_event_log_original_sequence CHECK (sequence_number = '00')
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.trz_event_log (
-    org_event_id CHAR(36) NOT NULL,
-    org_tr_dt CHAR(8) NOT NULL,
-    org_tr_tm CHAR(8) NOT NULL,
-    trz_event_id CHAR(36) NOT NULL,
-    trz_tr_dt CHAR(8) NOT NULL,
-    trz_tr_tm CHAR(8) NOT NULL,
-    trz_service_code CHAR(4) NOT NULL,
-    sequence_number CHAR(2) NOT NULL,
-    handler_service_code CHAR(4) NOT NULL,
+    org_event_id VARCHAR(36) NOT NULL,
+    org_tr_dt VARCHAR(8) NOT NULL,
+    org_tr_tm VARCHAR(8) NOT NULL,
+    trz_event_id VARCHAR(36) NOT NULL,
+    trz_tr_dt VARCHAR(8) NOT NULL,
+    trz_tr_tm VARCHAR(8) NOT NULL,
+    trz_service_code VARCHAR(4) NOT NULL,
+    sequence_number VARCHAR(2) NOT NULL,
+    handler_service_code VARCHAR(4) NOT NULL,
     event_name VARCHAR(150) NOT NULL,
     started_at TIMESTAMP WITH TIME ZONE NOT NULL,
     CONSTRAINT pk_trz_event_log PRIMARY KEY
@@ -31,15 +31,15 @@ CREATE TABLE IF NOT EXISTS EVLG.trz_event_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.trz_method_log (
-    trz_event_id CHAR(36) NOT NULL,
-    trz_tr_dt CHAR(8) NOT NULL,
-    trz_tr_tm CHAR(8) NOT NULL,
-    sequence_number CHAR(2) NOT NULL,
-    method_sequence_number CHAR(2) NOT NULL,
-    service_code CHAR(4) NOT NULL,
+    trz_event_id VARCHAR(36) NOT NULL,
+    trz_tr_dt VARCHAR(8) NOT NULL,
+    trz_tr_tm VARCHAR(8) NOT NULL,
+    sequence_number VARCHAR(2) NOT NULL,
+    method_sequence_number VARCHAR(2) NOT NULL,
+    service_code VARCHAR(4) NOT NULL,
     method_signature VARCHAR(500) NOT NULL,
-    span_id CHAR(32) NOT NULL,
-    parent_span_id CHAR(32),
+    span_id VARCHAR(32) NOT NULL,
+    parent_span_id VARCHAR(32),
     retry_attempt INTEGER NOT NULL DEFAULT 0,
     execution_status VARCHAR(10) NOT NULL,
     started_at TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -58,15 +58,15 @@ CREATE TABLE IF NOT EXISTS EVLG.trz_method_log (
 );
 
 CREATE TABLE IF NOT EXISTS EVLG.error_trz_log (
-    trz_event_id CHAR(36) NOT NULL,
-    trz_tr_dt CHAR(8) NOT NULL,
-    trz_tr_tm CHAR(8) NOT NULL,
-    sequence_number CHAR(2) NOT NULL,
-    method_sequence_number CHAR(2) NOT NULL,
-    error_code CHAR(9) NOT NULL,
+    trz_event_id VARCHAR(36) NOT NULL,
+    trz_tr_dt VARCHAR(8) NOT NULL,
+    trz_tr_tm VARCHAR(8) NOT NULL,
+    sequence_number VARCHAR(2) NOT NULL,
+    method_sequence_number VARCHAR(2) NOT NULL,
+    error_code VARCHAR(9) NOT NULL,
     exception_type VARCHAR(255) NOT NULL,
-    error_message CLOB,
-    stack_trace CLOB NOT NULL,
+    error_message TEXT,
+    stack_trace TEXT NOT NULL,
     CONSTRAINT pk_error_trz_log PRIMARY KEY
         (trz_event_id, trz_tr_dt, trz_tr_tm, sequence_number, method_sequence_number),
     CONSTRAINT uq_error_trz_log_transaction
@@ -77,26 +77,26 @@ CREATE TABLE IF NOT EXISTS EVLG.error_trz_log (
             (trz_event_id, trz_tr_dt, trz_tr_tm, sequence_number, method_sequence_number)
 );
 
-CREATE INDEX IF NOT EXISTS EVLG.idx_trz_event_log_org_event_id
+CREATE INDEX IF NOT EXISTS idx_trz_event_log_org_event_id
     ON EVLG.trz_event_log (org_event_id);
 
-CREATE INDEX IF NOT EXISTS EVLG.idx_trz_event_log_sequence
+CREATE INDEX IF NOT EXISTS idx_trz_event_log_sequence
     ON EVLG.trz_event_log (org_event_id, sequence_number);
 
-CREATE INDEX IF NOT EXISTS EVLG.idx_trz_method_log_completed_at
+CREATE INDEX IF NOT EXISTS idx_trz_method_log_completed_at
     ON EVLG.trz_method_log (completed_at);
 
-CREATE INDEX IF NOT EXISTS EVLG.idx_trz_method_log_status
+CREATE INDEX IF NOT EXISTS idx_trz_method_log_status
     ON EVLG.trz_method_log (execution_status, completed_at);
 
 CREATE SCHEMA IF NOT EXISTS NOTI;
 
 CREATE TABLE IF NOT EXISTS NOTI.email_delivery_history (
-    org_event_id CHAR(36) NOT NULL,
-    tr_dt CHAR(8) NOT NULL,
-    tr_tm CHAR(8) NOT NULL,
+    org_event_id VARCHAR(36) NOT NULL,
+    tr_dt VARCHAR(8) NOT NULL,
+    tr_tm VARCHAR(8) NOT NULL,
     delivery_status VARCHAR(10) NOT NULL,
-    error_code CHAR(9),
+    error_code VARCHAR(9),
     masked_local_part VARCHAR(512) NOT NULL,
     email_domain VARCHAR(512) NOT NULL,
     completed_at TIMESTAMP WITH TIME ZONE,
@@ -107,10 +107,10 @@ CREATE TABLE IF NOT EXISTS NOTI.email_delivery_history (
         CHECK (delivery_status IN ('PREPARING', 'SUCCESS', 'FAILED'))
 );
 
-CREATE INDEX IF NOT EXISTS NOTI.idx_email_delivery_history_status
+CREATE INDEX IF NOT EXISTS idx_email_delivery_history_status
     ON NOTI.email_delivery_history (delivery_status, completed_at);
 
-CREATE INDEX IF NOT EXISTS NOTI.idx_email_delivery_history_domain
+CREATE INDEX IF NOT EXISTS idx_email_delivery_history_domain
     ON NOTI.email_delivery_history (email_domain);
 
 CREATE SCHEMA IF NOT EXISTS TRAD;
@@ -118,7 +118,7 @@ CREATE SCHEMA IF NOT EXISTS TRAD;
 CREATE SCHEMA IF NOT EXISTS ACCT;
 
 CREATE TABLE IF NOT EXISTS ACCT.account (
-    account_id CHAR(36) PRIMARY KEY,
+    account_id VARCHAR(36) PRIMARY KEY,
     broker VARCHAR(20) NOT NULL,
     account_number VARCHAR(512) NOT NULL,
     account_name VARCHAR(100) NOT NULL,
@@ -130,8 +130,8 @@ CREATE TABLE IF NOT EXISTS ACCT.account (
 );
 
 CREATE TABLE IF NOT EXISTS ACCT.virtual_account (
-    account_id CHAR(36) PRIMARY KEY,
-    brokerage_account_id CHAR(36) NOT NULL,
+    account_id VARCHAR(36) PRIMARY KEY,
+    brokerage_account_id VARCHAR(36) NOT NULL,
     account_number VARCHAR(20) NOT NULL,
     account_name VARCHAR(100) NOT NULL,
     registered_amount NUMERIC(20,4) NOT NULL,
@@ -144,7 +144,7 @@ CREATE TABLE IF NOT EXISTS ACCT.virtual_account (
 );
 
 CREATE TABLE IF NOT EXISTS ACCT.toss_brokerage_account (
-    account_id CHAR(36) PRIMARY KEY,
+    account_id VARCHAR(36) PRIMARY KEY,
     account_sequence INTEGER NOT NULL,
     CONSTRAINT fk_toss_brokerage_account
         FOREIGN KEY (account_id) REFERENCES ACCT.account (account_id),
@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS ACCT.toss_brokerage_account (
 
 -- account_id references either ACCT.account or ACCT.virtual_account; no FK since it spans two tables.
 CREATE TABLE IF NOT EXISTS ACCT.account_holding (
-    account_id CHAR(36) NOT NULL,
+    account_id VARCHAR(36) NOT NULL,
     market VARCHAR(10) NOT NULL,
     symbol VARCHAR(6) NOT NULL,
     quantity NUMERIC(20,4) NOT NULL,
@@ -167,8 +167,8 @@ CREATE TABLE IF NOT EXISTS ACCT.account_holding (
 
 -- account_id references either ACCT.account or ACCT.virtual_account; no FK since it spans two tables.
 CREATE TABLE IF NOT EXISTS ACCT.account_transaction (
-    transaction_id CHAR(36) PRIMARY KEY,
-    account_id CHAR(36) NOT NULL,
+    transaction_id VARCHAR(36) PRIMARY KEY,
+    account_id VARCHAR(36) NOT NULL,
     account_number VARCHAR(512) NOT NULL,
     broker_transaction_id VARCHAR(512),
     transaction_type VARCHAR(30) NOT NULL,
@@ -183,17 +183,17 @@ CREATE TABLE IF NOT EXISTS ACCT.account_transaction (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS ACCT.idx_virtual_account_brokerage
+CREATE INDEX IF NOT EXISTS idx_virtual_account_brokerage
     ON ACCT.virtual_account (brokerage_account_id);
 
-CREATE INDEX IF NOT EXISTS ACCT.idx_account_transaction_account_date
+CREATE INDEX IF NOT EXISTS idx_account_transaction_account_date
     ON ACCT.account_transaction (account_id, transacted_at);
 
 CREATE TABLE IF NOT EXISTS TRAD.order_history (
     client_order_id VARCHAR(36) PRIMARY KEY,
-    org_event_id CHAR(36) NOT NULL,
-    tr_dt CHAR(8) NOT NULL,
-    tr_tm CHAR(8) NOT NULL,
+    org_event_id VARCHAR(36) NOT NULL,
+    tr_dt VARCHAR(8) NOT NULL,
+    tr_tm VARCHAR(8) NOT NULL,
     broker VARCHAR(20) NOT NULL,
     account_number VARCHAR(512) NOT NULL,
     market VARCHAR(10) NOT NULL,
@@ -205,7 +205,7 @@ CREATE TABLE IF NOT EXISTS TRAD.order_history (
     currency VARCHAR(3) NOT NULL,
     status VARCHAR(10) NOT NULL,
     broker_order_id VARCHAR(100),
-    error_code CHAR(9),
+    error_code VARCHAR(9),
     completed_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -219,17 +219,17 @@ CREATE TABLE IF NOT EXISTS TRAD.order_history (
         UNIQUE (broker_order_id)
 );
 
-CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_status
+CREATE INDEX IF NOT EXISTS idx_order_history_status
     ON TRAD.order_history (status);
 
-CREATE INDEX IF NOT EXISTS TRAD.idx_order_history_org_event
+CREATE INDEX IF NOT EXISTS idx_order_history_org_event
     ON TRAD.order_history (org_event_id);
 
 CREATE TABLE IF NOT EXISTS TRAD.order_amendment_history (
     client_order_id VARCHAR(36) PRIMARY KEY,
-    org_event_id CHAR(36) NOT NULL,
-    tr_dt CHAR(8) NOT NULL,
-    tr_tm CHAR(8) NOT NULL,
+    org_event_id VARCHAR(36) NOT NULL,
+    tr_dt VARCHAR(8) NOT NULL,
+    tr_tm VARCHAR(8) NOT NULL,
     account_sequence INTEGER NOT NULL,
     original_broker_order_id VARCHAR(100) NOT NULL,
     amended_broker_order_id VARCHAR(100),
@@ -237,7 +237,7 @@ CREATE TABLE IF NOT EXISTS TRAD.order_amendment_history (
     quantity NUMERIC(20,4),
     price NUMERIC(20,4),
     status VARCHAR(10) NOT NULL,
-    error_code CHAR(9),
+    error_code VARCHAR(9),
     completed_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -251,20 +251,20 @@ CREATE TABLE IF NOT EXISTS TRAD.order_amendment_history (
         UNIQUE (original_broker_order_id)
 );
 
-CREATE INDEX IF NOT EXISTS TRAD.idx_order_amendment_org_event
+CREATE INDEX IF NOT EXISTS idx_order_amendment_org_event
     ON TRAD.order_amendment_history (org_event_id);
 
 CREATE TABLE IF NOT EXISTS TRAD.order_cancellation_history (
     client_order_id VARCHAR(36) PRIMARY KEY,
-    org_event_id CHAR(36) NOT NULL,
-    tr_dt CHAR(8) NOT NULL,
-    tr_tm CHAR(8) NOT NULL,
+    org_event_id VARCHAR(36) NOT NULL,
+    tr_dt VARCHAR(8) NOT NULL,
+    tr_tm VARCHAR(8) NOT NULL,
     account_sequence INTEGER NOT NULL,
     original_broker_order_id VARCHAR(100) NOT NULL,
     cancelled_broker_order_id VARCHAR(100),
     quantity NUMERIC(20,4),
     status VARCHAR(10) NOT NULL,
-    error_code CHAR(9),
+    error_code VARCHAR(9),
     completed_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -276,13 +276,13 @@ CREATE TABLE IF NOT EXISTS TRAD.order_cancellation_history (
         UNIQUE (original_broker_order_id)
 );
 
-CREATE INDEX IF NOT EXISTS TRAD.idx_order_cancellation_org_event
+CREATE INDEX IF NOT EXISTS idx_order_cancellation_org_event
     ON TRAD.order_cancellation_history (org_event_id);
 
 CREATE SCHEMA IF NOT EXISTS CUST;
 
 CREATE TABLE IF NOT EXISTS CUST.customer (
-    customer_id CHAR(36) PRIMARY KEY,
+    customer_id VARCHAR(36) PRIMARY KEY,
     email_address VARCHAR(1024) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -290,7 +290,7 @@ CREATE TABLE IF NOT EXISTS CUST.customer (
 );
 
 CREATE TABLE IF NOT EXISTS CUST.customer_broker (
-    customer_id CHAR(36) NOT NULL,
+    customer_id VARCHAR(36) NOT NULL,
     broker VARCHAR(20) NOT NULL,
     client_id VARCHAR(512) NOT NULL,
     client_secret VARCHAR(1024) NOT NULL,
@@ -302,7 +302,7 @@ CREATE TABLE IF NOT EXISTS CUST.customer_broker (
 );
 
 CREATE TABLE IF NOT EXISTS CUST.customer_scheduled_job (
-    customer_id CHAR(36) NOT NULL,
+    customer_id VARCHAR(36) NOT NULL,
     job_type VARCHAR(50) NOT NULL,
     enabled BOOLEAN NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -314,22 +314,22 @@ CREATE TABLE IF NOT EXISTS CUST.customer_scheduled_job (
         CHECK (job_type IN ('MACROECONOMIC_REPORT'))
 );
 
-CREATE INDEX IF NOT EXISTS CUST.idx_customer_scheduled_job_enabled
+CREATE INDEX IF NOT EXISTS idx_customer_scheduled_job_enabled
     ON CUST.customer_scheduled_job (job_type, enabled);
 
 CREATE SCHEMA IF NOT EXISTS AGNT;
 
 CREATE TABLE IF NOT EXISTS AGNT.agent_session (
-    session_id CHAR(36) PRIMARY KEY,
+    session_id VARCHAR(36) PRIMARY KEY,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS AGNT.agent_message (
-    message_id CHAR(36) PRIMARY KEY,
-    session_id CHAR(36) NOT NULL,
+    message_id VARCHAR(36) PRIMARY KEY,
+    session_id VARCHAR(36) NOT NULL,
     role VARCHAR(16) NOT NULL,
-    content CLOB NOT NULL,
+    content TEXT NOT NULL,
     provider VARCHAR(16),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT fk_agent_message_session
@@ -338,5 +338,5 @@ CREATE TABLE IF NOT EXISTS AGNT.agent_message (
     CONSTRAINT ck_agent_message_provider CHECK (provider IS NULL OR provider IN ('CHATGPT', 'CLAUDE', 'GEMINI'))
 );
 
-CREATE INDEX IF NOT EXISTS AGNT.idx_agent_message_session_id
+CREATE INDEX IF NOT EXISTS idx_agent_message_session_id
     ON AGNT.agent_message (session_id);

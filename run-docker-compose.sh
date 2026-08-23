@@ -9,10 +9,16 @@ REQUIRED_VARIABLES=(
 )
 
 for variable in "${REQUIRED_VARIABLES[@]}"; do
-	if [ -z "${!variable:-}" ]; then
-		echo "필수 환경변수가 비어 있습니다: $variable" >&2
-		exit 1
-	fi
+	while [ -z "${!variable:-}" ]; do
+		if [[ "$variable" == *PASSWORD || "$variable" == *SECRET ]]; then
+			read -r -s -p "$variable: " value
+			echo
+		else
+			read -r -p "$variable: " value
+		fi
+		printf -v "$variable" '%s' "$value"
+	done
+	export "$variable"
 done
 
 if ! command -v docker >/dev/null 2>&1; then
