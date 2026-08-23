@@ -2,6 +2,7 @@ package kr.ai.tomas.customer.adapter.in.shell;
 
 import org.springframework.shell.core.command.annotation.Command;
 import org.springframework.shell.core.command.annotation.Option;
+import org.springframework.shell.core.command.CommandContext;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
@@ -34,8 +35,9 @@ public class CustomerShell {
 		@Option(longName = "customer-id", required = true) final String customerId,
 		@Option(longName = "broker", required = true) final String brokerCode,
 		@Option(longName = "client-id", required = true) final String clientId,
-		@Option(longName = "client-secret", required = true) final String clientSecret
-	) {
+		final CommandContext commandContext
+	) throws Exception {
+		final String clientSecret = new String(commandContext.inputReader().readPassword("Client secret: "));
 		manageCustomerUseCase.registerBroker(ManageCustomerCommand.RegisterBroker.builder()
 			.customerId(ObjectId.of(customerId))
 			.brokerCode(brokerCode)
