@@ -1,0 +1,6 @@
+spring:
+  config:
+    import:
+      - classpath:prod/application-prod-database.yml
+      - classpath:prod/application-prod-mail.yml
+      - classpath:prod/application-prod-toss.yml

@@ -33,7 +33,7 @@ public class PlaceStockOrderService implements PlaceStockOrderUseCase {
 	private final ClientOrderIdGenerator clientOrderIdGenerator;
 
 	@Override
-	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.REQUIRED)
 	public StockOrderResult placeOrder(final PlaceStockOrderCommand command) {
 		final EventTrace trace = eventTraceContext.current();
 		final ClientOrderId clientOrderId = clientOrderIdGenerator.generate(command.broker());

@@ -1,0 +1,19 @@
+logging:
+  level:
+    kr.ai.tomas.common.logging.MethodCallLoggingAspect: DEBUG
+    kr.ai.tomas.eventlog.adapter.in.aop.EventCallLoggingAspect: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/tomas}
+    driver-class-name: org.postgresql.Driver
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  sql:
+    init:
+      mode: always
+
+database:
+  encryption-key: ${DATABASE_ENCRYPTION_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}

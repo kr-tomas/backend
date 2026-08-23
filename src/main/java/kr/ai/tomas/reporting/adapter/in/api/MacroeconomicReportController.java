@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RestController;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.reporting.application.port.in.CreateMacroeconomicReportUseCase;
 import kr.ai.tomas.reporting.application.result.MacroeconomicReportRequestResult;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +31,7 @@ public class MacroeconomicReportController {
 	 * @return 비동기 리포트 생성 접수 정보
 	 */
 	@PostMapping
+	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<MacroeconomicReportResponse> createMacroeconomicReport() {
 		final MacroeconomicReportRequestResult result = createMacroeconomicReportUseCase.createMacroeconomicReport();
 		return ResponseEntity.status(ACCEPTED).body(MacroeconomicReportResponse.from(result));

@@ -70,7 +70,9 @@ class DatabaseEncryptionTest {
 	@Test
 	void 지원하지_않거나_변조된_암호문은_복호화하지_않는다() {
 		final String encrypted = DatabaseEncryption.encrypt("secret");
-		final String tampered = encrypted.substring(0, encrypted.length() - 1) + "A";
+		final char lastCharacter = encrypted.charAt(encrypted.length() - 1);
+		final String tampered = encrypted.substring(0, encrypted.length() - 1)
+			+ (lastCharacter == 'A' ? 'B' : 'A');
 
 		assertThatThrownBy(() -> DatabaseEncryption.decrypt("plain-text"))
 			.isInstanceOf(IllegalStateException.class)

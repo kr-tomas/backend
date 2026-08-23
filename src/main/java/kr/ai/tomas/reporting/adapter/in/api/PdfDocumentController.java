@@ -13,6 +13,9 @@ import jakarta.validation.Valid;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.reporting.application.port.in.ConvertMarkdownToPdfUseCase;
 import kr.ai.tomas.reporting.application.result.PdfDocumentResult;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +35,7 @@ public class PdfDocumentController {
 	 * @return 생성된 PDF 문서 정보
 	 */
 	@PostMapping
+	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<PdfDocumentResponse> convertMarkdownToPdf(
 		@Valid @RequestBody final ConvertMarkdownToPdfRequest request
 	) {

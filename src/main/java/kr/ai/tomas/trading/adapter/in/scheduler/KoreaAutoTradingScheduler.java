@@ -1,0 +1,35 @@
+package kr.ai.tomas.trading.adapter.in.scheduler;
+
+import org.springframework.scheduling.annotation.Scheduled;
+
+import kr.ai.tomas.common.annotation.Adapter;
+import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
+import kr.ai.tomas.trading.adapter.in.scheduler.config.AutoTradingProperties;
+import kr.ai.tomas.trading.application.port.in.ExecuteAutoTradingUseCase;
+import kr.ai.tomas.trading.application.port.in.FindMarketScheduleUseCase;
+import kr.ai.tomas.trading.domain.type.Market;
+
+/** 한국장 보유 종목 자동매매를 실행하는 스케줄러입니다. */
+@Adapter(type = AdapterType.IN)
+public class KoreaAutoTradingScheduler extends AutoTradingScheduler {
+	public KoreaAutoTradingScheduler(
+		final ExecuteAutoTradingUseCase executeAutoTradingUseCase,
+		final FindMarketScheduleUseCase findMarketScheduleUseCase,
+		final AutoTradingProperties properties
+	) {
+		super(executeAutoTradingUseCase, findMarketScheduleUseCase, properties);
+	}
+
+	/** 한국장 실행 주기마다 한국 시장 보유 종목의 자동매매를 실행합니다. */
+	@Scheduled(
+		cron = "${trading.auto-trading.korea.cron}",
+		zone = "${trading.auto-trading.korea.zone}"
+	)
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
+	public void executeAutoTrading() {
+		executeAutoTrading(Market.KR, properties().korea());
+	}
+}

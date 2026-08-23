@@ -41,7 +41,8 @@ public enum TradingErrorCode implements GlobalErrorCode {
 	ORDER_AMENDMENT_NOT_ALLOWED("BROK00032", "정정할 수 없는 주문입니다."),
 	DUPLICATE_ORDER_AMENDMENT("BROK00033", "이미 접수된 주문 정정 요청입니다."),
 	ORDER_CANCELLATION_NOT_ALLOWED("BROK00034", "취소할 수 없는 주문입니다."),
-	DUPLICATE_ORDER_CANCELLATION("BROK00035", "이미 접수된 주문 취소 요청입니다.");
+	DUPLICATE_ORDER_CANCELLATION("BROK00035", "이미 접수된 주문 취소 요청입니다."),
+	TRADING_PROMPT_UNREADABLE("BROK00036", "매매 판단 프롬프트 파일을 읽을 수 없습니다.");
 
 	private final String code;
 	private final String message;

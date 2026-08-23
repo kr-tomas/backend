@@ -26,7 +26,7 @@ public class CreatePortfolioReportService implements CreatePortfolioReportUseCas
 
 	/** 포트폴리오 데이터 조회 이벤트를 발행하고 PDF 생성 결과를 반환합니다. */
 	@Override
-	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.ORIGINAL)
+	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.REQUIRED)
 	public PortfolioReportRequestResult createPortfolioReport(final String brokerCode, final int accountSequence) {
 		final Instant requestedAt = Instant.now(clock);
 		final EventTrace trace = eventTraceContext.current();

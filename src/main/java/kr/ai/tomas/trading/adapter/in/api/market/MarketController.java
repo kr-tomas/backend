@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.trading.application.command.FindMarketScheduleCommand;
 import kr.ai.tomas.trading.application.port.in.FindMarketScheduleUseCase;
 import kr.ai.tomas.trading.application.result.MarketScheduleResult;
@@ -35,6 +38,7 @@ public class MarketController {
 	 * @return 시장별 운영 정보 목록
 	 */
 	@GetMapping
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<MarketSchedulesResponse> findMarketSchedules(
 		@RequestParam(required = false)
 		@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) final LocalDate date
@@ -51,6 +55,7 @@ public class MarketController {
 	 * @return 시장 운영 정보
 	 */
 	@GetMapping("/{marketCode}")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<MarketScheduleResponse> findMarketSchedule(
 		@PathVariable final String marketCode,
 		@RequestParam(required = false)

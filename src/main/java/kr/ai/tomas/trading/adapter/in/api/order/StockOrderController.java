@@ -14,10 +14,13 @@ import org.springframework.web.bind.annotation.RestController;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.trading.application.port.in.AmendStockOrderUseCase;
 import kr.ai.tomas.trading.application.port.in.CancelStockOrderUseCase;
-import kr.ai.tomas.trading.application.port.in.PlaceStockOrderUseCase;
 import kr.ai.tomas.trading.application.port.in.FindStockOrderUseCase;
+import kr.ai.tomas.trading.application.port.in.PlaceStockOrderUseCase;
 import lombok.RequiredArgsConstructor;
 
 @NonProductionProfile
@@ -32,6 +35,7 @@ public class StockOrderController {
 	private final FindStockOrderUseCase findStockOrderUseCase;
 
 	@GetMapping
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<StockOrderQueryResponse.Orders> findOrders(
 		@ModelAttribute final FindStockOrdersRequest request
 	) {
@@ -40,6 +44,7 @@ public class StockOrderController {
 	}
 
 	@GetMapping("/{orderId}")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<StockOrderQueryResponse.Order> findOrder(
 		@PathVariable final String orderId,
 		@ModelAttribute final FindStockOrderRequest request
@@ -49,12 +54,14 @@ public class StockOrderController {
 	}
 
 	@PostMapping
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<PlaceStockOrderResponse> placeOrder(@RequestBody final PlaceStockOrderRequest request) {
 		return ResponseEntity.status(ACCEPTED)
 			.body(PlaceStockOrderResponse.from(placeStockOrderUseCase.placeOrder(request.toCommand())));
 	}
 
 	@PostMapping("/{orderId}/amendments")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<AmendStockOrderResponse> amendOrder(
 		@PathVariable final String orderId,
 		@RequestBody final AmendStockOrderRequest request
@@ -64,6 +71,7 @@ public class StockOrderController {
 	}
 
 	@PostMapping("/{orderId}/cancellations")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<CancelStockOrderResponse> cancelOrder(
 		@PathVariable final String orderId,
 		@RequestBody final CancelStockOrderRequest request

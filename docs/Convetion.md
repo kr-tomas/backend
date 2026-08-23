@@ -489,7 +489,7 @@ Repository는 DB 접근만 담당한다.
 
 Java 코드에서는 UUID 타입을 유지하고, 데이터베이스에는 하이픈을 제거한 소문자 32자리 문자열로 저장한다.
 
-- UUID 컬럼은 CHAR(32)를 사용한다.
+- UUID 컬럼은 VARCHAR(32)를 사용한다.
 - JPA 엔티티는 UuidWithoutHyphenConverter를 사용하여 UUID와 DB 문자열을 변환한다.
 - 애플리케이션과 도메인 계층에 DB 저장 형식 변환 로직을 두지 않는다.
 - 직접 SQL로 UUID 컬럼을 조회할 때에는 하이픈 없는 32자리 값을 사용한다.

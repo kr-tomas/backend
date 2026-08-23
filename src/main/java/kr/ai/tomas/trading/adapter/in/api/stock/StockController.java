@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.trading.application.command.StockCommand;
 import kr.ai.tomas.trading.application.port.in.FindStockUseCase;
 import kr.ai.tomas.trading.domain.Symbol;
@@ -29,12 +32,14 @@ public class StockController {
 	private final FindStockUseCase findStockUseCase;
 
 	@GetMapping
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<StockResponse.Stocks> findStocks(@RequestParam final List<String> symbols) {
 		final StockCommand.Stocks command = new StockCommand.Stocks(symbols.stream().map(Symbol::new).toList());
 		return ResponseEntity.ok(StockResponse.Stocks.from(findStockUseCase.findStocks(command)));
 	}
 
 	@GetMapping("/all")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<StockResponse.AllStocks> findAllStocks(
 		@RequestParam final StockMarket market,
 		@RequestParam(defaultValue = "ACTIVE") final StockStatus status,
@@ -46,6 +51,7 @@ public class StockController {
 	}
 
 	@GetMapping("/{symbol}/warnings")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<StockResponse.Warnings> findWarnings(@PathVariable final String symbol) {
 		final StockCommand.Warnings command = new StockCommand.Warnings(new Symbol(symbol));
 		return ResponseEntity.ok(StockResponse.Warnings.from(findStockUseCase.findWarnings(command)));

@@ -1,3 +1,4 @@
+# Application
 spring:
   application:
     name: tomas
@@ -6,9 +7,18 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
-database:
-  encryption-key: ${DATABASE_ENCRYPTION_KEY:}
+# External APIs
+new-york-fed:
+  base-url: https://markets.newyorkfed.org
+  path:
+    latest-reference-rates: /api/rates/all/latest.json
 
+exchange:
+  naver:
+    base-url: https://search.naver.com
+    path: /p/csearch/content/qapirender.nhn
+
+# Default Credentials
 notification:
   email:
     host: ${MAIL_HOST:localhost}
@@ -23,22 +33,14 @@ notification:
     read-timeout-millis: ${MAIL_SMTP_READ_TIMEOUT_MILLIS:5000}
     write-timeout-millis: ${MAIL_SMTP_WRITE_TIMEOUT_MILLIS:5000}
 
-new-york-fed:
-  base-url: https://markets.newyorkfed.org
-  path:
-    latest-reference-rates: /api/rates/all/latest.json
-
-exchange:
-  naver:
-    base-url: https://search.naver.com
-    path: /p/csearch/content/qapirender.nhn
-
+# Reporting
 reporting:
   macroeconomic:
     schedule:
       cron: ${MACROECONOMIC_REPORT_CRON:0 0 8 * * *}
       zone: ${MACROECONOMIC_REPORT_ZONE:Asia/Seoul}
 
+# AI Agent
 agent:
   llm:
     timeout:
@@ -58,6 +60,23 @@ agent:
       api-key: ${GEMINI_API_KEY:}
       model: ${GEMINI_MODEL:gemini-2.0-flash}
 
+# Trading
+trading:
+  auto-trading:
+    account-id: ${AUTO_TRADING_ACCOUNT_ID:}
+    buy-ratio: ${AUTO_TRADING_BUY_RATIO:0.1}
+    provider: ${AUTO_TRADING_LLM_PROVIDER:CHATGPT}
+    prompt-location: ${AUTO_TRADING_PROMPT_LOCATION:classpath:prompts/trading-advice.md}
+    korea:
+      enabled: ${AUTO_TRADING_KR_ENABLED:false}
+      cron: ${AUTO_TRADING_KR_CRON:0 */5 * * * MON-FRI}
+      zone: ${AUTO_TRADING_KR_ZONE:Asia/Seoul}
+    united-states:
+      enabled: ${AUTO_TRADING_US_ENABLED:false}
+      cron: ${AUTO_TRADING_US_CRON:0 */5 * * * MON-FRI}
+      zone: ${AUTO_TRADING_US_ZONE:America/New_York}
+
+# Broker
 broker:
   order:
     enabled: ${BROKER_ORDER_ENABLED:false}
@@ -67,8 +86,8 @@ broker:
     order-read-millis: ${BROKER_ORDER_READ_TIMEOUT_MILLIS:15000}
   toss:
     baseUrl: https://openapi.tossinvest.com
-    clientId:
-    clientSecret:
+    clientId: ${BROKER_TOSS_CLIENT_ID:}
+    clientSecret: ${BROKER_TOSS_CLIENT_SECRET:}
     path:
       auth: /oauth2/token
       accounts: /api/v1/accounts

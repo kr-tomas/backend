@@ -110,6 +110,8 @@ flowchart LR
 | `CURRENT` | 메서드 인자의 추적 정보를 순번 증가 없이 그대로 사용 |
 | `REQUIRED` | 현재 스레드 컨텍스트를 사용하고, 없으면 새로운 추적 정보 생성 |
 
+모든 In Adapter(`adapter.in`)의 진입 함수는 `@EventTracked`를 선언해 이벤트 로그를 남긴다. Controller와 Scheduler는 요청이 시작되는 지점이므로 `ORIGINAL`, 이벤트 리스너는 전달받은 추적 정보를 잇는 `NEXT` 또는 `CURRENT`를 사용한다. Application Service는 In Adapter가 만든 추적 정보를 그대로 이어받도록 `REQUIRED`를 사용한다.
+
 예시는 다음과 같다.
 
 ```java
@@ -433,7 +435,7 @@ flowchart LR
 새 이벤트를 추가할 때 다음 항목을 확인한다.
 
 - [ ] 이벤트가 `TraceableEvent`를 구현하는가?
-- [ ] 최초 진입점에 `ORIGINAL` 전파 방식을 사용했는가?
+- [ ] In Adapter 진입 함수에 `@EventTracked`를 선언했는가? (Controller·Scheduler는 `ORIGINAL`)
 - [ ] 후속 이벤트에서 `NEXT`, 동일 단계 처리에서 `CURRENT`를 올바르게 선택했는가?
 - [ ] 장시간 작업은 재시도 한도에 맞는 비동기 발행 함수와 HTTP `202 Accepted`를 사용하는가?
 - [ ] 외부 API는 재시도 가능한 HTTP 상태만 지정했는가?

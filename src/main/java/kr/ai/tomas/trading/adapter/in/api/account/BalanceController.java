@@ -11,6 +11,9 @@ import jakarta.validation.Valid;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.trading.application.port.in.FindBalanceUseCase;
 import kr.ai.tomas.trading.application.result.BalanceResult;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +34,7 @@ public class BalanceController {
 	 * @return 브로커와 통화 및 매수 가능 금액
 	 */
 	@GetMapping("/balance")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<BalanceResponse> findBalance(@Valid @ModelAttribute final BalanceRequest request) {
 		BalanceResult result = findBalanceUseCase.findBalance(request.toCommand());
 		return ResponseEntity.ok(BalanceResponse.from(result));

@@ -143,6 +143,7 @@ public class AccountPersistenceAdapter implements AccountPort {
 			.broker(account.getBroker())
 			.accountNumber(account.getAccountNumber())
 			.accountName(account.getAccountName())
+			.accountSequence(findAccountSequence(account.getAccountId()))
 			.registeredAmount(account.getRegisteredAmount())
 			.currency(account.getCurrency())
 			.virtualAccounts(account.getVirtualAccounts().stream()
@@ -164,11 +165,19 @@ public class AccountPersistenceAdapter implements AccountPort {
 			.broker(virtualAccount.getAccount().getBroker())
 			.accountNumber(virtualAccount.getAccountNumber())
 			.accountName(virtualAccount.getAccountName())
+			.accountSequence(findAccountSequence(virtualAccount.getAccount().getAccountId()))
 			.registeredAmount(virtualAccount.getRegisteredAmount())
 			.currency(virtualAccount.getCurrency())
 			.virtualAccounts(List.of())
 			.holdings(toHoldings(virtualAccount.getAccountId()))
 			.build();
+	}
+
+	/** 토스증권 계좌 일련번호를 조회하고, 토스증권 계좌가 아니면 null을 반환합니다. */
+	private Integer findAccountSequence(final String accountId) {
+		return tossAccountRepository.findById(accountId)
+			.map(TossBrokerageAccountEntity::getAccountSequence)
+			.orElse(null);
 	}
 
 	private List<AccountResult.Holding> toHoldings(final String accountId) {

@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
 import kr.ai.tomas.customer.application.port.in.FindCustomerUseCase;
@@ -35,6 +38,7 @@ public class CustomerController {
 	 * @return 고객 조회 API 응답
 	 */
 	@GetMapping("/{customerId}")
+	@EventTracked(serviceCode = EventServiceCode.CUSTOMER, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<CustomerResponse> findCustomer(@PathVariable final String customerId) {
 		return ResponseEntity.ok(CustomerResponse.from(
 			findCustomerUseCase.findCustomer(ObjectId.of(customerId))));
@@ -48,6 +52,7 @@ public class CustomerController {
 	 * @return 응답 본문 없는 성공 응답
 	 */
 	@PutMapping("/{customerId}/brokers")
+	@EventTracked(serviceCode = EventServiceCode.CUSTOMER, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<Void> registerBroker(
 		@PathVariable final String customerId,
 		@RequestBody final CustomerRequest.RegisterBroker request
@@ -70,6 +75,7 @@ public class CustomerController {
 	 * @return 응답 본문 없는 성공 응답
 	 */
 	@PatchMapping("/{customerId}/scheduled-jobs/{jobType}")
+	@EventTracked(serviceCode = EventServiceCode.CUSTOMER, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<Void> changeScheduledJobSubscription(
 		@PathVariable final String customerId,
 		@PathVariable final ScheduledJobType jobType,

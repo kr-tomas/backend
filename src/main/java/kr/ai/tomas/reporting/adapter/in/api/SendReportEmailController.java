@@ -14,6 +14,9 @@ import jakarta.validation.Valid;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.reporting.application.port.in.RequestReportEmailUseCase;
 import kr.ai.tomas.reporting.application.result.ReportEmailRequestResult;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +38,7 @@ public class SendReportEmailController {
 	 * @return 리포트 이메일 발송 접수 결과
 	 */
 	@PostMapping("/{reportId}/email")
+	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<SendReportEmailResponse> sendReportEmail(
 		@PathVariable final String reportId,
 		@Valid @RequestBody final SendReportEmailRequest request

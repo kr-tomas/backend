@@ -10,7 +10,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import kr.ai.tomas.agent.domain.type.LlmProvider;
 import kr.ai.tomas.agent.domain.type.MessageRole;
@@ -34,8 +33,7 @@ public class AgentMessageEntity {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "role", nullable = false, length = 16)
 	private MessageRole role;
-	@Lob
-	@Column(name = "content", nullable = false)
+	@Column(name = "content", nullable = false, columnDefinition = "TEXT")
 	private String content;
 	@Enumerated(EnumType.STRING)
 	@Column(name = "provider", length = 16)

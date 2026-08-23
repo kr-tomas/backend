@@ -42,5 +42,6 @@ out/
 ### Docs ##
 /docs/spring-modulith
 /reports
+.env*
 ### Plans ###
 /.plans
