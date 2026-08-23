@@ -17,7 +17,7 @@ class ShellCommandRegistrationTest {
 		"account find",
 		"agent start", "agent send", "agent find",
 		"analysis fear-greed", "analysis reference-rates",
-		"customer find", "customer broker-register", "customer llm-register",
+		"customer register", "customer find", "customer broker-register", "customer llm-register",
 		"customer auto-trading-llm", "customer scheduled-job",
 		"exchange rate",
 		"email send",
