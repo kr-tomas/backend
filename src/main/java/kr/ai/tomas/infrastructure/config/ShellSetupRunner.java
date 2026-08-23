@@ -35,9 +35,10 @@ public class ShellSetupRunner implements ApplicationRunner {
 		final ObjectId configuredCustomerId = customer.customerId();
 		final var llm = autoTrading.flatMap(setting -> findConfigurationUseCase.findLlmSetting(setting.provider()))
 			.filter(setting -> setting.customerId().equals(configuredCustomerId));
-		final boolean brokerRegistered = broker.filter(setting -> setting.customerId().equals(configuredCustomerId)).isPresent();
+		final boolean brokerRegistered = broker.filter(setting -> setting.customerId().equals(configuredCustomerId))
+			.isPresent();
 		printWelcome(customer.nickname(), brokerRegistered, llm.isPresent());
-		printCommands(brokerRegistered, llm.isPresent(), configuredCustomerId);
+		printCommands(brokerRegistered, llm.isPresent());
 	}
 
 	private CustomerResult registerCustomer() {
@@ -74,23 +75,18 @@ public class ShellSetupRunner implements ApplicationRunner {
 
 	private void printCommands(
 		final boolean broker,
-		final boolean llm,
-		final ObjectId customerId
+		final boolean llm
 	) {
 		if (broker && llm) {
 			return;
 		}
 		terminal.writer().println("\n등록 명령");
-		final String id = customerId.value();
 		if (!broker) {
-			terminal.writer().println("- 증권사 토큰: customer broker-register --customer-id " + id
-				+ " --broker TOSS --client-id <client-id>");
+			terminal.writer().println("- 증권사 토큰: customer broker-register");
 		}
 		if (!llm) {
-			terminal.writer().println("- LLM: customer llm-register --customer-id " + id
-				+ " --provider <CHATGPT|CLAUDE|GEMINI> --model <model>");
-			terminal.writer().println("- 자동매매 LLM: customer auto-trading-llm --customer-id " + id
-				+ " --provider <CHATGPT|CLAUDE|GEMINI>");
+			terminal.writer().println("- LLM: customer llm-register");
+			terminal.writer().println("- 자동매매 LLM: customer auto-trading-llm");
 		}
 		terminal.flush();
 	}

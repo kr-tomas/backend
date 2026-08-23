@@ -62,16 +62,12 @@ class ShellSetupRunnerTest {
 		verify(terminal.writer()).println("│ 1. EMAIL: 등록됨");
 		verify(terminal.writer()).println("│ 2. 증권사 토큰: 미등록");
 		verify(terminal.writer()).println("│ 3. LLM: 미등록");
-		verify(terminal.writer()).println(
-			"- 증권사 토큰: customer broker-register --customer-id " + CUSTOMER_ID.value()
-				+ " --broker TOSS --client-id <client-id>");
-		verify(terminal.writer()).println(
-			"- LLM: customer llm-register --customer-id " + CUSTOMER_ID.value()
-				+ " --provider <CHATGPT|CLAUDE|GEMINI> --model <model>");
+		verify(terminal.writer()).println("- 증권사 토큰: customer broker-register");
+		verify(terminal.writer()).println("- LLM: customer llm-register");
 	}
 
 	@Test
-	void 이메일만_등록되어_있으면_customerId가_포함된_명령을_안내한다() {
+	void 이메일만_등록되어_있으면_대화형_등록_명령을_안내한다() {
 		when(findConfigurationUseCase.findLatestCustomer()).thenReturn(Optional.of(customer()));
 		when(findConfigurationUseCase.findBrokerCredential("TOSS")).thenReturn(Optional.empty());
 		when(findConfigurationUseCase.findAutoTradingSetting()).thenReturn(Optional.empty());
@@ -80,10 +76,8 @@ class ShellSetupRunnerTest {
 
 		verifyNoInteractions(lineReader, manageCustomerUseCase);
 		verify(terminal.writer()).println("│ 1. EMAIL: 등록됨");
-		verify(terminal.writer()).println("- 증권사 토큰: customer broker-register --customer-id "
-			+ CUSTOMER_ID.value() + " --broker TOSS --client-id <client-id>");
-		verify(terminal.writer()).println("- 자동매매 LLM: customer auto-trading-llm --customer-id "
-			+ CUSTOMER_ID.value() + " --provider <CHATGPT|CLAUDE|GEMINI>");
+		verify(terminal.writer()).println("- 증권사 토큰: customer broker-register");
+		verify(terminal.writer()).println("- 자동매매 LLM: customer auto-trading-llm");
 	}
 
 	private BrokerCredentialResult broker() {

@@ -77,3 +77,4 @@
 - [gotcha] `waitForTasksToCompleteOnShutdown(true)` 실행기는 Spring이 컨텍스트 종료 이벤트가 아닌 Bean 파괴 단계에서 종료하므로 DataSource보다 늦게 닫힐 수 있다. eventLogTaskExecutor는 `ContextClosedEvent` 리스너에서 `shutdown()`을 호출해 큐를 먼저 비운다. 비동기 로그 저장 실패는 `AsyncUncaughtExceptionHandler`로 경고 한 줄만 남긴다. — @claude, 2026-08-23
 - [decision] 첫 Shell 기동 시 `CUST.customer`가 없으면 닉네임과 이메일을 필수 입력받아 기본 고객을 생성하고, 이후 기동에는 저장된 닉네임으로 설정 상태 환영 패널을 출력한다. 증권사/LLM 비밀 설정은 기존 Shell 명령으로 등록한다. — @codex, 2026-08-23
 - [decision] 고객의 증권사 인증정보 등록 후 `BrokerCredentialRegisteredEvent`를 동기 발행하며, Trading 리스너가 토스 계좌를 조회해 Account에 저장한다. `registerTossBrokerage`는 `(broker, account_number)` 기존 행을 반환해 재등록을 멱등 처리한다. — @codex, 2026-08-23
+- [decision] 모든 Spring Shell 명령은 명령어 실행 후 `ComponentFlow`로 값을 순차 입력받으며, enum·증권사·LLM 선택은 방향키와 Enter를 사용하는 단일 선택 UI로 제공한다. 미지원 증권사는 준비중으로 표시하고 선택을 비활성화한다. — @codex, 2026-08-23

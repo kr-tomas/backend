@@ -24,24 +24,28 @@ tomas ❯ help trading order-place
 
 ## 입력 규칙
 
-- 옵션은 `--option value` 형식으로 입력한다.
+- 명령어만 실행하면 필요한 값을 순서대로 입력하는 대화형 화면이 열린다.
+- 선택 항목은 방향키로 이동하고 `Enter`로 확정한다.
+- API key, client secret 같은 비밀값은 화면에 마스킹한다.
 - 종목과 이메일 목록은 쉼표로 구분한다.
 - 날짜는 `2026-08-23`, 일시는 `2026-08-23T21:00:00+09:00` 형식을 사용한다.
-- Enum 값은 `help <command>`에 표시된 대문자 값을 사용한다.
-- 증권사 `client-secret`은 명령줄 옵션으로 받지 않고 실행 중 숨김 입력으로 요청한다.
 
 ## 예시
 
 ```text
 tomas ❯ analysis fear-greed
-tomas ❯ exchange rate --base USD --quote KRW --amount 100
-tomas ❯ trading prices --symbols AAPL,MSFT
-tomas ❯ trading candles --symbol AAPL --interval 1d --count 30
-tomas ❯ trading holdings --account-sequence 1 --symbol AAPL
-tomas ❯ report portfolio --account-sequence 1
-tomas ❯ customer register --nickname 토마스 --email customer@example.com
-tomas ❯ customer broker-register --customer-id <id> --broker TOSS --client-id <id>
-Client secret:
+tomas ❯ exchange rate
+tomas ❯ trading prices
+tomas ❯ report portfolio
+tomas ❯ customer broker-register
+
+등록할 증권사
+> 토스증권 (필수)
+  키움증권 (준비중)
+  한국투자증권 (준비중)
 ```
+
+토스증권 인증정보가 이미 있으면 `토스증권 (등록됨)`으로 표시한다. 현재 실제 연동을 지원하지 않는
+키움증권과 한국투자증권은 선택할 수 없도록 `준비중`으로 표시한다.
 
 주문 명령은 기존 `broker.order.enabled` 안전장치를 그대로 적용한다.

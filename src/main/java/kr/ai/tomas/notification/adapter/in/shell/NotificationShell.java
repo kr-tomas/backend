@@ -7,11 +7,11 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.shell.core.command.annotation.Command;
-import org.springframework.shell.core.command.annotation.Option;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.shell.ShellInput;
 import kr.ai.tomas.common.shell.ShellOutput;
 import kr.ai.tomas.notification.application.command.SendEmailCommand;
 import kr.ai.tomas.notification.application.port.in.SendEmailUseCase;
@@ -25,21 +25,17 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class NotificationShell {
 	private final SendEmailUseCase sendEmailUseCase;
+	private final ShellInput shellInput;
 	private final ShellOutput shellOutput;
 
 	@Command(name = "email send", description = "이메일을 발송합니다.")
-	public String sendEmail(
-		@Option(longName = "recipients", required = true, description = "쉼표로 구분한 이메일 주소")
-		final String recipients,
-		@Option(longName = "subject", required = true) final String subject,
-		@Option(longName = "body", required = true) final String body,
-		@Option(longName = "attachments", description = "쉼표로 구분한 첨부파일 경로") final String attachments
-	) throws IOException {
+	public String sendEmail() throws IOException {
 		final EmailMessage message = EmailMessage.builder()
-			.recipients(split(recipients).stream().map(EmailAddress::new).toList())
-			.subject(subject)
-			.body(body)
-			.attachments(toAttachments(attachments))
+			.recipients(split(shellInput.required("수신자 이메일(쉼표 구분)")).stream()
+				.map(EmailAddress::new).toList())
+			.subject(shellInput.required("제목"))
+			.body(shellInput.required("본문"))
+			.attachments(toAttachments(shellInput.optional("첨부파일 경로(쉼표 구분, 선택)")))
 			.build();
 		return shellOutput.print(sendEmailUseCase.send(new SendEmailCommand(message)));
 	}
