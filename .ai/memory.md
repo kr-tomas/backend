@@ -45,7 +45,7 @@
 - [decision] 로컬 PostgreSQL 컨테이너는 루트 `run-postgresql.sh`로 실행하며 기본 컨테이너/볼륨은 `tomas-postgresql`/`tomas-postgresql-data`, 접속값은 `POSTGRES_*` 환경변수로 재정의한다. — @codex, 2026-08-23
 - [decision] Docker Compose dev 실행은 루트 `run-docker-compose.sh`를 사용한다. 미설정된 `BROKER_TOSS_CLIENT_ID`, `BROKER_TOSS_CLIENT_SECRET`, `MAIL_USERNAME`, `MAIL_PASSWORD`를 대화형으로 입력받고 PostgreSQL과 애플리케이션을 함께 실행한다. — @codex, 2026-08-23
 - [decision] 실행 환경은 local=H2 embedded, dev=Docker Compose PostgreSQL, prod=EC2와 AWS RDS PostgreSQL로 분리한다. datasource와 비밀 환경변수는 각 profile 설정에서 관리하며 prod는 datasource, DB 암호화 키, Toss, SMTP 값을 필수로 주입한다. H2와 PostgreSQL의 Hibernate 검증 호환을 위해 문자열 식별자는 `VARCHAR`, 장문은 `TEXT`로 정의한다. — @codex, 2026-08-23
-- [decision] `application.yml`에는 환경에 무관한 서비스·외부 API 기본값만 두고, datasource·SMTP·Toss 인증·DB 암호화 키는 `application-local|dev|prod.yml`에서 환경별로 관리한다. — @codex, 2026-08-23
+- [decision] `application.yml`에는 환경에 무관한 서비스·외부 API 기본값만 두고, 루트 `application-local|dev|prod.yml`은 각 환경 폴더의 `application-{profile}-{domain}.yml`을 import한다. datasource·SMTP·Toss 인증·DB 암호화 키는 `resources/local|dev|prod/`에서 환경·분류별로 관리한다. — @codex, 2026-08-23
 
 - [decision] `adapter.in`의 모든 진입 함수는 `@EventTracked`를 선언해 이벤트 로그를 남긴다. Controller·Scheduler는 `ORIGINAL`, 이벤트 리스너는 `NEXT`/`CURRENT`, Application Service는 `REQUIRED`를 사용한다. 이에 맞춰 `EventServiceCode`에 `ACCOUNT(ACCT)`, `AGENT(AGNT)`, `CUSTOMER(CUST)`를 추가하고 기존 `ORIGINAL` Service(리포트 생성, 주문 접수·정정·취소)를 `REQUIRED`로 변경했다. — @claude, 2026-08-23
 

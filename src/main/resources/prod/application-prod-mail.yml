@@ -1,0 +1,10 @@
+notification:
+  email:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    sender-address: ${MAIL_SENDER_ADDRESS}
+    sender-name: ${MAIL_SENDER_NAME}
+    auth: ${MAIL_SMTP_AUTH}
+    start-tls: ${MAIL_SMTP_START_TLS}

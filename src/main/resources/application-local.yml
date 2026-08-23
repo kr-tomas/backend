@@ -1,61 +1,7 @@
-# Logging
-logging:
-  level:
-    kr.ai.tomas.common.logging.MethodCallLoggingAspect: DEBUG
-    kr.ai.tomas.eventlog.adapter.in.aop.EventCallLoggingAspect: DEBUG
-
-# Persistence - Embedded H2
 spring:
-  datasource:
-    url: jdbc:h2:mem:tomas;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
-  sql:
-    init:
-      mode: always
-  h2:
-    console:
-      enabled: true
-      path: /h2
-
-# Notification - Local SMTP
-notification:
-  email:
-    host: ${MAIL_HOST:localhost}
-    port: ${MAIL_PORT:1025}
-    username: ${MAIL_USERNAME:}
-    password: ${MAIL_PASSWORD:}
-    sender-address: ${MAIL_SENDER_ADDRESS:noreply@tomas.local}
-    sender-name: ${MAIL_SENDER_NAME:TOMAS}
-    auth: ${MAIL_SMTP_AUTH:false}
-    start-tls: ${MAIL_SMTP_START_TLS:false}
-    connection-timeout-millis: ${MAIL_SMTP_CONNECTION_TIMEOUT_MILLIS:5000}
-    read-timeout-millis: ${MAIL_SMTP_READ_TIMEOUT_MILLIS:5000}
-    write-timeout-millis: ${MAIL_SMTP_WRITE_TIMEOUT_MILLIS:5000}
-
-# Trading - Local Scheduler
-trading:
-  auto-trading:
-    account-id: ${AUTO_TRADING_ACCOUNT_ID:}
-    buy-ratio: ${AUTO_TRADING_BUY_RATIO:0.1}
-    provider: ${AUTO_TRADING_LLM_PROVIDER:CHATGPT}
-    prompt-location: ${AUTO_TRADING_PROMPT_LOCATION:classpath:prompts/trading-advice.md}
-    korea:
-      enabled: ${AUTO_TRADING_KR_ENABLED:true}
-      cron: ${AUTO_TRADING_KR_CRON:0 */1 * * * *}
-      zone: ${AUTO_TRADING_KR_ZONE:Asia/Seoul}
-    united-states:
-      enabled: ${AUTO_TRADING_US_ENABLED:false}
-      cron: ${AUTO_TRADING_US_CRON:0 */5 * * * MON-FRI}
-      zone: ${AUTO_TRADING_US_ZONE:America/New_York}
-
-# Broker - Optional Local Credentials
-broker:
-  toss:
-    clientId: ${BROKER_TOSS_CLIENT_ID:}
-    clientSecret: ${BROKER_TOSS_CLIENT_SECRET:}
-
-# Database Encryption
-database:
-  encryption-key: ${DATABASE_ENCRYPTION_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+  config:
+    import:
+      - classpath:local/application-local-database.yml
+      - classpath:local/application-local-mail.yml
+      - classpath:local/application-local-toss.yml
+      - classpath:local/application-local-trading.yml
