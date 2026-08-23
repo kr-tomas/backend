@@ -1,6 +1,6 @@
 # 데이터베이스 테이블 명세
 
-`src/main/resources/schema.sql`을 기준으로 TOMAS가 직접 관리하는 테이블을 설명한다. Java의 UUID는 데이터베이스에 하이픈 없는 소문자 `VARVARCHAR(32)`로 저장한다. 계좌·고객 식별자는 `ObjectId`를 하이픈 포함 36자 `VARVARCHAR(36)`으로 저장한다.
+`src/main/resources/schema.sql`을 기준으로 TOMAS가 직접 관리하는 테이블을 설명한다. `ObjectId`와 업무 식별자는 하이픈 포함 36자 `VARCHAR(36)`으로 저장하고, 이벤트 로그의 span UUID만 하이픈 없는 32자 `VARCHAR(32)`로 저장한다.
 
 테이블 관계는 [데이터베이스 ERD](database_erd.md)를 참고한다.
 
@@ -10,7 +10,7 @@
 - `NOTI`: 알림 채널 발송 이력(현재 이메일)
 - `ACCT`: 실제 증권사 계좌, 가상 계좌, 보유 주식, 거래 내역
 - `TRAD`: 주문 요청과 처리 결과 이력
-- `CUST`: 고객, 등록 증권사, 정기 작업 구독
+- `CUST`: 고객, 등록 증권사, LLM 설정, 자동매매 설정, 정기 작업 구독
 - `AGNT`: AI 에이전트 대화 세션과 메시지
 
 ## `EVLG.org_event_log`
@@ -19,7 +19,7 @@
 
 | 컬럼              | 타입       | 필수 | 설명                           |
 |-------------------|------------|-----:|--------------------------------|
-| `org_event_id`    | `VARCHAR(32)` |    Y | 원거래 UUID                    |
+| `org_event_id`    | `VARCHAR(36)` |    Y | 원거래 ObjectId                |
 | `tr_dt`           | `VARCHAR(8)`  |    Y | 거래 일자 `yyyyMMdd`           |
 | `tr_tm`           | `VARCHAR(8)`  |    Y | 거래 시각                      |
 | `service_code`    | `VARCHAR(4)`  |    Y | 최초 요청을 소유한 서비스 코드 |
@@ -33,12 +33,12 @@
 
 | 컬럼                                     | 타입                       | 필수 | 설명                        |
 |------------------------------------------|----------------------------|-----:|-----------------------------|
-| `org_event_id`, `org_tr_dt`, `org_tr_tm` | `CHAR`                     |    Y | 원거래 식별자와 일시        |
-| `trz_event_id`, `trz_tr_dt`, `trz_tr_tm` | `CHAR`                     |    Y | 후속 거래 식별자와 일시     |
-| `trz_service_code`                       | `VARCHAR(4)`                  |    Y | 후속 이벤트 발행 서비스     |
-| `sequence_number`                        | `VARCHAR(2)`                  |    Y | 후속 이벤트 순번. `00` 불가 |
-| `handler_service_code`                   | `VARCHAR(4)`                  |    Y | 이벤트 처리 서비스          |
-| `event_name`                             | `VARVARCHAR(150)`             |    Y | 이벤트 클래스명             |
+| `org_event_id`, `org_tr_dt`, `org_tr_tm` | `VARCHAR(36)`, `VARCHAR(8)` |    Y | 원거래 식별자와 일시        |
+| `trz_event_id`, `trz_tr_dt`, `trz_tr_tm` | `VARCHAR(36)`, `VARCHAR(8)` |    Y | 후속 거래 식별자와 일시     |
+| `trz_service_code`                       | `VARCHAR(4)`                |    Y | 후속 이벤트 발행 서비스     |
+| `sequence_number`                        | `VARCHAR(2)`                |    Y | 후속 이벤트 순번. `00` 불가 |
+| `handler_service_code`                   | `VARCHAR(4)`                |    Y | 이벤트 처리 서비스          |
+| `event_name`                             | `VARCHAR(150)`              |    Y | 이벤트 클래스명             |
 | `started_at`                             | `TIMESTAMP WITH TIME ZONE` |    Y | 처리 시작 시각              |
 
 ## `EVLG.trz_method_log`
@@ -47,13 +47,13 @@
 
 | 컬럼                                                        | 타입                       |   필수 | 설명                       |
 |-------------------------------------------------------------|----------------------------|-------:|----------------------------|
-| `trz_event_id`, `trz_tr_dt`, `trz_tr_tm`, `sequence_number` | `CHAR`                     |      Y | 후속 거래 식별자           |
-| `method_sequence_number`                                    | `VARCHAR(2)`                  |      Y | 메서드 실행 순번 `01`~`99` |
-| `service_code`                                              | `VARCHAR(4)`                  |      Y | 실행 서비스 코드           |
-| `method_signature`                                          | `VARVARCHAR(500)`             |      Y | 실행 메서드 시그니처       |
-| `span_id`, `parent_span_id`                                 | `VARCHAR(32)`                 | 조건부 | 호출 추적 식별자           |
+| `trz_event_id`, `trz_tr_dt`, `trz_tr_tm`, `sequence_number` | `VARCHAR(36)`, `VARCHAR(8)`, `VARCHAR(2)` | Y | 후속 거래 식별자 |
+| `method_sequence_number`                                    | `VARCHAR(2)`              | Y | 메서드 실행 순번 `01`~`99` |
+| `service_code`                                              | `VARCHAR(4)`              | Y | 실행 서비스 코드           |
+| `method_signature`                                          | `VARCHAR(500)`             |      Y | 실행 메서드 시그니처       |
+| `span_id`, `parent_span_id`                                 | `VARCHAR(32)`             | 조건부 | 하이픈 없는 UUID 호출 추적 식별자 |
 | `retry_attempt`                                             | `INTEGER`                  |      Y | 재시도 횟수                |
-| `execution_status`                                          | `VARVARCHAR(10)`              |      Y | `SUCCESS`, `FAILED`        |
+| `execution_status`                                          | `VARCHAR(10)`              |      Y | `SUCCESS`, `FAILED`        |
 | `started_at`, `completed_at`                                | `TIMESTAMP WITH TIME ZONE` |      Y | 시작·완료 시각             |
 | `elapsed_ms`                                                | `BIGINT`                   |      Y | 실행 시간(ms)              |
 
@@ -63,11 +63,11 @@
 
 | 컬럼                  | 타입            | 필수 | 설명                |
 |-----------------------|-----------------|-----:|---------------------|
-| 거래·메서드 식별 컬럼 | `CHAR`          |    Y | `trz_method_log` FK |
-| `error_code`          | `VARCHAR(9)`       |    Y | 프로젝트 오류 코드  |
-| `exception_type`      | `VARVARCHAR(255)`  |    Y | 예외 클래스명       |
-| `error_message`       | `VARVARCHAR(2000)` |    N | 예외 메시지         |
-| `stack_trace`         | `TEXT`          |    Y | 스택 트레이스       |
+| 거래·메서드 식별 컬럼 | `VARCHAR`       |    Y | `trz_method_log` FK |
+| `error_code`          | `VARCHAR(9)`     |    Y | 프로젝트 오류 코드  |
+| `exception_type`      | `VARCHAR(255)`  |    Y | 예외 클래스명       |
+| `error_message`       | `TEXT`          |    N | 암호화된 예외 메시지 |
+| `stack_trace`         | `TEXT`          |    Y | 암호화된 스택 트레이스 |
 
 ## `NOTI.email_delivery_history`
 
@@ -75,11 +75,11 @@
 
 | 컬럼                             | 타입                       | 필수 | 설명                             | 암호화여부 |
 |----------------------------------|----------------------------|-----:|----------------------------------|-----------:|
-| `org_event_id`, `tr_dt`, `tr_tm` | `CHAR`                     |    Y | 원거래 식별자와 일시             |          N |
-| `delivery_status`                | `VARVARCHAR(10)`              |    Y | `PREPARING`, `SUCCESS`, `FAILED` |          N |
+| `org_event_id`, `tr_dt`, `tr_tm` | `VARCHAR(36)`, `VARCHAR(8)` | Y | 원거래 식별자와 일시             |          N |
+| `delivery_status`                | `VARCHAR(10)`              |    Y | `PREPARING`, `SUCCESS`, `FAILED` |          N |
 | `error_code`                     | `VARCHAR(9)`                  |    N | 발송 실패 코드                   |          N |
-| `customer_id`                    | `VARCHAR(36)`                 |    Y | 고객 FK                          |          N |
-| `email_address`                  | `VARVARCHAR(512)`             |    Y | 수신 이메일                      |          Y |
+| `masked_local_part`              | `VARCHAR(512)`             |    Y | 마스킹한 이메일 local-part       |          Y |
+| `email_domain`                   | `VARCHAR(512)`             |    Y | 이메일 도메인                    |          Y |
 | `completed_at`                   | `TIMESTAMP WITH TIME ZONE` |    N | 발송 완료 시각                   |          N |
 | `created_at`, `updated_at`       | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                   |          N |
 
@@ -90,11 +90,11 @@
 | 컬럼                       | 타입                       | 필수 | 설명                                           | 암호화여부 |
 |----------------------------|----------------------------|-----:|------------------------------------------------|-----------:|
 | `account_id`               | `VARCHAR(36)`                 |    Y | 시스템 계좌 ObjectId                               |          N |
-| `broker`                   | `VARVARCHAR(20)`              |    Y | 증권사 코드                                    |          N |
-| `account_number`           | `VARVARCHAR(512)`             |    Y | 실제 증권사 계좌번호                           |          Y |
-| `account_name`             | `VARVARCHAR(100)`             |    Y | 계좌 표시명                                    |          N |
+| `broker`                   | `VARCHAR(20)`              |    Y | 증권사 코드                                    |          N |
+| `account_number`           | `VARCHAR(512)`             |    Y | 실제 증권사 계좌번호                           |          Y |
+| `account_name`             | `VARCHAR(100)`             |    Y | 계좌 표시명                                    |          N |
 | `registered_amount`        | `NUMERIC(20,4)`            |    Y | 시스템에 등록한 금액. 실제 잔액과 다를 수 있음 |          N |
-| `currency`                 | `VARVARCHAR(3)`               |    Y | ISO 통화 코드                                  |          N |
+| `currency`                 | `VARCHAR(3)`               |    Y | ISO 통화 코드                                  |          N |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                                 |          N |
 
 - `broker`, `account_number` 조합으로 유일하다.
@@ -107,10 +107,10 @@
 |----------------------------|----------------------------|-----:|------------------------------------------------|-----------:|
 | `account_id`               | `VARCHAR(36)`                 |    Y | 시스템 계좌 ObjectId                               |          N |
 | `brokerage_account_id`     | `VARCHAR(36)`                 |    Y | 상위 `ACCT.account` FK                         |          N |
-| `account_number`           | `VARVARCHAR(512)`             |    Y | 가상 계좌 자체 계좌번호. 평문 기준 최대 20자   |          Y |
-| `account_name`             | `VARVARCHAR(100)`             |    Y | 가상 계좌명                                    |          N |
+| `account_number`           | `VARCHAR(20)`              |    Y | 가상 계좌 자체 계좌번호. 최대 20자            |          N |
+| `account_name`             | `VARCHAR(100)`             |    Y | 가상 계좌명                                    |          N |
 | `registered_amount`        | `NUMERIC(20,4)`            |    Y | 시스템에 등록한 금액. 실제 잔액과 다를 수 있음 |          N |
-| `currency`                 | `VARVARCHAR(3)`               |    Y | ISO 통화 코드                                  |          N |
+| `currency`                 | `VARCHAR(3)`               |    Y | ISO 통화 코드                                  |          N |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                                 |          N |
 
 - `brokerage_account_id`는 반드시 `ACCT.account`(실제 계좌)를 참조한다. 가상 계좌를 상위 계좌로 사용할 수 없다.
@@ -135,11 +135,11 @@
 | 컬럼                       | 타입                       | 필수 | 설명                       |
 |----------------------------|----------------------------|-----:|----------------------------|
 | `account_id`               | `VARCHAR(36)`                 |    Y | 보유 주식을 소유한 실제 또는 가상 계좌 ID. `ACCT.account`/`ACCT.virtual_account` 중 하나를 참조하므로 FK는 없다 |
-| `market`                   | `VARVARCHAR(10)`              |    Y | `Market` enum 값           |
-| `symbol`                   | `VARVARCHAR(6)`               |    Y | 종목 심볼. 최대 6자        |
+| `market`                   | `VARCHAR(10)`              |    Y | `Market` enum 값           |
+| `symbol`                   | `VARCHAR(6)`               |    Y | 종목 심볼. 최대 6자        |
 | `quantity`                 | `NUMERIC(20,4)`            |    Y | 보유 수량                  |
 | `average_price`            | `NUMERIC(20,4)`            |    Y | 평균 매수가                |
-| `currency`                 | `VARVARCHAR(3)`               |    Y | 가격 통화                  |
+| `currency`                 | `VARCHAR(3)`               |    Y | 가격 통화                  |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각             |
 
 - PK는 계좌·마켓·심볼 조합이다.
@@ -153,15 +153,15 @@
 |----------------------------|----------------------------|-----:|-----------------------------------------------------------------|-----------:|
 | `transaction_id`           | `VARCHAR(36)`                 |    Y | 거래 ObjectId                                                        |          N |
 | `account_id`               | `VARCHAR(36)`                 |    Y | 거래를 귀속할 실제 또는 가상 계좌 ID. `ACCT.account`/`ACCT.virtual_account` 중 하나를 참조하므로 FK는 없다 |          N |
-| `account_number`           | `VARVARCHAR(512)`             |    Y | 거래를 발생시킨 계좌 자신의 계좌번호                             |          Y |
-| `broker_transaction_id`    | `VARVARCHAR(100)`             |    N | 증권사가 발급한 거래 식별자          |          N |
-| `transaction_type`         | `VARVARCHAR(30)`              |    Y | 거래 종류. 입출금·매수·매도 등       |          N |
-| `market`                   | `VARVARCHAR(10)`              |    N | 주식 거래의 `Market` enum 값         |          N |
-| `symbol`                   | `VARVARCHAR(6)`               |    N | 주식 거래 종목 심볼                  |          N |
+| `account_number`           | `VARCHAR(512)`             |    Y | 거래를 발생시킨 계좌 자신의 계좌번호                             |          Y |
+| `broker_transaction_id`    | `VARCHAR(512)`             |    N | 암호화된 증권사 거래 식별자          |          Y |
+| `transaction_type`         | `VARCHAR(30)`              |    Y | 거래 종류. 입출금·매수·매도 등       |          N |
+| `market`                   | `VARCHAR(10)`              |    N | 주식 거래의 `Market` enum 값         |          N |
+| `symbol`                   | `VARCHAR(6)`               |    N | 주식 거래 종목 심볼                  |          N |
 | `quantity`                 | `NUMERIC(20,4)`            |    N | 거래 수량                            |          N |
 | `unit_price`               | `NUMERIC(20,4)`            |    N | 단가                                 |          N |
 | `amount`                   | `NUMERIC(20,4)`            |    Y | 총 거래 금액                         |          N |
-| `currency`                 | `VARVARCHAR(3)`               |    Y | 거래 통화                            |          N |
+| `currency`                 | `VARCHAR(3)`               |    Y | 거래 통화                            |          N |
 | `transacted_at`            | `TIMESTAMP WITH TIME ZONE` |    Y | 거래 발생 시각                       |          N |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                       |          N |
 
@@ -171,20 +171,20 @@
 
 | 컬럼                       | 타입                       | 필수 | 설명                                                   | 암호화여부 |
 |----------------------------|----------------------------|-----:|--------------------------------------------------------|-----------:|
-| `client_order_id`          | `VARVARCHAR(36)`              |    Y | 서버가 생성한 주문 멱등키이자 PK                       |          N |
+| `client_order_id`          | `VARCHAR(36)`              |    Y | 서버가 생성한 주문 멱등키이자 PK                       |          N |
 | `org_event_id`             | `VARCHAR(32)`                 |    Y | 주문을 시작한 원거래 UUID                              |          N |
 | `tr_dt`, `tr_tm`           | `VARCHAR(8)`                  |    Y | 주문 요청 일자와 시각                                  |          N |
-| `broker`                   | `VARVARCHAR(20)`              |    Y | 주문을 전달한 증권사 코드                              |          N |
-| `account_number`           | `VARVARCHAR(512)`             |    Y | 증권사에 등록된 실제 계좌번호                          |          Y |
-| `market`                   | `VARVARCHAR(10)`              |    Y | `StockMarket` enum 값                                  |          N |
-| `symbol`                   | `VARVARCHAR(6)`               |    Y | `Symbol` 값 객체. 종목 심볼                            |          N |
-| `side`                     | `VARVARCHAR(10)`              |    Y | `OrderSide`: `BUY` 매수, `SELL` 매도                   |          N |
-| `order_type`               | `VARVARCHAR(10)`              |    Y | `OrderType`: `LIMIT` 지정가, `MARKET` 시장가           |          N |
+| `broker`                   | `VARCHAR(20)`              |    Y | 주문을 전달한 증권사 코드                              |          N |
+| `account_number`           | `VARCHAR(512)`             |    Y | 증권사에 등록된 실제 계좌번호                          |          Y |
+| `market`                   | `VARCHAR(10)`              |    Y | `StockMarket` enum 값                                  |          N |
+| `symbol`                   | `VARCHAR(6)`               |    Y | `Symbol` 값 객체. 종목 심볼                            |          N |
+| `side`                     | `VARCHAR(10)`              |    Y | `OrderSide`: `BUY` 매수, `SELL` 매도                   |          N |
+| `order_type`               | `VARCHAR(10)`              |    Y | `OrderType`: `LIMIT` 지정가, `MARKET` 시장가           |          N |
 | `quantity`                 | `NUMERIC(20,4)`            |    Y | 주문 수량                                              |          N |
 | `price`                    | `NUMERIC(20,4)`            |    N | 주문 가격. 시장가 주문은 `NULL` 가능                   |          N |
-| `currency`                 | `VARVARCHAR(3)`               |    Y | 주문 통화                                              |          N |
-| `status`                   | `VARVARCHAR(10)`              |    Y | 요청 처리 상태: `READY`, `SUCCESS`, `FAILED`, `CANCEL` |          N |
-| `broker_order_id`          | `VARVARCHAR(100)`             |    N | 현재 유효한 토스증권 주문 ID.                          |          N |
+| `currency`                 | `VARCHAR(3)`               |    Y | 주문 통화                                              |          N |
+| `status`                   | `VARCHAR(10)`              |    Y | 요청 처리 상태: `READY`, `SUCCESS`, `FAILED`, `CANCEL` |          N |
+| `broker_order_id`          | `VARCHAR(100)`             |    N | 현재 유효한 토스증권 주문 ID.                          |          N |
 | `error_code`               | `VARCHAR(9)`                  |    N | 주문 실패 코드                                         |          N |
 | `completed_at`             | `TIMESTAMP WITH TIME ZONE` |    N | 주문 요청 처리 완료 시각                               |          N |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                                         |          N |
@@ -197,16 +197,16 @@
 
 | 컬럼                       | 타입                       | 필수 | 설명                                        |
 |----------------------------|----------------------------|-----:|---------------------------------------------|
-| `client_order_id`          | `VARVARCHAR(36)`              |    Y | 주문 이력 PK이자 FK. 주문과 정정의 1:1 관계 |
-| `org_event_id`             | `VARCHAR(32)`                 |    Y | 최근 정정을 시작한 원거래 UUID              |
+| `client_order_id`          | `VARCHAR(36)`              |    Y | 주문 이력 PK이자 FK. 주문과 정정의 1:1 관계 |
+| `org_event_id`             | `VARCHAR(36)`              |    Y | 최근 정정을 시작한 원거래 ObjectId          |
 | `tr_dt`, `tr_tm`           | `VARCHAR(8)`                  |    Y | 최근 정정 요청 일자와 시각                  |
 | `account_sequence`         | `INTEGER`                  |    Y | 토스증권 계좌 순번                          |
-| `original_broker_order_id` | `VARVARCHAR(100)`             |    Y | 정정 대상 토스증권 주문 ID                  |
-| `amended_broker_order_id`  | `VARVARCHAR(100)`             |    N | 정정 성공 시 토스증권이 새로 발급한 주문 ID |
-| `order_type`               | `VARVARCHAR(10)`              |    Y | 정정 주문 유형                              |
+| `original_broker_order_id` | `VARCHAR(100)`             |    Y | 정정 대상 토스증권 주문 ID                  |
+| `amended_broker_order_id`  | `VARCHAR(100)`             |    N | 정정 성공 시 토스증권이 새로 발급한 주문 ID |
+| `order_type`               | `VARCHAR(10)`              |    Y | 정정 주문 유형                              |
 | `quantity`                 | `NUMERIC(20,4)`            |    N | 정정 수량                                   |
 | `price`                    | `NUMERIC(20,4)`            |    N | 정정 가격                                   |
-| `status`                   | `VARVARCHAR(10)`              |    Y | 처리 상태: `READY`, `SUCCESS`, `FAILED`     |
+| `status`                   | `VARCHAR(10)`              |    Y | 처리 상태: `READY`, `SUCCESS`, `FAILED`     |
 | `error_code`               | `VARCHAR(9)`                  |    N | 정정 실패 코드                              |
 | `completed_at`             | `TIMESTAMP WITH TIME ZONE` |    N | 정정 처리 완료 시각                         |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                              |
@@ -217,14 +217,14 @@
 
 | 컬럼                        | 타입                       | 필수 | 설명                                        |
 |-----------------------------|----------------------------|-----:|---------------------------------------------|
-| `client_order_id`           | `VARVARCHAR(36)`              |    Y | 주문 이력 PK이자 FK. 주문과 취소의 1:1 관계 |
-| `org_event_id`              | `VARCHAR(32)`                 |    Y | 최근 취소를 시작한 원거래 UUID              |
+| `client_order_id`           | `VARCHAR(36)`              |    Y | 주문 이력 PK이자 FK. 주문과 취소의 1:1 관계 |
+| `org_event_id`              | `VARCHAR(36)`              |    Y | 최근 취소를 시작한 원거래 ObjectId          |
 | `tr_dt`, `tr_tm`            | `VARCHAR(8)`                  |    Y | 최근 취소 요청 일자와 시각                  |
 | `account_sequence`          | `INTEGER`                  |    Y | 토스증권 계좌 순번                          |
-| `original_broker_order_id`  | `VARVARCHAR(100)`             |    Y | 취소 대상 토스증권 주문 ID                  |
-| `cancelled_broker_order_id` | `VARVARCHAR(100)`             |    N | 취소 성공 시 토스증권이 발급한 주문 ID      |
+| `original_broker_order_id`  | `VARCHAR(100)`             |    Y | 취소 대상 토스증권 주문 ID                  |
+| `cancelled_broker_order_id` | `VARCHAR(100)`             |    N | 취소 성공 시 토스증권이 발급한 주문 ID      |
 | `quantity`                  | `NUMERIC(20,4)`            |    N | 취소 수량. `NULL`이면 미체결 수량 전체      |
-| `status`                    | `VARVARCHAR(10)`              |    Y | 처리 상태: `READY`, `SUCCESS`, `FAILED`     |
+| `status`                    | `VARCHAR(10)`              |    Y | 처리 상태: `READY`, `SUCCESS`, `FAILED`     |
 | `error_code`                | `VARCHAR(9)`                  |    N | 취소 실패 코드                              |
 | `completed_at`              | `TIMESTAMP WITH TIME ZONE` |    N | 취소 처리 완료 시각                         |
 | `created_at`, `updated_at`  | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                              |
@@ -247,9 +247,9 @@
 | 컬럼                       | 타입                       | 필수 | 설명                         |
 |----------------------------|----------------------------|-----:|------------------------------|
 | `customer_id`              | `VARCHAR(36)`                 |    Y | 고객 FK, PK                  |
-| `broker`                   | `VARVARCHAR(20)`              |    Y | 증권사 코드, PK              |
-| `client_id`                | `VARVARCHAR(200)`             |    Y | Open API 인증 Client ID      |
-| `client_secret`            | `VARVARCHAR(500)`             |    Y | Open API 인증 Client Secret  |
+| `broker`                   | `VARCHAR(20)`              |    Y | 증권사 코드, PK              |
+| `client_id`                | `VARCHAR(512)`             |    Y | 암호화된 Open API Client ID  |
+| `client_secret`            | `VARCHAR(1024)`            |    Y | 암호화된 Open API Client Secret |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각               |
 
 - PK: `customer_id`, `broker`
@@ -287,7 +287,7 @@
 | 컬럼                        | 타입                       | 필수 | 설명                                   |
 |-----------------------------|----------------------------|-----:|----------------------------------------|
 | `customer_id`               | `VARCHAR(36)`                 |    Y | 고객 FK, PK                            |
-| `job_type`                  | `VARVARCHAR(50)`              |    Y | 정기 작업. 현재 `MACROECONOMIC_REPORT`, PK |
+| `job_type`                  | `VARCHAR(50)`              |    Y | 정기 작업. 현재 `MACROECONOMIC_REPORT`, PK |
 | `enabled`                   | `BOOLEAN`                  |    Y | 정기 작업 신청 여부                    |
 | `created_at`, `updated_at`  | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                         |
 
@@ -308,11 +308,11 @@ AI 에이전트 대화 세션을 저장한다.
 
 | 컬럼         | 타입                       | 필수 | 설명                          |
 |--------------|----------------------------|-----:|-------------------------------|
-| `message_id` | `BIGINT`                   |    Y | 메시지 순번, PK, IDENTITY     |
-| `session_id` | `VARCHAR(36)`                 |    Y | 세션 FK                       |
-| `role`       | `VARVARCHAR(16)`              |    Y | `USER`, `ASSISTANT`           |
+| `message_id` | `VARCHAR(36)`              |    Y | 메시지 ObjectId, PK           |
+| `session_id` | `VARCHAR(36)`              |    Y | 세션 FK                       |
+| `role`       | `VARCHAR(16)`              |    Y | `USER`, `ASSISTANT`           |
 | `content`    | `TEXT`                     |    Y | 메시지 본문                   |
-| `provider`   | `VARVARCHAR(16)`              |    N | 응답한 LLM: `CHATGPT`, `CLAUDE`, `GEMINI` |
+| `provider`   | `VARCHAR(16)`              |    N | 응답한 LLM: `CHATGPT`, `CLAUDE`, `GEMINI` |
 | `created_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성 시각                     |
 
 - 대화 이력 조회는 `session_id`, `created_at` 순으로 정렬한다.

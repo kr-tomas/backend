@@ -330,6 +330,7 @@ reports/                    # 로컬 생성 Markdown/PDF
 - [`docs/database_schema.md`](docs/database_schema.md): 테이블 명세
 - [`docs/test/0001-test-code-and-tdd-guide.md`](docs/test/0001-test-code-and-tdd-guide.md): 테스트·TDD 가이드
 - [`docs/test/0002-jacoco-report-guide.md`](docs/test/0002-jacoco-report-guide.md): JaCoCo 가이드
+- [`docs/draft/README.md`](docs/draft/README.md): 검토가 필요한 운영·확장 문서 초안
 
 ## 개발 규칙
 

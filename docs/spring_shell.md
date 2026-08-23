@@ -12,7 +12,7 @@ REST API와 같은 Application UseCase를 `local`, `dev` 프로필의 터미널�
 
 애플리케이션이 시작되면 `help`로 전체 명령을 확인한다.
 
-JLine 기반 UI가 색상 프롬프트, 명령 자동완성, 영구 히스토리와 `Ctrl-R` 검색을 제공한다.
+JLine 기반 UI가 색상 프롬프트와 명령 자동완성을 제공한다.
 
 처음 시작할 때 고객이 없으면 닉네임과 이메일을 필수로 입력받아 DB에 고객을 생성한다.
 이후에는 닉네임이 포함된 환영 화면과 EMAIL, Toss 인증정보, 자동매매 LLM 설정 상태를 출력한다.
@@ -51,3 +51,16 @@ tomas ❯ customer broker-register
 키움증권과 한국투자증권은 선택할 수 없도록 `준비중`으로 표시한다.
 
 주문 명령은 기존 `broker.order.enabled` 안전장치를 그대로 적용한다.
+
+## 명령 목록
+
+| 영역 | 명령 |
+| --- | --- |
+| 분석·환율 | `analysis fear-greed`, `analysis reference-rates`, `exchange rate` |
+| 고객·계좌 | `customer register`, `customer find`, `customer broker-register`, `customer llm-register`, `customer auto-trading-llm`, `customer scheduled-job`, `account find` |
+| AI Agent | `agent start`, `agent send`, `agent find` |
+| 증권 조회 | `trading accounts`, `trading balance`, `trading holdings`, `trading markets`, `trading market`, `trading prices`, `trading candles`, `trading trades`, `trading orderbook`, `trading price-limits`, `trading stocks`, `trading stocks-all`, `trading warnings` |
+| 주문 | `trading orders`, `trading order`, `trading order-place`, `trading order-amend`, `trading order-cancel` |
+| 리포트·알림 | `report macroeconomic`, `report portfolio`, `report markdown`, `report pdf`, `report email`, `email send` |
+
+REST API와 Shell은 동일한 `application.port.in` UseCase를 호출하며 Shell 내부에 비즈니스 로직을 중복하지 않는다.

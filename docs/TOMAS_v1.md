@@ -1,5 +1,7 @@
 # **AI 주식 매매 자동화 프로그램 프로젝트 개요**
 
+> 이 문서는 프로젝트 시작 시 작성한 초기 기획 원문이다. 현재 구현 상태와 실행 방법은 루트 [`README.md`](../README.md), 아키텍처 결정은 [`docs/adr/`](adr/README.md)를 기준으로 확인한다.
+
 > **Trading Operations & Market Analytics System**
 
 >⚠️ 해당 프로젝트는 **생성형 AI를 적극적으로 활용**하여 프로젝트를 진행합니다.

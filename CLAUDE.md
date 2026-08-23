@@ -34,7 +34,7 @@ SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
 ./gradlew build
 ```
 
-- 별도의 lint/formatter 플러그인은 없다. 스타일은 `docs/convetion.md`(네이버 Java 컨벤션 기반, 탭 들여쓰기)를 따른다.
+- 별도의 lint/formatter 플러그인은 없다. 스타일은 `docs/Convetion.md`(네이버 Java 컨벤션 기반, 탭 들여쓰기)를 따른다.
 - JaCoCo 라인 커버리지 기준은 **100%** 이며 미달 시 빌드가 실패한다. 제외 패턴은 `build.gradle`의 `jacocoExcludePatterns` 참고 (Config, Request/Response, Dto, Command, Result, Exception, ErrorCode, annotation, logging 등).
 - HTML 리포트: `build/reports/jacoco/test/html/index.html`
 - `TomasApplicationTests`가 Modulith 경계 검증(`modules.verify()`)과 `docs/spring-modulith` 문서 생성을 수행한다. 모듈 경계를 어기면 이 테스트가 실패한다.
@@ -47,8 +47,11 @@ SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
 
 | 모듈 | 책임 |
 | --- | --- |
-| `trading` | 증권사(Toss) 연동, 계좌·잔고·보유종목 조회 |
+| `account` | 실제·가상 계좌, 보유 종목과 거래 내역 관리 |
+| `agent` | LLM 세션, 메시지 이력, OpenAI·Claude·Gemini 연동 |
 | `analysis` | 거시경제 데이터 수집 (CNN Fear&Greed, New York Fed 기준금리) |
+| `customer` | 고객, 증권사 인증정보, LLM·자동매매·정기 작업 설정 |
+| `trading` | 토스증권 조회·주문, 시장 일정, 자동매매 |
 | `exchange` | 환율 조회 (Naver) |
 | `reporting` | Markdown 문서 생성, PDF 변환, 리포트 이메일 요청 |
 | `notification` | 알림 채널(현재 이메일) 메시지 구성, SMTP 발송, 발송 이력 저장 |
@@ -94,9 +97,9 @@ CreatePortfolioReportService → PortfolioDataRequestedEvent
 
 ### 영속성 및 캐시
 
-- H2 인메모리 + `schema.sql`(`spring.jpa.hibernate.ddl-auto=validate`). 스키마 변경 시 `src/main/resources/schema.sql`을 직접 수정한다.
-- 업무 이력 테이블은 소유 서비스의 4자리 서비스 코드를 스키마명으로 쓴다 (`EVLG` 이벤트 로그, `EMAL` 이메일 발송 이력). Entity에 `@Table(schema = "...")` 명시.
-- UUID는 Java에서는 `UUID` 타입, DB에는 하이픈 없는 소문자 32자리 `CHAR(32)`로 저장한다. 변환은 `common.persistence.UuidWithoutHyphenConverter`가 담당한다.
+- `local`은 H2 인메모리, `dev`·`prod`는 PostgreSQL을 사용하며 모두 `schema.sql`(`spring.jpa.hibernate.ddl-auto=validate`)을 기준으로 검증한다. 스키마 변경 시 `src/main/resources/schema.sql`을 직접 수정한다.
+- 업무 이력 테이블은 소유 서비스의 4자리 서비스 코드를 스키마명으로 쓴다 (`EVLG` 이벤트 로그, `NOTI` 이메일 발송 이력). Entity에 `@Table(schema = "...")` 명시.
+- `ObjectId`와 업무 식별자는 하이픈 포함 36자 문자열로 저장하고, 이벤트 span UUID만 `UuidWithoutHyphenConverter`로 하이픈 없는 32자 문자열에 저장한다.
 - 상태가 변하는 이력 테이블은 `AuditableEntity`를 상속해 `created_at`/`updated_at`을 관리한다 (이벤트 로그처럼 자체 시각 컬럼을 가진 INSERT 위주 테이블은 제외).
 - 모든 Caffeine 캐시에 `maximumSize`를 설정한다. 영구 결과(Markdown/PDF/DB)의 존재 여부는 메모리 `Map`이 아니라 저장소 조회 포트로 확인한다.
 
@@ -107,7 +110,7 @@ CreatePortfolioReportService → PortfolioDataRequestedEvent
 
 ## 코드 컨벤션 요약
 
-`docs/convetion.md`가 정본이며, 자주 걸리는 항목은 다음과 같다.
+`docs/Convetion.md`가 정본이며, 자주 걸리는 항목은 다음과 같다.
 
 - 직접 선언하는 모든 함수에 JavaDoc을 작성한다. 모듈 간 이벤트 클래스에는 송신/수신 서비스를 `{@code 모듈명 - 컴포넌트명}` 텍스트로 명시한다(다른 모듈에 `{@link}` 컴파일 의존성을 만들지 않는다).
 - 함수는 주석·빈 줄 제외 최대 30줄, 조건문/반복문 깊이는 1 depth 이하, 직접 매개변수는 최대 2개(초과 시 Command/Request/Criteria 등 Parameter Object로 묶는다).
@@ -136,7 +139,7 @@ CreatePortfolioReportService → PortfolioDataRequestedEvent
 
 - `AGENTS.md`, `.ai/README.md`, `.ai/memory.md` — AI Agent 공용 규칙과 공유 메모리 (작업 전 필독)
 - `docs/adr/` — 아키텍처 결정 기록 (0001 모듈형 헥사고날, 0002 모듈 통신·외부 연동, 0003 Port/Adapter 경계 및 명명 규칙, 0004 Persistence, 0005 EDA, 0006 Infrastructure 경계)
-- `docs/convetion.md` — 코드 컨벤션 정본
+- `docs/Convetion.md` — 코드 컨벤션 정본
 - `docs/event_process.md` — 이벤트 추적/재시도/로그 구조
 - `docs/test/` — 테스트·TDD 가이드, JaCoCo 가이드
 - 패키지별 `README.md` (`common/annotation`, `common/event`, `common/retry`, `common/time`, `reporting/markdown`)

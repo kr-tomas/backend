@@ -80,3 +80,4 @@
 - [decision] 모든 Spring Shell 명령은 명령어 실행 후 `ComponentFlow`로 값을 순차 입력받으며, enum·증권사·LLM 선택은 방향키와 Enter를 사용하는 단일 선택 UI로 제공한다. 미지원 증권사는 준비중으로 표시하고 선택을 비활성화한다. — @codex, 2026-08-23
 - [gotcha] Gradle `bootRun`은 표준입력을 연결해도 자식 JVM에 실제 TTY를 전달하지 않아 Spring Shell 방향키 선택 결과가 비어버린다. 로컬 Shell은 `run.sh`에서 `bootJar` 후 `java -jar`로 직접 실행한다. — @codex, 2026-08-24
 - [decision] `BrokerCredentialRegisteredEvent`의 `AFTER_COMMIT` 계좌 동기화는 종료된 원 트랜잭션에 참여하지 않도록 이벤트 리스너에서 `REQUIRES_NEW` 트랜잭션으로 처리한다. — @codex, 2026-08-23
+- [decision] 구현 또는 운영 합의가 끝나지 않은 제안 문서는 `docs/draft/`에서 관리하고, 확정되면 ADR 또는 정식 문서로 이동한 뒤 draft를 삭제한다. — @codex, 2026-08-23
