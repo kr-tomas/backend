@@ -3,9 +3,6 @@ package kr.ai.tomas.eventlog.adapter.out.persistence.entity;
 import java.time.Instant;
 import java.util.UUID;
 
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
-
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -60,7 +57,6 @@ public class TrzMethodLogEntity {
 	@Column(name = "retry_attempt", nullable = false)
 	private int retryAttempt;
 	@Enumerated(EnumType.STRING)
-	@JdbcTypeCode(SqlTypes.VARCHAR)
 	@Column(name = "execution_status", nullable = false, length = 10)
 	private EventExecutionStatus status;
 	@Column(name = "started_at", nullable = false)
