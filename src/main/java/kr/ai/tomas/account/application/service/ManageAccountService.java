@@ -3,6 +3,7 @@ package kr.ai.tomas.account.application.service;
 import org.springframework.transaction.annotation.Transactional;
 
 import kr.ai.tomas.account.application.command.ManageAccountCommand;
+import kr.ai.tomas.account.application.port.in.CountAccountUseCase;
 import kr.ai.tomas.account.application.port.in.FindAccountUseCase;
 import kr.ai.tomas.account.application.port.in.ManageAccountUseCase;
 import kr.ai.tomas.account.application.port.out.AccountPort;
@@ -15,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 @UseCase
 @RequiredArgsConstructor
 @Transactional
-public class ManageAccountService implements ManageAccountUseCase, FindAccountUseCase {
+public class ManageAccountService implements ManageAccountUseCase, FindAccountUseCase, CountAccountUseCase {
 	private final AccountPort accountPort;
 
 	@Override
@@ -47,5 +48,11 @@ public class ManageAccountService implements ManageAccountUseCase, FindAccountUs
 	@Transactional(readOnly = true)
 	public AccountResult findAccount(final ObjectId accountId) {
 		return accountPort.findAccount(accountId);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public long countBrokerageAccounts() {
+		return accountPort.countBrokerageAccounts();
 	}
 }

@@ -18,6 +18,7 @@ import kr.ai.tomas.account.adapter.out.persistence.repository.AccountJpaReposito
 import kr.ai.tomas.account.adapter.out.persistence.repository.AccountTransactionJpaRepository;
 import kr.ai.tomas.account.application.command.ManageAccountCommand;
 import kr.ai.tomas.account.application.port.in.FindAccountUseCase;
+import kr.ai.tomas.account.application.port.in.CountAccountUseCase;
 import kr.ai.tomas.account.application.port.in.ManageAccountUseCase;
 import kr.ai.tomas.account.application.result.AccountResult;
 import kr.ai.tomas.account.domain.exception.AccountErrorCode;
@@ -40,6 +41,8 @@ class AccountPersistenceIntegrationTest {
 	ManageAccountUseCase manageAccountUseCase;
 	@Autowired
 	FindAccountUseCase findAccountUseCase;
+	@Autowired
+	CountAccountUseCase countAccountUseCase;
 	@Autowired
 	JdbcTemplate jdbcTemplate;
 	@Autowired
@@ -66,6 +69,7 @@ class AccountPersistenceIntegrationTest {
 
 		assertThat(registeredAccountId).isEqualTo(accountId);
 		assertThat(accountRepository.count()).isEqualTo(1);
+		assertThat(countAccountUseCase.countBrokerageAccounts()).isEqualTo(1);
 	}
 
 	@Test
