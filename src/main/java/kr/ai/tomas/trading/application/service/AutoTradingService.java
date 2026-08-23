@@ -7,9 +7,11 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import kr.ai.tomas.account.application.port.in.FindAccountUseCase;
+import kr.ai.tomas.account.application.result.AccountResult;
 import kr.ai.tomas.common.annotation.UseCase;
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.trading.application.command.ExecuteAutoTradingCommand;
-import kr.ai.tomas.trading.application.command.FindAccountsCommand;
 import kr.ai.tomas.trading.application.command.FindBalanceCommand;
 import kr.ai.tomas.trading.application.command.FindHoldingAssetsCommand;
 import kr.ai.tomas.trading.application.command.MarketDataCommand;
@@ -17,7 +19,6 @@ import kr.ai.tomas.trading.application.command.PlaceStockOrderCommand;
 import kr.ai.tomas.trading.application.command.StockCommand;
 import kr.ai.tomas.trading.application.command.TradingAdviceCommand;
 import kr.ai.tomas.trading.application.port.in.ExecuteAutoTradingUseCase;
-import kr.ai.tomas.trading.application.port.in.FindAccountsUseCase;
 import kr.ai.tomas.trading.application.port.in.FindBalanceUseCase;
 import kr.ai.tomas.trading.application.port.in.FindHoldingsUseCase;
 import kr.ai.tomas.trading.application.port.in.FindMarketDataUseCase;
@@ -26,7 +27,6 @@ import kr.ai.tomas.trading.application.port.in.PlaceStockOrderUseCase;
 import kr.ai.tomas.trading.application.port.out.MacroeconomicSummaryPort;
 import kr.ai.tomas.trading.application.port.out.TradingAdvisorPort;
 import kr.ai.tomas.trading.application.result.AutoTradingResult;
-import kr.ai.tomas.trading.application.result.BrokerAccountsResult;
 import kr.ai.tomas.trading.application.result.HoldingAssetsResult.Holding;
 import kr.ai.tomas.trading.application.result.MarketDataResult.Price;
 import kr.ai.tomas.trading.application.result.StockOrderResult;
@@ -34,6 +34,7 @@ import kr.ai.tomas.trading.application.result.StockResult.StockInfo;
 import kr.ai.tomas.trading.domain.Symbol;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
+import kr.ai.tomas.trading.domain.type.Broker;
 import kr.ai.tomas.trading.domain.type.OrderSide;
 import kr.ai.tomas.trading.domain.type.OrderType;
 import kr.ai.tomas.trading.domain.type.TradingAction;
@@ -43,13 +44,13 @@ import lombok.RequiredArgsConstructor;
 /**
  * 보유 종목을 AI 에이전트 판단에 따라 자동으로 매매합니다.
  *
- * <p>보유 종목마다 실시간 시세와 거시경제 지표를 근거로 매매 판단을 받고,
+ * <p>자동매매 대상 시장에 속한 보유 종목마다 실시간 시세와 거시경제 지표를 근거로 매매 판단을 받고,
  * 매수는 매수 가능 금액의 지정 비율, 매도는 보유 수량 전량을 시장가로 주문합니다.
  */
 @UseCase
 @RequiredArgsConstructor
 public class AutoTradingService implements ExecuteAutoTradingUseCase {
-	private final FindAccountsUseCase findAccountsUseCase;
+	private final FindAccountUseCase findAccountUseCase;
 	private final FindHoldingsUseCase findHoldingsUseCase;
 	private final FindStockUseCase findStockUseCase;
 	private final FindMarketDataUseCase findMarketDataUseCase;
@@ -60,40 +61,49 @@ public class AutoTradingService implements ExecuteAutoTradingUseCase {
 
 	@Override
 	public List<AutoTradingResult> executeAutoTrading(final ExecuteAutoTradingCommand command) {
+		final TradingAccount account = findAccount(command.accountId());
 		final List<Holding> holdings = findHoldingsUseCase
-			.findHoldings(new FindHoldingAssetsCommand(command.broker(), command.accountSequence(), null))
+			.findHoldings(new FindHoldingAssetsCommand(account.broker(), account.accountSequence(), null))
 			.items();
 		if (holdings.isEmpty()) {
 			return List.of();
 		}
 
-		final AutoTradingContext context = createContext(command, holdings);
+		final AutoTradingContext context = createContext(new AutoTradingCondition(command, account), holdings);
 		return holdings.stream()
+			.filter(holding -> isTargetMarket(context, holding))
 			.map(holding -> trade(context, holding))
 			.toList();
 	}
 
-	/** 회차 전체에서 재사용할 계좌번호, 종목 정보, 실시간 시세, 거시경제 요약을 준비합니다. */
-	private AutoTradingContext createContext(final ExecuteAutoTradingCommand command, final List<Holding> holdings) {
+	/** 자동매매 대상 시장에 속한 보유 종목인지 확인합니다. */
+	private boolean isTargetMarket(final AutoTradingContext context, final Holding holding) {
+		final StockInfo stock = context.stocks().get(holding.symbol());
+		return stock != null && stock.market().market() == context.command().market();
+	}
+
+	/** 등록된 계좌 식별자로 자동매매에 사용할 증권사, 계좌번호, 계좌 일련번호를 조회합니다. */
+	private TradingAccount findAccount(final ObjectId accountId) {
+		final AccountResult account = findAccountUseCase.findAccount(accountId);
+		if (account.accountSequence() == null) {
+			throw new TradingException(TradingErrorCode.ACCOUNT_NOT_FOUND);
+		}
+		return new TradingAccount(
+			Broker.from(account.broker()), account.accountNumber(), account.accountSequence());
+	}
+
+	/** 회차 전체에서 재사용할 종목 정보, 실시간 시세, 거시경제 요약을 준비합니다. */
+	private AutoTradingContext createContext(final AutoTradingCondition condition, final List<Holding> holdings) {
 		final List<Symbol> symbols = holdings.stream()
 			.map(holding -> new Symbol(holding.symbol()))
 			.toList();
 		return AutoTradingContext.builder()
-			.command(command)
-			.accountNumber(findAccountNumber(command))
+			.command(condition.command())
+			.account(condition.account())
 			.stocks(findStocks(symbols))
 			.prices(findPrices(symbols))
 			.macroeconomicSummary(macroeconomicSummaryPort.summarize())
 			.build();
-	}
-
-	/** 자동매매에 사용할 계좌 일련번호와 일치하는 계좌번호를 조회합니다. */
-	private String findAccountNumber(final ExecuteAutoTradingCommand command) {
-		return findAccountsUseCase.findAccounts(new FindAccountsCommand(command.broker())).account().stream()
-			.filter(account -> account.accountSequence() == command.accountSequence())
-			.findFirst()
-			.map(BrokerAccountsResult.BrokerAccount::accountNumber)
-			.orElseThrow(() -> new TradingException(TradingErrorCode.ACCOUNT_NOT_FOUND));
 	}
 
 	/** 주문에 필요한 시장과 통화를 확인하기 위해 종목 기본 정보를 조회합니다. */
@@ -112,7 +122,7 @@ public class AutoTradingService implements ExecuteAutoTradingUseCase {
 	private AutoTradingResult trade(final AutoTradingContext context, final Holding holding) {
 		final StockInfo stock = context.stocks().get(holding.symbol());
 		final BigDecimal lastPrice = context.prices().get(holding.symbol());
-		if (stock == null || lastPrice == null || lastPrice.signum() <= 0) {
+		if (lastPrice == null || lastPrice.signum() <= 0) {
 			return AutoTradingResult.notOrdered(holding.symbol(), TradingAction.HOLD);
 		}
 
@@ -146,10 +156,10 @@ public class AutoTradingService implements ExecuteAutoTradingUseCase {
 
 	/** 매수 가능 금액의 지정 비율을 현재가로 나눠 매수 수량을 산정합니다. */
 	private BigDecimal buyQuantity(final AutoTradingContext context, final TradingTarget target) {
-		final ExecuteAutoTradingCommand command = context.command();
+		final TradingAccount account = context.account();
 		final BigDecimal buyingPower = findBalanceUseCase.findBalance(new FindBalanceCommand(
-			command.broker(), command.accountSequence(), target.stock().currency())).cashBuyingPower();
-		return buyingPower.multiply(command.buyRatio())
+			account.broker(), account.accountSequence(), target.stock().currency())).cashBuyingPower();
+		return buyingPower.multiply(context.command().buyRatio())
 			.divide(target.lastPrice(), 0, RoundingMode.DOWN);
 	}
 
@@ -183,9 +193,9 @@ public class AutoTradingService implements ExecuteAutoTradingUseCase {
 	private PlaceStockOrderCommand toOrderCommand(final AutoTradingContext context, final OrderPlan plan) {
 		final StockInfo stock = plan.target().stock();
 		return new PlaceStockOrderCommand(
-			context.command().broker(),
-			context.accountNumber(),
-			context.command().accountSequence(),
+			context.account().broker(),
+			context.account().accountNumber(),
+			context.account().accountSequence(),
 			stock.market(),
 			new Symbol(stock.symbol()),
 			plan.action() == TradingAction.BUY ? OrderSide.BUY : OrderSide.SELL,
@@ -200,11 +210,19 @@ public class AutoTradingService implements ExecuteAutoTradingUseCase {
 	@Builder
 	private record AutoTradingContext(
 		ExecuteAutoTradingCommand command,
-		String accountNumber,
+		TradingAccount account,
 		Map<String, StockInfo> stocks,
 		Map<String, BigDecimal> prices,
 		String macroeconomicSummary
 	) {
+	}
+
+	/** 자동매매 실행 조건과 조회한 계좌 정보입니다. */
+	private record AutoTradingCondition(ExecuteAutoTradingCommand command, TradingAccount account) {
+	}
+
+	/** 자동매매에 사용할 계좌의 증권사, 계좌번호, 계좌 일련번호입니다. */
+	private record TradingAccount(Broker broker, String accountNumber, int accountSequence) {
 	}
 
 	/** 매매 판단 대상 종목 한 건의 보유 정보와 시세입니다. */

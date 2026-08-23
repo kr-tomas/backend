@@ -11,10 +11,12 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import kr.ai.tomas.account.application.port.in.FindAccountUseCase;
+import kr.ai.tomas.account.application.result.AccountResult;
 import kr.ai.tomas.common.currency.Currency;
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.trading.application.command.ExecuteAutoTradingCommand;
 import kr.ai.tomas.trading.application.command.PlaceStockOrderCommand;
-import kr.ai.tomas.trading.application.port.in.FindAccountsUseCase;
 import kr.ai.tomas.trading.application.port.in.FindBalanceUseCase;
 import kr.ai.tomas.trading.application.port.in.FindHoldingsUseCase;
 import kr.ai.tomas.trading.application.port.in.FindMarketDataUseCase;
@@ -24,7 +26,6 @@ import kr.ai.tomas.trading.application.port.out.MacroeconomicSummaryPort;
 import kr.ai.tomas.trading.application.port.out.TradingAdvisorPort;
 import kr.ai.tomas.trading.application.result.AutoTradingResult;
 import kr.ai.tomas.trading.application.result.BalanceResult;
-import kr.ai.tomas.trading.application.result.BrokerAccountsResult;
 import kr.ai.tomas.trading.application.result.HoldingAssetsResult;
 import kr.ai.tomas.trading.application.result.MarketDataResult;
 import kr.ai.tomas.trading.application.result.StockOrderResult;
@@ -32,6 +33,7 @@ import kr.ai.tomas.trading.application.result.StockResult;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;
 import kr.ai.tomas.trading.domain.type.Broker;
+import kr.ai.tomas.trading.domain.type.Market;
 import kr.ai.tomas.trading.domain.type.OrderRequestStatus;
 import kr.ai.tomas.trading.domain.type.OrderSide;
 import kr.ai.tomas.trading.domain.type.OrderType;
@@ -41,8 +43,9 @@ import kr.ai.tomas.trading.domain.type.TradingAction;
 class AutoTradingServiceTest {
 	private static final String SYMBOL = "005930";
 	private static final String ACCOUNT_NUMBER = "12345678901";
+	private static final ObjectId ACCOUNT_ID = ObjectId.of("ACCT-BROK-20260821000000-aaaaaaaaaaa");
 
-	private final FindAccountsUseCase findAccountsUseCase = mock(FindAccountsUseCase.class);
+	private final FindAccountUseCase findAccountUseCase = mock(FindAccountUseCase.class);
 	private final FindHoldingsUseCase findHoldingsUseCase = mock(FindHoldingsUseCase.class);
 	private final FindStockUseCase findStockUseCase = mock(FindStockUseCase.class);
 	private final FindMarketDataUseCase findMarketDataUseCase = mock(FindMarketDataUseCase.class);
@@ -52,12 +55,13 @@ class AutoTradingServiceTest {
 	private final MacroeconomicSummaryPort macroeconomicSummaryPort = mock(MacroeconomicSummaryPort.class);
 
 	private final AutoTradingService autoTradingService = new AutoTradingService(
-		findAccountsUseCase, findHoldingsUseCase, findStockUseCase, findMarketDataUseCase,
+		findAccountUseCase, findHoldingsUseCase, findStockUseCase, findMarketDataUseCase,
 		findBalanceUseCase, placeStockOrderUseCase, tradingAdvisorPort, macroeconomicSummaryPort);
 
 	@Test
 	void 보유_종목이_없으면_아무것도_주문하지_않는다() {
 		/* given */
+		when(findAccountUseCase.findAccount(ACCOUNT_ID)).thenReturn(account(1));
 		when(findHoldingsUseCase.findHoldings(any())).thenReturn(holdings());
 
 		/* when */
@@ -65,7 +69,7 @@ class AutoTradingServiceTest {
 
 		/* then */
 		assertThat(results).isEmpty();
-		verifyNoInteractions(findAccountsUseCase, findStockUseCase, findMarketDataUseCase,
+		verifyNoInteractions(findStockUseCase, findMarketDataUseCase,
 			macroeconomicSummaryPort, tradingAdvisorPort, placeStockOrderUseCase);
 	}
 
@@ -189,11 +193,23 @@ class AutoTradingServiceTest {
 	}
 
 	@Test
-	void 자동매매_계좌를_찾지_못하면_예외가_발생한다() {
+	void 자동매매_대상_시장이_아닌_보유_종목은_주문하지_않는다() {
 		/* given */
-		when(findHoldingsUseCase.findHoldings(any())).thenReturn(holdings(holding()));
-		when(findAccountsUseCase.findAccounts(any()))
-			.thenReturn(new BrokerAccountsResult(Broker.TOSS, List.of()));
+		givenContext(new BigDecimal("70000"));
+
+		/* when */
+		final List<AutoTradingResult> results = autoTradingService.executeAutoTrading(
+			new ExecuteAutoTradingCommand(ACCOUNT_ID, new BigDecimal("0.1"), Market.US));
+
+		/* then */
+		assertThat(results).isEmpty();
+		verifyNoInteractions(tradingAdvisorPort, placeStockOrderUseCase);
+	}
+
+	@Test
+	void 계좌_일련번호가_없는_계좌면_예외가_발생한다() {
+		/* given */
+		when(findAccountUseCase.findAccount(ACCOUNT_ID)).thenReturn(account(null));
 
 		/* when & then */
 		assertThatThrownBy(() -> autoTradingService.executeAutoTrading(command()))
@@ -202,9 +218,8 @@ class AutoTradingServiceTest {
 	}
 
 	private void givenContext(final BigDecimal lastPrice) {
+		when(findAccountUseCase.findAccount(ACCOUNT_ID)).thenReturn(account(1));
 		when(findHoldingsUseCase.findHoldings(any())).thenReturn(holdings(holding()));
-		when(findAccountsUseCase.findAccounts(any())).thenReturn(new BrokerAccountsResult(Broker.TOSS,
-			List.of(new BrokerAccountsResult.BrokerAccount(ACCOUNT_NUMBER, 1))));
 		when(findStockUseCase.findStocks(any())).thenReturn(new StockResult.Stocks(List.of(stock())));
 		when(findMarketDataUseCase.findPrices(any())).thenReturn(new MarketDataResult.Prices(prices(lastPrice)));
 		when(macroeconomicSummaryPort.summarize()).thenReturn("공포탐욕지수 50(NEUTRAL)");
@@ -218,7 +233,16 @@ class AutoTradingServiceTest {
 	}
 
 	private ExecuteAutoTradingCommand command() {
-		return new ExecuteAutoTradingCommand(Broker.TOSS, 1, new BigDecimal("0.1"));
+		return new ExecuteAutoTradingCommand(ACCOUNT_ID, new BigDecimal("0.1"), Market.KR);
+	}
+
+	private AccountResult account(final Integer accountSequence) {
+		return AccountResult.builder()
+			.accountId(ACCOUNT_ID)
+			.broker(Broker.TOSS.code())
+			.accountNumber(ACCOUNT_NUMBER)
+			.accountSequence(accountSequence)
+			.build();
 	}
 
 	private HoldingAssetsResult holdings(final HoldingAssetsResult.Holding... items) {

@@ -8,13 +8,18 @@ import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.ObjectId;
 import lombok.Builder;
 
-/** 실제 증권사 계좌의 등록 정보, 가상 계좌, 보유 종목입니다. */
+/**
+ * 실제 증권사 계좌의 등록 정보, 가상 계좌, 보유 종목입니다.
+ *
+ * <p>{@code accountSequence}는 토스증권 계좌에만 존재하는 계좌 일련번호이며 그 외 계좌에서는 null입니다.
+ */
 @Builder
 public record AccountResult(
 	ObjectId accountId,
 	String broker,
 	String accountNumber,
 	String accountName,
+	Integer accountSequence,
 	BigDecimal registeredAmount,
 	Currency currency,
 	List<VirtualAccount> virtualAccounts,

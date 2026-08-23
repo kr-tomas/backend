@@ -9,6 +9,7 @@ import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.core.io.DefaultResourceLoader;
 
 import kr.ai.tomas.agent.application.command.ManageAgentCommand;
 import kr.ai.tomas.agent.application.port.in.ManageAgentUseCase;
@@ -18,13 +19,14 @@ import kr.ai.tomas.agent.domain.type.MessageRole;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.trading.application.command.TradingAdviceCommand;
+import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
+import kr.ai.tomas.trading.domain.exception.TradingException;
 import kr.ai.tomas.trading.domain.type.TradingAction;
 
 class AgentTradingAdvisorAdapterTest {
 	private final ManageAgentUseCase manageAgentUseCase = mock(ManageAgentUseCase.class);
 
-	private final AgentTradingAdvisorAdapter adapter = new AgentTradingAdvisorAdapter(
-		manageAgentUseCase, new TradingAdvisorProperties(LlmProvider.CHATGPT));
+	private final AgentTradingAdvisorAdapter adapter = adapter("classpath:prompts/trading-advice.md");
 
 	@Test
 	void 매매_판단을_요청하면_한_단어_응답을_매매_판단으로_변환한다() {
@@ -57,6 +59,22 @@ class AgentTradingAdvisorAdapterTest {
 			.contains("BUY, SELL, HOLD 중 한 단어만 출력")
 			.contains("삼성전자(005930)")
 			.contains("공포탐욕지수 50(NEUTRAL)");
+	}
+
+	@Test
+	void 프롬프트_파일을_읽지_못하면_예외가_발생한다() {
+		/* given */
+		final AgentTradingAdvisorAdapter adapter = adapter("classpath:prompts/not-exists.md");
+
+		/* when & then */
+		assertThatThrownBy(() -> adapter.advise(command()))
+			.isInstanceOf(TradingException.class)
+			.hasMessage(TradingErrorCode.TRADING_PROMPT_UNREADABLE.getMessage());
+	}
+
+	private AgentTradingAdvisorAdapter adapter(final String promptLocation) {
+		return new AgentTradingAdvisorAdapter(manageAgentUseCase, new DefaultResourceLoader(),
+			new TradingAdvisorProperties(LlmProvider.CHATGPT, promptLocation));
 	}
 
 	private TradingAdviceCommand command() {

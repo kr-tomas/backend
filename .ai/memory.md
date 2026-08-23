@@ -38,13 +38,14 @@
 - [decision] AI Agent는 사용자 재승인 없이 검증된 프로세스 단위로 커밋하고 푸시한다. 새 작업 브랜치의 첫 변경을 커밋하면 즉시 푸시하고 변경점과 진행 상태를 확인할 수 있는 Draft PR을 생성하며, 완료 후 최종 변경 내용과 테스트 결과로 PR 본문을 업데이트한다. 사용 가능 토큰이 5% 미만이면 `.ai/handoffs/YYYY-MM-DD-issue-N.md`에 진행 상황과 후속 명령을 기록하고 작업을 종료한다. — @codex, 2026-08-15
 - [decision] GitHub Actions CI는 `main`·`feat/**` 푸시와 `main` 대상 PR에서 JDK 21로 `./gradlew --no-daemon test`를 실행하고, 실패 시 JaCoCo HTML 리포트를 업로드한다. — @codex, 2026-08-15
 - [decision] 고객은 독립 `customer` 모듈과 `CUST` 스키마에서 이메일·증권사 인증정보·정기 작업 구독을 관리한다. `Customer`는 증권사와 정기 작업을 Map 연관관계로 소유하며, 증권사 등록은 별도 UUID를 PK로 사용하고 `clientId`·`clientSecret`을 저장한다. — @codex, 2026-08-15
-- [decision] 이슈 #48 자동매매는 `trading` 모듈이 소유한다. `AutoTradingScheduler`(cron)가 거래 가능한 시장이 있을 때만 `ExecuteAutoTradingUseCase`를 호출하고, `AutoTradingService`가 보유 종목마다 토스증권 실시간 시세와 거시경제 요약을 모아 AI Agent에게 BUY/SELL/HOLD 한 단어 판단을 받은 뒤 MARKET 주문을 낸다. BUY 수량은 `현금 매수 가능 금액 × buy-ratio ÷ 현재가`(내림), SELL은 보유 전량이며 잔액은 종목마다 재조회한다. — @claude, 2026-08-22
-- [decision] 자동매매 설정은 `trading.auto-trading.*`(`enabled`, `broker`, `account-sequence`, `buy-ratio`, `provider`, `schedule.cron`, `schedule.zone`)로 관리하고 기본값은 `enabled=false`다. — @claude, 2026-08-22
+- [decision] 이슈 #48 자동매매는 `trading` 모듈이 소유한다. 스케줄러는 시장별로 분리해 `KoreaAutoTradingScheduler`(Asia/Seoul), `UnitedStatesAutoTradingScheduler`(America/New_York)가 각각 자기 시장의 개장 여부를 확인한 뒤 `ExecuteAutoTradingUseCase`를 호출한다. `AutoTradingService`는 `accountId`로 계좌를 조회해 증권사·계좌번호·계좌 일련번호를 얻고, 대상 시장에 속한 보유 종목마다 토스증권 실시간 시세와 거시경제 요약을 모아 AI Agent에게 BUY/SELL/HOLD 한 단어 판단을 받은 뒤 MARKET 주문을 낸다. BUY 수량은 `현금 매수 가능 금액 × buy-ratio ÷ 현재가`(내림), SELL은 보유 전량이며 잔액은 종목마다 재조회한다. — @claude, 2026-08-23
+- [decision] 자동매매 설정은 `trading.auto-trading.*`(`account-id`, `buy-ratio`, `provider`, `prompt-location`, `korea.{enabled,cron,zone}`, `united-states.{enabled,cron,zone}`)로 관리한다. 시장별 `enabled` 기본값은 false, 기본 cron은 월~금 5분 주기다. 매매 판단 프롬프트는 `prompt-location`이 가리키는 외부 파일을 매 호출마다 다시 읽어 무중단 교체가 가능하며, 기본값은 `classpath:prompts/trading-advice.md`다. — @claude, 2026-08-23
+- [decision] `account` 모듈의 `application.port.in`, `application.result`, `domain.type` 패키지에 `@NamedInterface("api")` package-info를 추가해 공개했다. `AccountResult`는 토스증권 계좌에만 존재하는 `accountSequence`를 함께 노출해, 다른 모듈이 계좌 식별자 하나로 증권사·계좌번호·계좌 일련번호를 해석할 수 있다. — @claude, 2026-08-23
 - [decision] `agent`·`analysis` 모듈의 `application.port.in`, `application.command`, `application.result`, `domain.type` 패키지에 `@NamedInterface("api")` package-info를 추가해 다른 모듈에 공개했다. `trading`이 이 두 모듈의 UseCase를 Out Adapter에서 호출한다. — @claude, 2026-08-22
 
 ## 진행 중 / TODO
 <!-- 예: - [todo] 이메일 도메인 검증 정책 문서화 (#12) — @codex, 2026-08-13 -->
-- [todo] 자동매매(#48)는 신규 매수·매도만 실행한다. 주문 정정·취소 자동 실행은 미구현이며 필요 시 별도 이슈로 진행한다. — @claude, 2026-08-22
+- [todo] 자동매매(#48)는 신규 매수·매도만 실행한다. 주문 정정·취소 자동 실행은 미구현이며 필요 시 별도 이슈로 진행한다. — @claude, 2026-08-23
 
 ## Gotcha (재발 방지)
 <!-- 예: - [gotcha] H2 인메모리라 재기동 시 미완료 이벤트 유실, 리스너는 멱등. — @claude, 2026-08-13 -->
