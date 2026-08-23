@@ -41,6 +41,7 @@ erDiagram
 erDiagram
 	CUST_CUSTOMER {
 		char customer_id PK
+		varchar nickname
 		varchar email_address UK
 	}
 

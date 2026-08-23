@@ -217,6 +217,7 @@ class CustomerPersistenceIntegrationTest {
 		final CustomerResult result = findCustomerUseCase.findCustomer(customerId);
 
 		assertThat(result.customerId()).isEqualTo(customerId);
+		assertThat(result.nickname()).isEqualTo("토마스");
 		assertThat(result.emailAddress()).isEqualTo("customer@example.com");
 		assertThat(result.brokers())
 			.extracting(CustomerResult.Broker::brokerCode)
@@ -236,6 +237,7 @@ class CustomerPersistenceIntegrationTest {
 
 	private ObjectId registerCustomer(final String emailAddress) {
 		return manageCustomerUseCase.registerCustomer(ManageCustomerCommand.RegisterCustomer.builder()
+			.nickname("토마스")
 			.emailAddress(emailAddress)
 			.build());
 	}

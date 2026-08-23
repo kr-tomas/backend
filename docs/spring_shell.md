@@ -12,8 +12,10 @@ SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
 
 JLine 기반 UI가 색상 프롬프트, 명령 자동완성, 영구 히스토리와 `Ctrl-R` 검색을 제공한다.
 
-시작할 때 DB에서 EMAIL, Toss 인증정보, 자동매매 LLM 선택과 선택한 LLM 설정의 등록 여부를 출력한다.
-미등록 항목이 있으면 등록에 필요한 Shell 명령을 출력한다. 시작 과정에서는 입력을 강제하지 않는다.
+처음 시작할 때 고객이 없으면 닉네임과 이메일을 필수로 입력받아 DB에 고객을 생성한다.
+이후에는 닉네임이 포함된 환영 화면과 EMAIL, Toss 인증정보, 자동매매 LLM 설정 상태를 출력한다.
+증권사와 LLM이 미등록이면 등록에 필요한 Shell 명령을 출력한다.
+증권사 인증정보 등록이 완료되면 토스증권 계좌를 조회해 `Account`에 자동 저장한다.
 
 ```text
 tomas ❯ help
@@ -37,7 +39,7 @@ tomas ❯ trading prices --symbols AAPL,MSFT
 tomas ❯ trading candles --symbol AAPL --interval 1d --count 30
 tomas ❯ trading holdings --account-sequence 1 --symbol AAPL
 tomas ❯ report portfolio --account-sequence 1
-tomas ❯ customer register --email customer@example.com
+tomas ❯ customer register --nickname 토마스 --email customer@example.com
 tomas ❯ customer broker-register --customer-id <id> --broker TOSS --client-id <id>
 Client secret:
 ```

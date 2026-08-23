@@ -7,6 +7,7 @@ import kr.ai.tomas.customer.domain.type.ScheduledJobType;
 
 public record CustomerResponse(
 	String customerId,
+	String nickname,
 	String emailAddress,
 	List<Broker> brokers,
 	List<ScheduledJob> scheduledJobs
@@ -20,6 +21,7 @@ public record CustomerResponse(
 	public static CustomerResponse from(final CustomerResult result) {
 		return new CustomerResponse(
 			result.customerId().value(),
+			result.nickname(),
 			result.emailAddress(),
 			result.brokers().stream().map(Broker::from).toList(),
 			result.scheduledJobs().stream().map(ScheduledJob::from).toList()

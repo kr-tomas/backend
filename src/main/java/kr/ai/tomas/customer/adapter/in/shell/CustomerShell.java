@@ -23,11 +23,13 @@ public class CustomerShell {
 	private final ManageCustomerUseCase manageCustomerUseCase;
 	private final ShellOutput shellOutput;
 
-	@Command(name = "customer register", description = "이메일로 고객을 등록합니다.")
+	@Command(name = "customer register", description = "닉네임과 이메일로 고객을 등록합니다.")
 	public String registerCustomer(
+		@Option(longName = "nickname", required = true) final String nickname,
 		@Option(longName = "email", required = true) final String emailAddress
 	) {
-		return manageCustomerUseCase.registerCustomer(new ManageCustomerCommand.RegisterCustomer(emailAddress)).value();
+		return manageCustomerUseCase.registerCustomer(
+			new ManageCustomerCommand.RegisterCustomer(nickname, emailAddress)).value();
 	}
 
 	@Command(name = "customer find", description = "고객 등록 정보를 조회합니다.")

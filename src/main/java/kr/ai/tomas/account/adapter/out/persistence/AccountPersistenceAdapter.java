@@ -55,6 +55,10 @@ public class AccountPersistenceAdapter implements AccountPort {
 
 	@Override
 	public ObjectId registerTossBrokerage(final ManageAccountCommand.RegisterTossBrokerage command) {
+		final var registeredAccount = accountRepository.findByBrokerAndAccountNumber("TOSS", command.accountNumber());
+		if (registeredAccount.isPresent()) {
+			return ObjectId.of(registeredAccount.get().getAccountId());
+		}
 		final ObjectId accountId = objectIdGenerator.generate(
 			AccountObjectIdCode.BROKERAGE_ACCOUNT, TimestampMode.VISIBLE);
 		accountRepository.saveAndFlush(AccountEntity.builder()

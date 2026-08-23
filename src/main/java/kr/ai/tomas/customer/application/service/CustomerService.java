@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.transaction.annotation.Transactional;
 
 import kr.ai.tomas.common.annotation.UseCase;
+import kr.ai.tomas.common.event.ReliableEventPublisher;
 import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
 import kr.ai.tomas.customer.application.port.in.FindCustomerUseCase;
@@ -18,6 +19,7 @@ import kr.ai.tomas.customer.application.result.AutoTradingSettingResult;
 import kr.ai.tomas.customer.application.result.BrokerCredentialResult;
 import kr.ai.tomas.customer.application.result.LlmSettingResult;
 import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
+import kr.ai.tomas.customer.event.BrokerCredentialRegisteredEvent;
 import lombok.RequiredArgsConstructor;
 
 /** 고객 등록 정보와 정기 작업 구독을 관리합니다. */
@@ -27,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 public class CustomerService implements
 	ManageCustomerUseCase, FindScheduledJobRecipientsUseCase, FindCustomerUseCase, FindCustomerConfigurationUseCase {
 	private final CustomerPort customerPort;
+	private final ReliableEventPublisher eventPublisher;
 
 	@Override
 	public ObjectId registerCustomer(final ManageCustomerCommand.RegisterCustomer command) {
@@ -36,6 +39,7 @@ public class CustomerService implements
 	@Override
 	public void registerBroker(final ManageCustomerCommand.RegisterBroker command) {
 		customerPort.registerBroker(command);
+		eventPublisher.publish(new BrokerCredentialRegisteredEvent(command.customerId(), command.brokerCode()));
 	}
 
 	@Override

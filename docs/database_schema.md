@@ -236,7 +236,8 @@
 | 컬럼                       | 타입                       | 필수 | 설명                            | 암호화여부 |
 |----------------------------|----------------------------|-----:|---------------------------------|-----------:|
 | `customer_id`              | `VARCHAR(36)`                 |    Y | 고객 ObjectId                       |          N |
-| `email_address`            | `VARVARCHAR(512)`             |    Y | 리포트 수신 이메일. 고객별 유일 |          Y |
+| `nickname`                 | `VARCHAR(50)`               |    Y | Shell 환영 화면에 표시할 닉네임 |          N |
+| `email_address`            | `VARCHAR(1024)`             |    Y | 리포트 수신 이메일. 고객별 유일 |          Y |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                  |          N |
 
 ## `CUST.customer_broker`

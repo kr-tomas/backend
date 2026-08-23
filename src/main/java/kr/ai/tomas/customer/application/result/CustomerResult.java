@@ -10,6 +10,7 @@ import lombok.Builder;
 @Builder
 public record CustomerResult(
 	ObjectId customerId,
+	String nickname,
 	String emailAddress,
 	List<Broker> brokers,
 	List<ScheduledJob> scheduledJobs

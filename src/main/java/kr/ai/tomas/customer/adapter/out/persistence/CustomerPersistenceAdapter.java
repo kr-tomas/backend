@@ -45,6 +45,7 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 		final ObjectId customerId = objectIdGenerator.generate(CustomerObjectIdCode.CUSTOMER, TimestampMode.VISIBLE);
 		customerRepository.save(CustomerEntity.builder()
 			.customerId(customerId)
+			.nickname(command.nickname())
 			.emailAddress(command.emailAddress())
 			.build());
 		return customerId;
@@ -162,6 +163,7 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 	private CustomerResult toResult(final CustomerEntity customer) {
 		return CustomerResult.builder()
 			.customerId(ObjectId.of(customer.getCustomerId()))
+			.nickname(customer.getNickname())
 			.emailAddress(customer.getEmailAddress())
 			.brokers(customer.getBrokers().values().stream()
 				.map(broker -> CustomerResult.Broker.builder()

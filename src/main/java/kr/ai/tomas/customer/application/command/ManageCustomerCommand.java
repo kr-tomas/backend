@@ -10,7 +10,7 @@ public final class ManageCustomerCommand {
 	}
 
 	@Builder
-	public record RegisterCustomer(String emailAddress) {
+	public record RegisterCustomer(String nickname, String emailAddress) {
 	}
 
 	@Builder

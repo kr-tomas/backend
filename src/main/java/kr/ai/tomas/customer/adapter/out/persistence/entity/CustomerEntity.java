@@ -29,6 +29,8 @@ public class CustomerEntity extends AuditableEntity {
 	@Id
 	@Column(name = "customer_id", columnDefinition = "CHAR(36)")
 	private String customerId;
+	@Column(name = "nickname", nullable = false, length = 50)
+	private String nickname;
 	@Column(name = "email_address", nullable = false, unique = true, length = 1024)
 	@Convert(converter = SearchableEncryptedStringConverter.class)
 	private String emailAddress;
@@ -40,8 +42,9 @@ public class CustomerEntity extends AuditableEntity {
 	private final Map<ScheduledJobType, CustomerScheduledJobEntity> scheduledJobs = new HashMap<>();
 
 	@Builder
-	private CustomerEntity(final ObjectId customerId, final String emailAddress) {
+	private CustomerEntity(final ObjectId customerId, final String nickname, final String emailAddress) {
 		this.customerId = customerId.value();
+		this.nickname = nickname;
 		this.emailAddress = emailAddress;
 	}
 

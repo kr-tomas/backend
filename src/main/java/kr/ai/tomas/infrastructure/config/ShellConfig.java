@@ -5,6 +5,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.shell.jline.PromptProvider;
 
+import org.jline.reader.LineReader;
+import org.jline.reader.LineReaderBuilder;
 import org.jline.terminal.Terminal;
 import org.jline.utils.AttributedStringBuilder;
 import org.jline.utils.AttributedStyle;
@@ -14,6 +16,7 @@ import tools.jackson.databind.ObjectMapper;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
 import kr.ai.tomas.common.shell.ShellOutput;
 import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
+import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
 
 @Configuration
 @NonProductionProfile
@@ -29,12 +32,19 @@ public class ShellConfig {
 	}
 
 	@Bean
+	LineReader setupLineReader(final Terminal terminal) {
+		return LineReaderBuilder.builder().terminal(terminal).build();
+	}
+
+	@Bean
 	@ConditionalOnProperty(name = "tomas.shell.setup.enabled", havingValue = "true", matchIfMissing = true)
 	ShellSetupRunner shellSetupRunner(
 		final FindCustomerConfigurationUseCase findConfigurationUseCase,
+		final ManageCustomerUseCase manageCustomerUseCase,
+		final LineReader setupLineReader,
 		final Terminal terminal
 	) {
-		return new ShellSetupRunner(findConfigurationUseCase, terminal);
+		return new ShellSetupRunner(findConfigurationUseCase, manageCustomerUseCase, setupLineReader, terminal);
 	}
 
 	@Bean
