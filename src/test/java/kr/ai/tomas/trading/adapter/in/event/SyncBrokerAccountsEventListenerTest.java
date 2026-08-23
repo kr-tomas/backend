@@ -1,10 +1,14 @@
 package kr.ai.tomas.trading.adapter.in.event;
 
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.lang.reflect.Method;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import kr.ai.tomas.account.application.port.in.ManageAccountUseCase;
 import kr.ai.tomas.common.persistence.ObjectId;
@@ -14,6 +18,14 @@ import kr.ai.tomas.trading.application.result.BrokerAccountsResult;
 import kr.ai.tomas.trading.domain.type.Broker;
 
 class SyncBrokerAccountsEventListenerTest {
+	@Test
+	void 커밋_후_계좌동기화는_새_트랜잭션에서_실행한다() throws NoSuchMethodException {
+		final Method sync = SyncBrokerAccountsEventListener.class
+			.getDeclaredMethod("sync", BrokerCredentialRegisteredEvent.class);
+
+		assertThat(sync.getAnnotation(Transactional.class).propagation()).isEqualTo(Propagation.REQUIRES_NEW);
+	}
+
 	@Test
 	void 증권사_키를_등록하면_토스계좌를_저장한다() {
 		final FindAccountsUseCase findAccountsUseCase = mock(FindAccountsUseCase.class);

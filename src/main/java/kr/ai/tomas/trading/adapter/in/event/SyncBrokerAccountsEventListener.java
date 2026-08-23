@@ -2,6 +2,8 @@ package kr.ai.tomas.trading.adapter.in.event;
 
 import java.math.BigDecimal;
 
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -24,6 +26,7 @@ public class SyncBrokerAccountsEventListener {
 	private final ManageAccountUseCase manageAccountUseCase;
 
 	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void sync(final BrokerCredentialRegisteredEvent event) {
 		final Broker broker = Broker.from(event.brokerCode());
 		findAccountsUseCase.findAccounts(new FindAccountsCommand(broker)).account()
