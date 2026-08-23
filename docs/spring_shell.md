@@ -5,8 +5,10 @@ REST API와 같은 Application UseCase를 `local`, `dev` 프로필의 터미널�
 ## 실행
 
 ```bash
-SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
+./run.sh local
 ```
+
+방향키 선택 UI에는 실제 TTY가 필요하므로 Gradle `bootRun`이나 IDE 일반 출력 콘솔 대신 `run.sh`를 사용한다.
 
 애플리케이션이 시작되면 `help`로 전체 명령을 확인한다.
 
