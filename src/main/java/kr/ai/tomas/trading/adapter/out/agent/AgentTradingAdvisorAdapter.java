@@ -11,6 +11,7 @@ import kr.ai.tomas.agent.application.port.in.ManageAgentUseCase;
 import kr.ai.tomas.agent.application.result.AgentMessageResult;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.trading.adapter.out.agent.config.TradingAdvisorProperties;
 import kr.ai.tomas.trading.application.command.TradingAdviceCommand;
 import kr.ai.tomas.trading.application.port.out.TradingAdvisorPort;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;

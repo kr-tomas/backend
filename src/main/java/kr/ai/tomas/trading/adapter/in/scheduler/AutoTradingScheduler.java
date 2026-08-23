@@ -1,11 +1,12 @@
 package kr.ai.tomas.trading.adapter.in.scheduler;
 
 import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.trading.adapter.in.scheduler.config.AutoTradingProperties.MarketOption;
+import kr.ai.tomas.trading.adapter.in.scheduler.config.AutoTradingProperties;
 import kr.ai.tomas.trading.application.command.ExecuteAutoTradingCommand;
 import kr.ai.tomas.trading.application.command.FindMarketScheduleCommand;
 import kr.ai.tomas.trading.application.port.in.ExecuteAutoTradingUseCase;
 import kr.ai.tomas.trading.application.port.in.FindMarketScheduleUseCase;
-import kr.ai.tomas.trading.adapter.in.scheduler.AutoTradingProperties.MarketOption;
 import kr.ai.tomas.trading.domain.type.Market;
 import lombok.RequiredArgsConstructor;
 

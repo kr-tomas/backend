@@ -4,6 +4,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.trading.adapter.in.scheduler.config.AutoTradingProperties;
 import kr.ai.tomas.trading.application.port.in.ExecuteAutoTradingUseCase;
 import kr.ai.tomas.trading.application.port.in.FindMarketScheduleUseCase;
 import kr.ai.tomas.trading.domain.type.Market;

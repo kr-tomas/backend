@@ -18,6 +18,7 @@ import kr.ai.tomas.agent.domain.type.LlmProvider;
 import kr.ai.tomas.agent.domain.type.MessageRole;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.trading.adapter.out.agent.config.TradingAdvisorProperties;
 import kr.ai.tomas.trading.application.command.TradingAdviceCommand;
 import kr.ai.tomas.trading.domain.exception.TradingErrorCode;
 import kr.ai.tomas.trading.domain.exception.TradingException;

@@ -1,4 +1,4 @@
-package kr.ai.tomas.trading.adapter.out.agent;
+package kr.ai.tomas.trading.adapter.out.agent.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

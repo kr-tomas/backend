@@ -1,4 +1,4 @@
-package kr.ai.tomas.trading.adapter.in.scheduler;
+package kr.ai.tomas.trading.adapter.in.scheduler.config;
 
 import java.math.BigDecimal;
 
