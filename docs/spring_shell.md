@@ -10,9 +10,11 @@ SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
 
 애플리케이션이 시작되면 `help`로 전체 명령을 확인한다.
 
+JLine 기반 UI가 색상 프롬프트, 명령 자동완성, 영구 히스토리와 `Ctrl-R` 검색을 제공한다.
+
 ```text
-shell:> help
-shell:> help trading order-place
+tomas ❯ help
+tomas ❯ help trading order-place
 ```
 
 ## 입력 규칙
@@ -26,13 +28,13 @@ shell:> help trading order-place
 ## 예시
 
 ```text
-shell:> analysis fear-greed
-shell:> exchange rate --base USD --quote KRW --amount 100
-shell:> trading prices --symbols AAPL,MSFT
-shell:> trading candles --symbol AAPL --interval 1d --count 30
-shell:> trading holdings --account-sequence 1 --symbol AAPL
-shell:> report portfolio --account-sequence 1
-shell:> customer broker-register --customer-id <id> --broker TOSS --client-id <id>
+tomas ❯ analysis fear-greed
+tomas ❯ exchange rate --base USD --quote KRW --amount 100
+tomas ❯ trading prices --symbols AAPL,MSFT
+tomas ❯ trading candles --symbol AAPL --interval 1d --count 30
+tomas ❯ trading holdings --account-sequence 1 --symbol AAPL
+tomas ❯ report portfolio --account-sequence 1
+tomas ❯ customer broker-register --customer-id <id> --broker TOSS --client-id <id>
 Client secret:
 ```
 

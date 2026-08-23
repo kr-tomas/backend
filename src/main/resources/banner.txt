@@ -1,0 +1,10 @@
+${AnsiColor.BRIGHT_CYAN}
+  ████████╗ ██████╗ ███╗   ███╗ █████╗ ███████╗
+  ╚══██╔══╝██╔═══██╗████╗ ████║██╔══██╗██╔════╝
+     ██║   ██║   ██║██╔████╔██║███████║███████╗
+     ██║   ██║   ██║██║╚██╔╝██║██╔══██║╚════██║
+     ██║   ╚██████╔╝██║ ╚═╝ ██║██║  ██║███████║
+     ╚═╝    ╚═════╝ ╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝
+${AnsiColor.DEFAULT}
+  Trading Operations & Market Analytics System
+  ${AnsiColor.BRIGHT_BLACK}Type ${AnsiColor.BRIGHT_WHITE}help${AnsiColor.BRIGHT_BLACK} to explore commands · Tab to complete · Ctrl-R to search history${AnsiColor.DEFAULT}
