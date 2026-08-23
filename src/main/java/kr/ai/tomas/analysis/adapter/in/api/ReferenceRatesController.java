@@ -10,6 +10,9 @@ import kr.ai.tomas.analysis.application.result.ReferenceRatesResult;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import lombok.RequiredArgsConstructor;
 
 @NonProductionProfile
@@ -26,6 +29,7 @@ public class ReferenceRatesController {
 	 * @return 최신 기준금리 API 응답
 	 */
 	@GetMapping("/reference-rates")
+	@EventTracked(serviceCode = EventServiceCode.ANALYSIS, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<ReferenceRatesResponse> findReferenceRates() {
 		final ReferenceRatesResult result = findReferenceRatesUseCase.findReferenceRates();
 		return ResponseEntity.ok(ReferenceRatesResponse.from(result));

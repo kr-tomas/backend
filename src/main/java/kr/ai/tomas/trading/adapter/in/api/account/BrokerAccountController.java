@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.trading.application.command.FindAccountsCommand;
 import kr.ai.tomas.trading.application.port.in.FindAccountsUseCase;
 import kr.ai.tomas.trading.application.result.BrokerAccountsResult;
@@ -30,6 +33,7 @@ public class BrokerAccountController {
 	 * @return 브로커와 계좌 목록
 	 */
 	@GetMapping
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<AccountsResponse> findAccounts(@RequestParam final String broker) {
 		FindAccountsCommand command = new FindAccountsCommand(Broker.from(broker));
 		BrokerAccountsResult result = findAccountsUseCase.findAccounts(command);

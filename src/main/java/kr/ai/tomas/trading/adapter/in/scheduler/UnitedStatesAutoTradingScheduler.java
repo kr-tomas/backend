@@ -4,6 +4,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.trading.adapter.in.scheduler.config.AutoTradingProperties;
 import kr.ai.tomas.trading.application.port.in.ExecuteAutoTradingUseCase;
 import kr.ai.tomas.trading.application.port.in.FindMarketScheduleUseCase;
@@ -25,6 +28,7 @@ public class UnitedStatesAutoTradingScheduler extends AutoTradingScheduler {
 		cron = "${trading.auto-trading.united-states.cron}",
 		zone = "${trading.auto-trading.united-states.zone}"
 	)
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public void executeAutoTrading() {
 		executeAutoTrading(Market.US, properties().unitedStates());
 	}

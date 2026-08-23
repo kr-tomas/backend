@@ -13,6 +13,9 @@ import jakarta.validation.Valid;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.reporting.application.port.in.CreateMarkdownDocumentUseCase;
 import kr.ai.tomas.reporting.application.result.MarkdownDocumentResult;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +35,7 @@ public class MarkdownDocumentController {
 	 * @return 생성된 Markdown 문서 정보
 	 */
 	@PostMapping
+	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<MarkdownDocumentResponse> createMarkdownDocument(
 		@Valid @RequestBody final CreateMarkdownDocumentRequest request
 	) {

@@ -17,6 +17,9 @@ import kr.ai.tomas.agent.domain.type.LlmProvider;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.common.persistence.ObjectId;
 import lombok.RequiredArgsConstructor;
 
@@ -35,6 +38,7 @@ public class AgentController {
 	 * @return 생성된 세션 ID를 담은 응답
 	 */
 	@PostMapping
+	@EventTracked(serviceCode = EventServiceCode.AGENT, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<AgentResponse.SessionCreated> startSession() {
 		final ObjectId sessionId = manageAgentUseCase.startSession();
 		return ResponseEntity.status(CREATED).body(new AgentResponse.SessionCreated(sessionId.value()));
@@ -48,6 +52,7 @@ public class AgentController {
 	 * @return 에이전트 응답 메시지
 	 */
 	@PostMapping("/{sessionId}/messages")
+	@EventTracked(serviceCode = EventServiceCode.AGENT, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<AgentResponse.Message> sendMessage(
 		@PathVariable final String sessionId,
 		@RequestBody final AgentRequest.SendMessage request
@@ -67,6 +72,7 @@ public class AgentController {
 	 * @return 세션과 대화 이력을 담은 응답
 	 */
 	@GetMapping("/{sessionId}")
+	@EventTracked(serviceCode = EventServiceCode.AGENT, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<AgentResponse.SessionDetail> findSession(@PathVariable final String sessionId) {
 		return ResponseEntity.ok(AgentResponse.SessionDetail.from(
 			findAgentSessionUseCase.findSession(ObjectId.of(sessionId))));

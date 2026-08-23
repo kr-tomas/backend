@@ -6,6 +6,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.customer.application.port.in.FindScheduledJobRecipientsUseCase;
 import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
 import kr.ai.tomas.reporting.application.command.SendReportEmailCommand;
@@ -28,6 +31,7 @@ public class MacroeconomicReportScheduler {
 
 	/** 발송을 신청한 고객이 있는 경우 기존 비동기 리포트 생성 흐름을 시작합니다. */
 	@Scheduled(cron = "${reporting.macroeconomic.schedule.cron}", zone = "${reporting.macroeconomic.schedule.zone}")
+	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.ORIGINAL)
 	public void createDailyReport() {
 		final List<ScheduledJobRecipientResult> recipients = findRecipientsUseCase.findMacroeconomicReportRecipients();
 		if (recipients.isEmpty() || hasNoBusinessMarket()) {

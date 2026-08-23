@@ -42,7 +42,7 @@ public class AmendStockOrderService implements AmendStockOrderUseCase {
 	private final Clock clock;
 
 	@Override
-	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.REQUIRED)
 	public StockOrderAmendmentResult amendOrder(final AmendStockOrderCommand command) {
 		final EventTrace trace = eventTraceContext.current();
 		historyPort.prepare(prepare(command, trace));

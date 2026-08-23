@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.reporting.application.port.in.CreatePortfolioReportUseCase;
 import kr.ai.tomas.reporting.application.result.PortfolioReportRequestResult;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +28,7 @@ public class PortfolioReportController {
 
 	/** 요청한 증권사 계좌 상태를 조회하여 Markdown과 PDF 리포트를 생성합니다. */
 	@PostMapping
+	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<PortfolioReportResponse> createPortfolioReport(
 		@RequestParam(defaultValue = "TOSS") final String broker,
 		@RequestParam final int accountSequence

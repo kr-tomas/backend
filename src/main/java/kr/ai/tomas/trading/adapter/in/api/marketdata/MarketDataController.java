@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.trading.application.command.MarketDataCommand;
 import kr.ai.tomas.trading.application.port.in.FindMarketDataUseCase;
 import kr.ai.tomas.trading.domain.Symbol;
@@ -29,6 +32,7 @@ public class MarketDataController {
 	private final FindMarketDataUseCase findMarketDataUseCase;
 
 	@GetMapping("/prices")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<MarketDataResponse.Prices> findPrices(
 		@RequestParam final List<String> symbols
 	) {
@@ -39,6 +43,7 @@ public class MarketDataController {
 	}
 
 	@GetMapping("/candles/{symbol}")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<MarketDataResponse.Candles> findCandles(
 		@PathVariable final String symbol,
 		@RequestParam final String interval,
@@ -53,6 +58,7 @@ public class MarketDataController {
 	}
 
 	@GetMapping("/trades/{symbol}")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<MarketDataResponse.Trades> findTrades(
 		@PathVariable final String symbol,
 		@RequestParam(defaultValue = "50") final int count
@@ -62,12 +68,14 @@ public class MarketDataController {
 	}
 
 	@GetMapping("/orderbook/{symbol}")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<MarketDataResponse.Orderbook> findOrderbook(@PathVariable final String symbol) {
 		final MarketDataCommand.Orderbook command = new MarketDataCommand.Orderbook(new Symbol(symbol));
 		return ResponseEntity.ok(MarketDataResponse.Orderbook.from(findMarketDataUseCase.findOrderbook(command)));
 	}
 
 	@GetMapping("/price-limits/{symbol}")
+	@EventTracked(serviceCode = EventServiceCode.TRADING, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<MarketDataResponse.PriceLimits> findPriceLimits(@PathVariable final String symbol) {
 		final MarketDataCommand.PriceLimits command = new MarketDataCommand.PriceLimits(new Symbol(symbol));
 		return ResponseEntity.ok(MarketDataResponse.PriceLimits.from(findMarketDataUseCase.findPriceLimits(command)));

@@ -85,7 +85,7 @@ CreatePortfolioReportService → PortfolioDataRequestedEvent
 ```
 
 - 발행은 `ApplicationEventPublisher`가 아니라 `ReliableEventPublisher`의 `publish()` / `publishAsync()`(최대 5회 재시도) / `publishAsyncUnlimited()`(전달 보장 우선, ASYNC 전용)를 사용한다.
-- 이벤트와 Command는 `TraceableEvent`를 구현하고, 진입점은 `@EventTracked(serviceCode = ..., propagation = ORIGINAL)`, 후속 단계는 `NEXT` 또는 `CURRENT`를 사용한다.
+- 이벤트와 Command는 `TraceableEvent`를 구현한다. `adapter.in`의 모든 진입 함수는 `@EventTracked`를 선언해 이벤트 로그를 남기며, Controller·Scheduler는 `ORIGINAL`, 이벤트 리스너는 `NEXT` 또는 `CURRENT`, Application Service는 `REQUIRED`를 사용한다.
 - 이벤트 ID 형식: `yyyyMMddHHmmssSS(16) + 서비스코드(4) + UUID(32) + 순번(2)`. 원거래는 `00`, 최초 트랜잭션은 `01`.
 - 추적 식별자는 `event.traceOrgEventIdValue()`처럼 의미 단위 접근 함수로 조회하고 `event.trace().orgEventId().value()` 같은 연속 탐색을 하지 않는다.
 - 재시도는 `@RetryableOperation`으로 선언한다. 호출부에 반복문/`Thread.sleep()`을 직접 쓰지 않는다. 기본 정책: 최초 호출 → 즉시 ×2 → 1s → 2s → 4s, 재시도 대상 상태 코드는 `429`, `500`.

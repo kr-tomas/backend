@@ -36,7 +36,7 @@ public class CreateMacroeconomicReportService implements CreateMacroeconomicRepo
 	 * @return 생성된 거시경제 리포트 정보
 	 */
 	@Override
-	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.ORIGINAL)
+	@EventTracked(serviceCode = EventServiceCode.REPORTING, propagation = EventTracePropagation.REQUIRED)
 	public MacroeconomicReportRequestResult createMacroeconomicReport() {
 		final String reportId = REPORT_DATE_FORMAT.format(LocalDate.now(clock)) + "-macroeconomic-report";
 		final EventTrace trace = eventTraceContext.current();

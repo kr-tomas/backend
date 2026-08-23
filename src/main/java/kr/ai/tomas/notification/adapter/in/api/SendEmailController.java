@@ -13,6 +13,9 @@ import jakarta.validation.Valid;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.event.EventServiceCode;
+import kr.ai.tomas.common.event.annotation.EventTracePropagation;
+import kr.ai.tomas.common.event.annotation.EventTracked;
 import kr.ai.tomas.notification.application.port.in.SendEmailUseCase;
 import kr.ai.tomas.notification.domain.email.EmailDeliveryResult;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +36,7 @@ public class SendEmailController {
 	 * @return 이메일 발송 식별자와 완료 시각
 	 */
 	@PostMapping
+	@EventTracked(serviceCode = EventServiceCode.NOTIFICATION, propagation = EventTracePropagation.ORIGINAL)
 	public ResponseEntity<SendEmailResponse> send(
 		@Valid @RequestBody final SendEmailRequest request
 	) {
