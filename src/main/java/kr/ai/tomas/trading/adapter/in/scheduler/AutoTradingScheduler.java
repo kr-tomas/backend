@@ -8,6 +8,8 @@ import kr.ai.tomas.trading.application.command.FindMarketScheduleCommand;
 import kr.ai.tomas.trading.application.port.in.ExecuteAutoTradingUseCase;
 import kr.ai.tomas.trading.application.port.in.FindMarketScheduleUseCase;
 import kr.ai.tomas.trading.domain.type.Market;
+import kr.ai.tomas.agent.domain.type.LlmProvider;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -20,6 +22,7 @@ abstract class AutoTradingScheduler {
 	private final ExecuteAutoTradingUseCase executeAutoTradingUseCase;
 	private final FindMarketScheduleUseCase findMarketScheduleUseCase;
 	private final AutoTradingProperties properties;
+	private final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
 
 	/** 해당 시장의 자동매매가 켜져 있고 주문을 접수할 수 있으면 자동매매를 실행합니다. */
 	protected void executeAutoTrading(final Market market, final MarketOption option) {
@@ -27,8 +30,10 @@ abstract class AutoTradingScheduler {
 			return;
 		}
 
+		final var setting = findCustomerConfigurationUseCase.findLatestAutoTradingSetting();
 		executeAutoTradingUseCase.executeAutoTrading(new ExecuteAutoTradingCommand(
-			ObjectId.of(properties.accountId()), properties.buyRatio(), market));
+			ObjectId.of(properties.accountId()), properties.buyRatio(), market,
+			LlmProvider.from(setting.provider())));
 	}
 
 	/** 자동매매 설정을 반환합니다. */

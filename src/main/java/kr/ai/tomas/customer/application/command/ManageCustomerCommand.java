@@ -29,4 +29,20 @@ public final class ManageCustomerCommand {
 		boolean enabled
 	) {
 	}
+
+	@Builder
+	public record RegisterLlm(
+		ObjectId customerId,
+		String provider,
+		String apiKey,
+		String model
+	) {
+	}
+
+	@Builder
+	public record ChangeAutoTradingLlm(
+		ObjectId customerId,
+		String provider
+	) {
+	}
 }

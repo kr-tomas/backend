@@ -10,11 +10,6 @@ import lombok.Getter;
 public class TossBrokerProperties {
 	@Value("${broker.toss.baseUrl:https://openapi.tossinvest.com}")
 	private String baseUrl;
-	@Value("${broker.toss.clientId}")
-	private String clientId;
-	@Value("${broker.toss.clientSecret}")
-	private String clientSecret;
-
 	@Value("${broker.toss.path.auth:/oauth2/token}")
 	private String issueTokenPath;
 	@Value("${broker.toss.path.accounts:/api/v1/accounts}")

@@ -11,13 +11,14 @@ import org.springframework.shell.core.command.CommandRegistry;
 import org.springframework.test.context.ActiveProfiles;
 
 @ActiveProfiles("local")
-@SpringBootTest(properties = "server.port=0")
+@SpringBootTest(properties = {"server.port=0", "tomas.shell.setup.enabled=false"})
 class ShellCommandRegistrationTest {
 	private static final Set<String> API_COMMANDS = Set.of(
 		"account find",
 		"agent start", "agent send", "agent find",
 		"analysis fear-greed", "analysis reference-rates",
-		"customer find", "customer broker-register", "customer scheduled-job",
+		"customer find", "customer broker-register", "customer llm-register",
+		"customer auto-trading-llm", "customer scheduled-job",
 		"exchange rate",
 		"email send",
 		"report macroeconomic", "report portfolio", "report markdown", "report pdf", "report email",

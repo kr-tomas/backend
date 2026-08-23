@@ -12,7 +12,9 @@ import org.springframework.http.MediaType;
 import org.springframework.web.client.RestTemplate;
 
 import kr.ai.tomas.agent.adapter.out.llm.LlmApiExecutor;
+import kr.ai.tomas.agent.domain.type.LlmProvider;
 import kr.ai.tomas.common.annotation.Client;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
 
 /** OpenAI Chat Completions API를 호출합니다. */
 @Client
@@ -22,6 +24,7 @@ public class OpenAiClient {
 	private final RestTemplate restTemplate;
 	private final OpenAiProperties properties;
 	private final LlmApiExecutor apiExecutor;
+	private final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
 
 	/**
 	 * OpenAI Client를 생성합니다.
@@ -33,11 +36,13 @@ public class OpenAiClient {
 	public OpenAiClient(
 		@Qualifier(LLM_REST_TEMPLATE) final RestTemplate restTemplate,
 		final OpenAiProperties properties,
-		final LlmApiExecutor apiExecutor
+		final LlmApiExecutor apiExecutor,
+		final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase
 	) {
 		this.restTemplate = restTemplate;
 		this.properties = properties;
 		this.apiExecutor = apiExecutor;
+		this.findCustomerConfigurationUseCase = findCustomerConfigurationUseCase;
 	}
 
 	/**
@@ -47,14 +52,15 @@ public class OpenAiClient {
 	 * @return OpenAI 응답
 	 */
 	public OpenAiChatResponse generateReply(final List<OpenAiChatRequest.Message> messages) {
+		final var setting = findCustomerConfigurationUseCase.findLatestLlmSetting(LlmProvider.CHATGPT.name());
 		final HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
-		headers.setBearerAuth(properties.getApiKey());
+		headers.setBearerAuth(setting.apiKey());
 
 		return apiExecutor.execute(() -> restTemplate.exchange(
 			properties.getBaseUrl() + CHAT_COMPLETIONS_PATH,
 			HttpMethod.POST,
-			new HttpEntity<>(new OpenAiChatRequest(properties.getModel(), messages), headers),
+			new HttpEntity<>(new OpenAiChatRequest(setting.model(), messages), headers),
 			OpenAiChatResponse.class
 		));
 	}

@@ -10,8 +10,4 @@ import lombok.Getter;
 public class GeminiProperties {
 	@Value("${agent.llm.gemini.base-url}")
 	private String baseUrl;
-	@Value("${agent.llm.gemini.api-key}")
-	private String apiKey;
-	@Value("${agent.llm.gemini.model}")
-	private String model;
 }

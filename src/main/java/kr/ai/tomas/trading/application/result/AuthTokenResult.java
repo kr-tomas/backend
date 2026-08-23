@@ -11,6 +11,6 @@ public record AuthTokenResult(
 	LocalDateTime expiresIn
 ) {
 	public boolean isExpired() {
-		return LocalDateTime.now().isAfter(expiresIn);
+		return expiresIn == null || LocalDateTime.now().isAfter(expiresIn);
 	}
 }

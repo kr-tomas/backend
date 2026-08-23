@@ -25,6 +25,8 @@ erDiagram
 	TRAD_ORDER_HISTORY ||--o| TRAD_ORDER_CANCELLATION_HISTORY : "주문 취소"
 
 	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_BROKER : "등록 증권사"
+	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_LLM : "LLM 설정"
+	CUST_CUSTOMER ||--o| CUST_CUSTOMER_AUTO_TRADING : "자동매매 LLM"
 	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_SCHEDULED_JOB : "정기 작업 구독"
 
 	AGNT_AGENT_SESSION ||--o{ AGNT_AGENT_MESSAGE : "대화 메시지"
@@ -57,7 +59,22 @@ erDiagram
 		boolean enabled
 	}
 
+	CUST_CUSTOMER_LLM {
+		uuid customer_llm_id PK
+		char customer_id FK
+		varchar provider
+		varchar api_key
+		varchar model
+	}
+
+	CUST_CUSTOMER_AUTO_TRADING {
+		char customer_id PK, FK
+		varchar llm_provider
+	}
+
 	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_BROKER : "customer_id"
+	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_LLM : "customer_id"
+	CUST_CUSTOMER ||--o| CUST_CUSTOMER_AUTO_TRADING : "customer_id"
 	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_SCHEDULED_JOB : "customer_id"
 ```
 
@@ -224,4 +241,3 @@ erDiagram
 
 	AGNT_AGENT_SESSION ||--o{ AGNT_AGENT_MESSAGE : "session_id"
 ```
-

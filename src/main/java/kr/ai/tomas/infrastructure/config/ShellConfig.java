@@ -1,9 +1,12 @@
 package kr.ai.tomas.infrastructure.config;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.shell.jline.PromptProvider;
 
+import org.jline.reader.LineReader;
+import org.jline.terminal.Terminal;
 import org.jline.utils.AttributedStringBuilder;
 import org.jline.utils.AttributedStyle;
 
@@ -11,6 +14,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import kr.ai.tomas.common.annotation.NonProductionProfile;
 import kr.ai.tomas.common.shell.ShellOutput;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
+import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
 
 @Configuration
 @NonProductionProfile
@@ -23,6 +28,17 @@ public class ShellConfig {
 			.style(AttributedStyle.DEFAULT.foreground(AttributedStyle.GREEN))
 			.append(" ❯ ")
 			.toAttributedString();
+	}
+
+	@Bean
+	@ConditionalOnProperty(name = "tomas.shell.setup.enabled", havingValue = "true", matchIfMissing = true)
+	ShellSetupRunner shellSetupRunner(
+		final FindCustomerConfigurationUseCase findConfigurationUseCase,
+		final ManageCustomerUseCase manageCustomerUseCase,
+		final LineReader lineReader,
+		final Terminal terminal
+	) {
+		return new ShellSetupRunner(findConfigurationUseCase, manageCustomerUseCase, lineReader, terminal);
 	}
 
 	@Bean

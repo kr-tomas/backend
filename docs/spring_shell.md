@@ -12,6 +12,9 @@ SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
 
 JLine 기반 UI가 색상 프롬프트, 명령 자동완성, 영구 히스토리와 `Ctrl-R` 검색을 제공한다.
 
+시작할 때 DB에서 Toss 인증정보, 자동매매 LLM 선택, 선택한 LLM의 API 키와 모델을 확인한다.
+필수 설정이 없으면 이메일과 누락된 값을 숨김 입력으로 받아 Customer 설정에 암호화 저장한 뒤 Shell을 실행한다.
+
 ```text
 tomas ❯ help
 tomas ❯ help trading order-place

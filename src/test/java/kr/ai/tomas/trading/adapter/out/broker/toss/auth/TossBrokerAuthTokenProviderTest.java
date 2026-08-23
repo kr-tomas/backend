@@ -15,7 +15,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
+import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
+import kr.ai.tomas.customer.application.result.BrokerCredentialResult;
 import kr.ai.tomas.trading.application.command.IssueAuthTokenCommand;
 import kr.ai.tomas.trading.application.port.out.BrokerAuthTokenPersistencePort;
 import kr.ai.tomas.trading.application.port.out.BrokerAuthTokenPort;
@@ -37,7 +39,13 @@ class TossBrokerAuthTokenProviderTest {
 	private BrokerAuthTokenPersistencePort brokerAuthTokenPersistencePort;
 
 	@Mock
-	private TossBrokerProperties properties;
+	private FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
+
+	private static final String CREDENTIAL_ID = "CUST-CSTM-20260823000000-aaaaaaaaaaa";
+
+	private BrokerCredentialResult credential() {
+		return new BrokerCredentialResult(ObjectId.of(CREDENTIAL_ID), "TOSS", "client-id", "client-secret");
+	}
 
 	@Nested
 	@DisplayName("provider 메서드는")
@@ -47,6 +55,8 @@ class TossBrokerAuthTokenProviderTest {
 		@DisplayName("캐시에 만료되지 않은 토큰이 있으면 캐시의 토큰을 반환한다")
 		void shouldReturnCachedTokenWhenValidTokenExistsInCache() {
 			/* given */
+			when(findCustomerConfigurationUseCase.findLatestBrokerCredential("TOSS"))
+				.thenReturn(credential());
 			AuthTokenResult cachedToken = new AuthTokenResult(
 				Broker.TOSS,
 				"cached-token",
@@ -56,7 +66,7 @@ class TossBrokerAuthTokenProviderTest {
 			log.info("Testing cached token lookup. broker={}, expired={}",
 				cachedToken.broker(), cachedToken.isExpired());
 
-			when(brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS))
+			when(brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS, CREDENTIAL_ID))
 				.thenReturn(Optional.of(cachedToken));
 
 			/* when */
@@ -68,19 +78,21 @@ class TossBrokerAuthTokenProviderTest {
 			assertThat(result).isEqualTo(cachedToken);
 
 			verify(brokerAuthTokenPersistencePort)
-				.findAuthTokenByBroker(Broker.TOSS);
+				.findAuthTokenByBroker(Broker.TOSS, CREDENTIAL_ID);
 
 			verify(brokerAuthTokenPort, never())
 				.issue(any(IssueAuthTokenCommand.class));
 
 			verify(brokerAuthTokenPersistencePort, never())
-				.saveAuthToken(any(), any());
+				.saveAuthToken(any(), anyString(), any());
 		}
 
 		@Test
 		@DisplayName("캐시에 토큰이 없으면 토큰을 발급받아 저장한 후 반환한다")
 		void shouldIssueAndCacheTokenWhenTokenDoesNotExistInCache() {
 			/* given */
+			when(findCustomerConfigurationUseCase.findLatestBrokerCredential("TOSS"))
+				.thenReturn(credential());
 			AuthTokenResult issuedToken = new AuthTokenResult(
 				Broker.TOSS,
 				"issued-token",
@@ -97,19 +109,12 @@ class TossBrokerAuthTokenProviderTest {
 			log.info("Testing token issuance for cache miss. broker={}, cachePresent={}",
 				Broker.TOSS, false);
 
-			when(brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS))
+			when(brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS, CREDENTIAL_ID))
 				.thenReturn(Optional.empty());
-
-			when(properties.getClientId())
-				.thenReturn("client-id");
-
-			when(properties.getClientSecret())
-				.thenReturn("client-secret");
-
 			when(brokerAuthTokenPort.issue(any(IssueAuthTokenCommand.class)))
 				.thenReturn(issuedToken);
 
-			when(brokerAuthTokenPersistencePort.saveAuthToken(Broker.TOSS, issuedToken))
+			when(brokerAuthTokenPersistencePort.saveAuthToken(Broker.TOSS, CREDENTIAL_ID, issuedToken))
 				.thenReturn(savedToken);
 
 			/* when */
@@ -123,16 +128,18 @@ class TossBrokerAuthTokenProviderTest {
 			verifyIssueAuthTokenCommand();
 
 			verify(brokerAuthTokenPersistencePort)
-				.findAuthTokenByBroker(Broker.TOSS);
+				.findAuthTokenByBroker(Broker.TOSS, CREDENTIAL_ID);
 
 			verify(brokerAuthTokenPersistencePort)
-				.saveAuthToken(Broker.TOSS, issuedToken);
+				.saveAuthToken(Broker.TOSS, CREDENTIAL_ID, issuedToken);
 		}
 
 		@Test
 		@DisplayName("캐시에 만료된 토큰이 있으면 토큰을 재발급받아 저장한 후 반환한다")
 		void shouldIssueAndCacheTokenWhenCachedTokenIsExpired() {
 			/* given */
+			when(findCustomerConfigurationUseCase.findLatestBrokerCredential("TOSS"))
+				.thenReturn(credential());
 			AuthTokenResult expiredToken = new AuthTokenResult(
 				Broker.TOSS,
 				"expired-token",
@@ -156,19 +163,12 @@ class TossBrokerAuthTokenProviderTest {
 			log.info("Testing token reissue. broker={}, cachedTokenExpired={}",
 				expiredToken.broker(), expiredToken.isExpired());
 
-			when(brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS))
+			when(brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS, CREDENTIAL_ID))
 				.thenReturn(Optional.of(expiredToken));
-
-			when(properties.getClientId())
-				.thenReturn("client-id");
-
-			when(properties.getClientSecret())
-				.thenReturn("client-secret");
-
 			when(brokerAuthTokenPort.issue(any(IssueAuthTokenCommand.class)))
 				.thenReturn(issuedToken);
 
-			when(brokerAuthTokenPersistencePort.saveAuthToken(Broker.TOSS, issuedToken))
+			when(brokerAuthTokenPersistencePort.saveAuthToken(Broker.TOSS, CREDENTIAL_ID, issuedToken))
 				.thenReturn(savedToken);
 
 			/* when */
@@ -182,10 +182,10 @@ class TossBrokerAuthTokenProviderTest {
 			verifyIssueAuthTokenCommand();
 
 			verify(brokerAuthTokenPersistencePort)
-				.findAuthTokenByBroker(Broker.TOSS);
+				.findAuthTokenByBroker(Broker.TOSS, CREDENTIAL_ID);
 
 			verify(brokerAuthTokenPersistencePort)
-				.saveAuthToken(Broker.TOSS, issuedToken);
+				.saveAuthToken(Broker.TOSS, CREDENTIAL_ID, issuedToken);
 		}
 
 		private void verifyIssueAuthTokenCommand() {

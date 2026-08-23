@@ -3,6 +3,7 @@ package kr.ai.tomas.customer.adapter.out.persistence;
 import static kr.ai.tomas.customer.domain.exception.CustomerErrorCode.*;
 
 import java.util.List;
+import java.util.Optional;
 
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
@@ -10,12 +11,20 @@ import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.common.persistence.ObjectIdGenerator;
 import kr.ai.tomas.common.persistence.TimestampMode;
 import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerBrokerEntity;
+import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerAutoTradingEntity;
 import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerEntity;
+import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerLlmEntity;
 import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerScheduledJobEntity;
+import kr.ai.tomas.customer.adapter.out.persistence.repository.CustomerAutoTradingJpaRepository;
+import kr.ai.tomas.customer.adapter.out.persistence.repository.CustomerBrokerJpaRepository;
 import kr.ai.tomas.customer.adapter.out.persistence.repository.CustomerJpaRepository;
+import kr.ai.tomas.customer.adapter.out.persistence.repository.CustomerLlmJpaRepository;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
 import kr.ai.tomas.customer.application.port.out.CustomerPort;
 import kr.ai.tomas.customer.application.result.CustomerResult;
+import kr.ai.tomas.customer.application.result.AutoTradingSettingResult;
+import kr.ai.tomas.customer.application.result.BrokerCredentialResult;
+import kr.ai.tomas.customer.application.result.LlmSettingResult;
 import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
 import kr.ai.tomas.customer.domain.exception.CustomerException;
 import kr.ai.tomas.customer.domain.type.CustomerObjectIdCode;
@@ -27,6 +36,9 @@ import lombok.RequiredArgsConstructor;
 public class CustomerPersistenceAdapter implements CustomerPort {
 	private final ObjectIdGenerator objectIdGenerator;
 	private final CustomerJpaRepository customerRepository;
+	private final CustomerBrokerJpaRepository customerBrokerRepository;
+	private final CustomerLlmJpaRepository customerLlmRepository;
+	private final CustomerAutoTradingJpaRepository customerAutoTradingRepository;
 
 	@Override
 	public ObjectId registerCustomer(final ManageCustomerCommand.RegisterCustomer command) {
@@ -47,6 +59,71 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 			.clientId(command.clientId())
 			.clientSecret(command.clientSecret())
 			.build());
+	}
+
+	@Override
+	public void registerLlm(final ManageCustomerCommand.RegisterLlm command) {
+		final CustomerEntity customer = requireCustomer(command.customerId());
+		final var registeredSetting = customerLlmRepository
+			.findByCustomerCustomerIdAndProvider(customer.getCustomerId(), command.provider());
+		if (registeredSetting.isPresent()) {
+			registeredSetting.get().changeSetting(command.apiKey(), command.model());
+			return;
+		}
+		customerLlmRepository.save(CustomerLlmEntity.builder()
+			.customer(customer)
+			.provider(command.provider())
+			.apiKey(command.apiKey())
+			.model(command.model())
+			.build());
+	}
+
+	@Override
+	public void changeAutoTradingLlm(final ManageCustomerCommand.ChangeAutoTradingLlm command) {
+		final CustomerEntity customer = requireCustomer(command.customerId());
+		customerAutoTradingRepository.save(CustomerAutoTradingEntity.builder()
+			.customer(customer)
+			.llmProvider(command.provider())
+			.build());
+	}
+
+	@Override
+	public BrokerCredentialResult findLatestBrokerCredential(final String brokerCode) {
+		return findBrokerCredential(brokerCode)
+			.orElseThrow(() -> new CustomerException(BROKER_CREDENTIAL_NOT_FOUND));
+	}
+
+	@Override
+	public LlmSettingResult findLatestLlmSetting(final String provider) {
+		return findLlmSetting(provider)
+			.orElseThrow(() -> new CustomerException(LLM_SETTING_NOT_FOUND));
+	}
+
+	@Override
+	public AutoTradingSettingResult findLatestAutoTradingSetting() {
+		return findAutoTradingSetting()
+			.orElseThrow(() -> new CustomerException(AUTO_TRADING_SETTING_NOT_FOUND));
+	}
+
+	@Override
+	public Optional<BrokerCredentialResult> findBrokerCredential(final String brokerCode) {
+		return customerBrokerRepository.findFirstByIdBrokerOrderByUpdatedAtDesc(brokerCode)
+			.map(credential -> new BrokerCredentialResult(ObjectId.of(credential.getCustomer().getCustomerId()),
+				credential.getBrokerCode(), credential.getClientId(), credential.getClientSecret()));
+	}
+
+	@Override
+	public Optional<LlmSettingResult> findLlmSetting(final String provider) {
+		return customerLlmRepository.findFirstByProviderOrderByUpdatedAtDesc(provider)
+			.map(setting -> new LlmSettingResult(ObjectId.of(setting.getCustomer().getCustomerId()),
+				setting.getProvider(), setting.getApiKey(), setting.getModel()));
+	}
+
+	@Override
+	public Optional<AutoTradingSettingResult> findAutoTradingSetting() {
+		return customerAutoTradingRepository.findFirstByOrderByUpdatedAtDesc()
+			.map(setting -> new AutoTradingSettingResult(
+				ObjectId.of(setting.getCustomerId()), setting.getLlmProvider()));
 	}
 
 	@Override

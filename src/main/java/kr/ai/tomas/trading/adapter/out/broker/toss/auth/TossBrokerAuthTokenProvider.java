@@ -4,7 +4,8 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import kr.ai.tomas.trading.adapter.out.broker.toss.config.TossBrokerProperties;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
+import kr.ai.tomas.customer.application.result.BrokerCredentialResult;
 import kr.ai.tomas.trading.application.command.IssueAuthTokenCommand;
 import kr.ai.tomas.trading.application.port.out.BrokerAuthTokenPersistencePort;
 import kr.ai.tomas.trading.application.port.out.BrokerAuthTokenPort;
@@ -20,7 +21,7 @@ public class TossBrokerAuthTokenProvider {
 	private final BrokerAuthTokenPort tossBrokerAuthAdapter;
 	private final BrokerAuthTokenPersistencePort brokerAuthTokenPersistencePort;
 
-	private final TossBrokerProperties properties;
+	private final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
 
 	/**
 	 * 캐시된 토스증권 인증 토큰을 반환하고, 토큰이 없거나 만료된 경우 새로 발급합니다.
@@ -28,9 +29,13 @@ public class TossBrokerAuthTokenProvider {
 	 * @return 사용 가능한 토스증권 인증 토큰
 	 */
 	public AuthTokenResult provider() {
-		Optional<AuthTokenResult> authTokenByBroker = brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS);
+		final BrokerCredentialResult credential =
+			findCustomerConfigurationUseCase.findLatestBrokerCredential(Broker.TOSS.code());
+		final String credentialId = credential.customerId().value();
+		Optional<AuthTokenResult> authTokenByBroker =
+			brokerAuthTokenPersistencePort.findAuthTokenByBroker(Broker.TOSS, credentialId);
 		if (authTokenByBroker.isEmpty() || authTokenByBroker.get().isExpired()) {
-			return issueAuthToken();
+			return issueAuthToken(credential, credentialId);
 		}
 		return authTokenByBroker.get();
 	}
@@ -40,16 +45,17 @@ public class TossBrokerAuthTokenProvider {
 	 *
 	 * @return 저장된 신규 토스증권 인증 토큰
 	 */
-	private AuthTokenResult issueAuthToken() {
+	private AuthTokenResult issueAuthToken(final BrokerCredentialResult credential, final String credentialId) {
 		IssueAuthTokenCommand command = new IssueAuthTokenCommand(
-			properties.getClientId(),
-			properties.getClientSecret(),
+			credential.clientId(),
+			credential.clientSecret(),
 			GRANT_TYPE
 		);
 
 		AuthTokenResult authToken = tossBrokerAuthAdapter.issue(command);
 		return brokerAuthTokenPersistencePort.saveAuthToken(
 			Broker.TOSS,
+			credentialId,
 			authToken
 		);
 	}

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 
 import kr.ai.tomas.agent.application.port.out.LlmPort;
 import kr.ai.tomas.agent.application.result.AgentMessageResult;
@@ -15,6 +16,7 @@ public class StubLlmPortTestConfig {
 	private static final String STUB_REPLY = "테스트 응답입니다.";
 
 	@Bean
+	@Primary
 	public LlmPort stubLlmPort() {
 		return new LlmPort() {
 			@Override

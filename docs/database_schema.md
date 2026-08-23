@@ -254,6 +254,31 @@
 - PK: `customer_id`, `broker`
 - 고객은 증권사별 인증 정보를 하나만 등록하며 재등록 시 같은 행을 유지하고 인증 정보를 교체한다.
 
+## `CUST.customer_llm`
+
+고객이 Shell에서 등록한 LLM API 키와 모델을 저장한다.
+
+| 컬럼                       | 타입                       | 필수 | 설명                                  |
+|----------------------------|----------------------------|-----:|---------------------------------------|
+| `customer_llm_id`          | `UUID`                     |    Y | LLM 설정 PK                           |
+| `customer_id`              | `VARCHAR(36)`              |    Y | 고객 FK                               |
+| `provider`                 | `VARCHAR(20)`              |    Y | `CHATGPT`, `CLAUDE`, `GEMINI`         |
+| `api_key`                  | `VARCHAR(1024)`            |    Y | 암호화된 LLM API 키                   |
+| `model`                    | `VARCHAR(100)`             |    Y | API 호출에 사용할 모델                |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                        |
+
+- 고객과 프로바이더 조합은 유일하며 재등록 시 API 키와 모델을 교체한다.
+
+## `CUST.customer_auto_trading`
+
+고객이 자동매매 판단에 사용할 LLM을 저장한다.
+
+| 컬럼                       | 타입                       | 필수 | 설명                                  |
+|----------------------------|----------------------------|-----:|---------------------------------------|
+| `customer_id`              | `VARCHAR(36)`              |    Y | 고객 FK이자 PK                        |
+| `llm_provider`             | `VARCHAR(20)`              |    Y | `CHATGPT`, `CLAUDE`, `GEMINI`         |
+| `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                        |
+
 ## `CUST.customer_scheduled_job`
 
 고객별 정기 작업 사용 여부를 저장한다. 비트마스크 대신 작업별 행을 사용해 작업 추가와 조회를 단순화한다.

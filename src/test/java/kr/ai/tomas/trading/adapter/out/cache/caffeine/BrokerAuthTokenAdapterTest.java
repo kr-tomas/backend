@@ -20,6 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 class BrokerAuthTokenAdapterTest {
+	private static final String CREDENTIAL_ID = "customer-id";
 
 	private final JacksonCacheSerializer jacksonCacheSerializer = new JacksonCacheSerializer(new ObjectMapper());
 	private final Cache<String, byte[]> caffeineCache = Caffeine.newBuilder().build();
@@ -41,7 +42,7 @@ class BrokerAuthTokenAdapterTest {
 
 			/* when */
 			Optional<AuthTokenResult> result =
-				brokerAuthTokenAdapter.findAuthTokenByBroker(broker);
+				brokerAuthTokenAdapter.findAuthTokenByBroker(broker, CREDENTIAL_ID);
 			log.info("Token cache miss result. present={}", result.isPresent());
 
 			/* then */
@@ -61,13 +62,13 @@ class BrokerAuthTokenAdapterTest {
 			);
 
 			byte[] token = jacksonCacheSerializer.serialize(authTokenResult);
-			caffeineCache.put(broker.code(), token);
+			caffeineCache.put(broker.code() + ":" + CREDENTIAL_ID, token);
 			log.info("Testing token cache hit. broker={}, cachedBytes={}, expiresAt={}",
 				broker, token.length, authTokenResult.expiresIn());
 
 			/* when */
 			Optional<AuthTokenResult> result =
-				brokerAuthTokenAdapter.findAuthTokenByBroker(broker);
+				brokerAuthTokenAdapter.findAuthTokenByBroker(broker, CREDENTIAL_ID);
 			log.info("Token cache hit result. present={}, tokenType={}",
 				result.isPresent(), result.map(AuthTokenResult::tokenType).orElse("none"));
 
@@ -97,13 +98,13 @@ class BrokerAuthTokenAdapterTest {
 
 			/* when */
 			AuthTokenResult result =
-				brokerAuthTokenAdapter.saveAuthToken(broker, authTokenResult);
+				brokerAuthTokenAdapter.saveAuthToken(broker, CREDENTIAL_ID, authTokenResult);
 			log.info("Token cache save result. broker={}, tokenType={}", result.broker(), result.tokenType());
 
 			/* then */
 			assertThat(result).isEqualTo(authTokenResult);
 
-			byte[] cachedToken = caffeineCache.getIfPresent(broker.code());
+			byte[] cachedToken = caffeineCache.getIfPresent(broker.code() + ":" + CREDENTIAL_ID);
 			assertThat(cachedToken).isNotNull();
 
 			AuthTokenResult cachedResult =

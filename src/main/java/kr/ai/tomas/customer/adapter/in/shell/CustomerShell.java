@@ -47,6 +47,35 @@ public class CustomerShell {
 		return "OK";
 	}
 
+	@Command(name = "customer llm-register", description = "고객의 LLM API 설정을 등록합니다.")
+	public String registerLlm(
+		@Option(longName = "customer-id", required = true) final String customerId,
+		@Option(longName = "provider", required = true) final String provider,
+		@Option(longName = "model", required = true) final String model,
+		final CommandContext commandContext
+	) throws Exception {
+		final String apiKey = new String(commandContext.inputReader().readPassword("API key: "));
+		manageCustomerUseCase.registerLlm(ManageCustomerCommand.RegisterLlm.builder()
+			.customerId(ObjectId.of(customerId))
+			.provider(provider)
+			.apiKey(apiKey)
+			.model(model)
+			.build());
+		return "OK";
+	}
+
+	@Command(name = "customer auto-trading-llm", description = "자동매매에 사용할 LLM을 선택합니다.")
+	public String changeAutoTradingLlm(
+		@Option(longName = "customer-id", required = true) final String customerId,
+		@Option(longName = "provider", required = true) final String provider
+	) {
+		manageCustomerUseCase.changeAutoTradingLlm(ManageCustomerCommand.ChangeAutoTradingLlm.builder()
+			.customerId(ObjectId.of(customerId))
+			.provider(provider)
+			.build());
+		return "OK";
+	}
+
 	@Command(name = "customer scheduled-job", description = "고객의 정기 작업 구독을 변경합니다.")
 	public String changeScheduledJobSubscription(
 		@Option(longName = "customer-id", required = true) final String customerId,

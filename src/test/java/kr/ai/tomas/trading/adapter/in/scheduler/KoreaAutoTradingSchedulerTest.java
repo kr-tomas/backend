@@ -17,12 +17,16 @@ import kr.ai.tomas.trading.application.port.in.ExecuteAutoTradingUseCase;
 import kr.ai.tomas.trading.application.port.in.FindMarketScheduleUseCase;
 import kr.ai.tomas.trading.application.result.MarketScheduleResult;
 import kr.ai.tomas.trading.domain.type.Market;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
+import kr.ai.tomas.customer.application.result.AutoTradingSettingResult;
 
 class KoreaAutoTradingSchedulerTest {
 	private static final String ACCOUNT_ID = "ACCT-BROK-20260821000000-aaaaaaaaaaa";
 
 	private final ExecuteAutoTradingUseCase executeAutoTradingUseCase = mock(ExecuteAutoTradingUseCase.class);
 	private final FindMarketScheduleUseCase findMarketScheduleUseCase = mock(FindMarketScheduleUseCase.class);
+	private final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase =
+		mock(FindCustomerConfigurationUseCase.class);
 
 	@Test
 	void 한국장에_주문할_수_있으면_한국_시장_자동매매를_실행한다() {
@@ -63,10 +67,13 @@ class KoreaAutoTradingSchedulerTest {
 	}
 
 	private KoreaAutoTradingScheduler scheduler(final boolean enabled) {
+		when(findCustomerConfigurationUseCase.findLatestAutoTradingSetting())
+			.thenReturn(new AutoTradingSettingResult(null, "CHATGPT"));
 		return new KoreaAutoTradingScheduler(executeAutoTradingUseCase, findMarketScheduleUseCase,
 			new AutoTradingProperties(ACCOUNT_ID, new BigDecimal("0.1"),
 				new MarketOption(enabled, "0 */5 * * * MON-FRI", "Asia/Seoul"),
-				new MarketOption(false, "0 */5 * * * MON-FRI", "America/New_York")));
+				new MarketOption(false, "0 */5 * * * MON-FRI", "America/New_York")),
+			findCustomerConfigurationUseCase);
 	}
 
 	private MarketScheduleResult schedule(final boolean tradable) {

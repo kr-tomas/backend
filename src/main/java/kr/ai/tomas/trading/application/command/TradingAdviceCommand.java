@@ -3,6 +3,7 @@ package kr.ai.tomas.trading.application.command;
 import java.math.BigDecimal;
 
 import kr.ai.tomas.common.currency.Currency;
+import kr.ai.tomas.agent.domain.type.LlmProvider;
 import lombok.Builder;
 
 /**
@@ -20,6 +21,7 @@ import lombok.Builder;
 @Builder
 public record TradingAdviceCommand(
 	String symbol,
+	LlmProvider provider,
 	String name,
 	Currency currency,
 	BigDecimal lastPrice,

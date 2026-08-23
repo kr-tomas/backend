@@ -15,7 +15,7 @@ public interface BrokerAuthTokenPersistencePort {
 	 * @param authTokenResult 저장할 인증 토큰
 	 * @return 저장된 인증 토큰
 	 */
-	AuthTokenResult saveAuthToken(Broker broker, AuthTokenResult authTokenResult);
+	AuthTokenResult saveAuthToken(Broker broker, String credentialId, AuthTokenResult authTokenResult);
 
 	/**
 	 * 브로커에 저장된 인증 토큰을 조회합니다.
@@ -23,5 +23,5 @@ public interface BrokerAuthTokenPersistencePort {
 	 * @param broker 토큰을 조회할 브로커
 	 * @return 저장된 인증 토큰이 있으면 해당 토큰, 없으면 빈 값
 	 */
-	Optional<AuthTokenResult> findAuthTokenByBroker(Broker broker);
+	Optional<AuthTokenResult> findAuthTokenByBroker(Broker broker, String credentialId);
 }

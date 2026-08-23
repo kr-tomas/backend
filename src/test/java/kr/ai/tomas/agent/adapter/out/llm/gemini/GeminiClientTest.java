@@ -23,6 +23,8 @@ import kr.ai.tomas.agent.adapter.out.llm.LlmApiExecutor;
 import kr.ai.tomas.agent.adapter.out.llm.error.LlmErrorTranslator;
 import kr.ai.tomas.agent.domain.exception.AgentErrorCode;
 import kr.ai.tomas.agent.domain.exception.AgentException;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
+import kr.ai.tomas.customer.application.result.LlmSettingResult;
 
 @ExtendWith(MockitoExtension.class)
 class GeminiClientTest {
@@ -35,15 +37,17 @@ class GeminiClientTest {
 	private RestTemplate restTemplate;
 	@Mock
 	private GeminiProperties properties;
+	@Mock
+	private FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
 	@Spy
 	private LlmApiExecutor apiExecutor = new LlmApiExecutor(new LlmErrorTranslator());
 
 	@BeforeEach
 	void 테스트_환경을_구성한다() {
-		client = new GeminiClient(restTemplate, properties, apiExecutor);
+		client = new GeminiClient(restTemplate, properties, apiExecutor, findCustomerConfigurationUseCase);
 		when(properties.getBaseUrl()).thenReturn(BASE_URL);
-		when(properties.getModel()).thenReturn(MODEL);
-		when(properties.getApiKey()).thenReturn("api-key");
+		when(findCustomerConfigurationUseCase.findLatestLlmSetting("GEMINI"))
+			.thenReturn(new LlmSettingResult(null, "GEMINI", "api-key", MODEL));
 	}
 
 	@Test
