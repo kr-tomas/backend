@@ -48,6 +48,9 @@
 - [decision] `application.yml`에는 환경에 무관한 서비스·외부 API 기본값만 두고, 루트 `application-local|dev|prod.yml`은 각 환경 폴더의 `application-{profile}-{domain}.yml`을 import한다. datasource·SMTP·Toss 인증·DB 암호화 키는 `resources/local|dev|prod/`에서 환경·분류별로 관리한다. — @codex, 2026-08-23
 
 - [decision] `adapter.in`의 모든 진입 함수는 `@EventTracked`를 선언해 이벤트 로그를 남긴다. Controller·Scheduler는 `ORIGINAL`, 이벤트 리스너는 `NEXT`/`CURRENT`, Application Service는 `REQUIRED`를 사용한다. 이에 맞춰 `EventServiceCode`에 `ACCOUNT(ACCT)`, `AGENT(AGNT)`, `CUSTOMER(CUST)`를 추가하고 기존 `ORIGINAL` Service(리포트 생성, 주문 접수·정정·취소)를 `REQUIRED`로 변경했다. — @claude, 2026-08-23
+- [decision] Spring Shell UI는 공식 JLine/JANSI 스타터를 사용하고 `tomas ❯` 색상 프롬프트, 브랜드 배너, 자동완성·히스토리 검색을 제공한다. — @codex, 2026-08-23
+- [decision] local·dev 시작 시 DB의 Toss 인증정보, 자동매매 LLM 선택, 선택한 LLM 설정을 검사하고 누락 값은 Shell 초기 설정에서 입력받아 Customer에 암호화 저장한다. 자동매매 UseCase도 증권사 인증정보가 없으면 외부 조회 전에 중단한다. — @codex, 2026-08-23
+- [decision] local·dev Shell 시작 시 EMAIL, Toss 증권사 토큰, LLM 등록 여부와 미등록 항목의 등록 명령만 출력하며 시작 과정에서 대화형 입력을 강제하지 않는다. — @codex, 2026-08-23
 
 ## 진행 중 / TODO
 <!-- 예: - [todo] 이메일 도메인 검증 정책 문서화 (#12) — @codex, 2026-08-13 -->
@@ -72,3 +75,9 @@
 - [decision] 이슈 #65 `StubLlmAdapter`를 OpenAI/Claude/Gemini 실 연동으로 대체했다. LLM 프로바이더는 세션 고정이 아니라 `SendMessage.provider` 필드로 요청마다 선택하며, `LlmProviderRegistry`가 provider→`LlmPort` 맵에서 조회한다. 오류 변환은 1차로 HTTP 상태코드 기준 공용 처리(`LlmErrorTranslator`)만 두었고 프로바이더별 응답 본문 파싱은 범위 밖이다. 각 프로바이더 어댑터는 `@ConditionalOnExpression("!'${agent.llm.<provider>.api-key:}'.isBlank()")`로 API 키가 설정된 경우에만 빈 등록되도록 했다 — 운영에서 미설정 프로바이더를 아예 안 띄우는 효과와, 테스트/CI(키 미설정)에서 실제 어댑터가 등록되지 않아 `@TestConfiguration` stub과 provider 키가 충돌하지 않는 효과를 동시에 얻는다. 외부 연동 어댑터를 프로필 없이 테스트에서 격리해야 할 때 재사용할 수 있는 패턴이다. — @claude, 2026-08-18
 - [decision] 이슈 #55 `email` 모듈을 `notification` 모듈로, `EMAL` 스키마·오류코드 접두사를 `NOTI`로 변경했다(`EventServiceCode.NOTIFICATION`). 채널 확장은 채널별 패키지 분리로만 대비한다: 도메인은 `notification.domain.<채널>`, Out Adapter는 `notification.adapter.out.channel.<채널>`, 이력 테이블은 `NOTI.<채널>_delivery_history`를 형제로 추가한다. 채널마다 수신자 정보와 이력 항목이 달라 단일 이력 테이블로 합치지 않으며, 구현체가 하나인 시점에 `NotificationChannel` enum이나 채널 디스패처는 만들지 않는다(채널이 둘 이상 될 때 도입). SMTP 설정 키는 `notification.email.*`이고 환경변수 `MAIL_*`는 그대로다. — @claude, 2026-08-21
 - [gotcha] `waitForTasksToCompleteOnShutdown(true)` 실행기는 Spring이 컨텍스트 종료 이벤트가 아닌 Bean 파괴 단계에서 종료하므로 DataSource보다 늦게 닫힐 수 있다. eventLogTaskExecutor는 `ContextClosedEvent` 리스너에서 `shutdown()`을 호출해 큐를 먼저 비운다. 비동기 로그 저장 실패는 `AsyncUncaughtExceptionHandler`로 경고 한 줄만 남긴다. — @claude, 2026-08-23
+- [decision] 첫 Shell 기동 시 `CUST.customer`가 없으면 닉네임과 이메일을 필수 입력받아 기본 고객을 생성하고, 이후 기동에는 저장된 닉네임으로 설정 상태 환영 패널을 출력한다. 증권사/LLM 비밀 설정은 기존 Shell 명령으로 등록한다. — @codex, 2026-08-23
+- [decision] 고객의 증권사 인증정보 등록 후 `BrokerCredentialRegisteredEvent`를 동기 발행하며, Trading 리스너가 토스 계좌를 조회해 Account에 저장한다. `registerTossBrokerage`는 `(broker, account_number)` 기존 행을 반환해 재등록을 멱등 처리한다. — @codex, 2026-08-23
+- [decision] 모든 Spring Shell 명령은 명령어 실행 후 `ComponentFlow`로 값을 순차 입력받으며, enum·증권사·LLM 선택은 방향키와 Enter를 사용하는 단일 선택 UI로 제공한다. 미지원 증권사는 준비중으로 표시하고 선택을 비활성화한다. — @codex, 2026-08-23
+- [gotcha] Gradle `bootRun`은 표준입력을 연결해도 자식 JVM에 실제 TTY를 전달하지 않아 Spring Shell 방향키 선택 결과가 비어버린다. 로컬 Shell은 `run.sh`에서 `bootJar` 후 `java -jar`로 직접 실행한다. — @codex, 2026-08-24
+- [decision] `BrokerCredentialRegisteredEvent`의 `AFTER_COMMIT` 계좌 동기화는 종료된 원 트랜잭션에 참여하지 않도록 이벤트 리스너에서 `REQUIRES_NEW` 트랜잭션으로 처리한다. — @codex, 2026-08-23
+- [decision] 구현 또는 운영 합의가 끝나지 않은 제안 문서는 `docs/draft/`에서 관리하고, 확정되면 ADR 또는 정식 문서로 이동한 뒤 draft를 삭제한다. — @codex, 2026-08-23

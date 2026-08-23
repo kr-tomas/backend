@@ -3,4 +3,3 @@ spring:
     import:
       - classpath:dev/application-dev-database.yml
       - classpath:dev/application-dev-mail.yml
-      - classpath:dev/application-dev-toss.yml

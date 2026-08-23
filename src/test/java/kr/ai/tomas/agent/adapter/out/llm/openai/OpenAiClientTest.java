@@ -24,6 +24,8 @@ import kr.ai.tomas.agent.adapter.out.llm.LlmApiExecutor;
 import kr.ai.tomas.agent.adapter.out.llm.error.LlmErrorTranslator;
 import kr.ai.tomas.agent.domain.exception.AgentErrorCode;
 import kr.ai.tomas.agent.domain.exception.AgentException;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
+import kr.ai.tomas.customer.application.result.LlmSettingResult;
 
 @ExtendWith(MockitoExtension.class)
 class OpenAiClientTest {
@@ -36,15 +38,17 @@ class OpenAiClientTest {
 	private RestTemplate restTemplate;
 	@Mock
 	private OpenAiProperties properties;
+	@Mock
+	private FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
 	@Spy
 	private LlmApiExecutor apiExecutor = new LlmApiExecutor(new LlmErrorTranslator());
 
 	@BeforeEach
 	void 테스트_환경을_구성한다() {
-		client = new OpenAiClient(restTemplate, properties, apiExecutor);
+		client = new OpenAiClient(restTemplate, properties, apiExecutor, findCustomerConfigurationUseCase);
 		when(properties.getBaseUrl()).thenReturn(BASE_URL);
-		when(properties.getModel()).thenReturn(MODEL);
-		when(properties.getApiKey()).thenReturn("api-key");
+		when(findCustomerConfigurationUseCase.findLatestLlmSetting("CHATGPT"))
+			.thenReturn(new LlmSettingResult(null, "CHATGPT", "api-key", MODEL));
 	}
 
 	@Test

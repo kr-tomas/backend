@@ -23,4 +23,5 @@ if [ "$JAVA_VERSION" -lt 21 ]; then
 fi
 
 echo "SPRING_PROFILES_ACTIVE=$PROFILE 로 애플리케이션을 실행합니다."
-SPRING_PROFILES_ACTIVE="$PROFILE" ./gradlew bootRun
+./gradlew --quiet bootJar
+exec java -Dspring.profiles.active="$PROFILE" -jar build/libs/tomas-0.0.1-SNAPSHOT.jar

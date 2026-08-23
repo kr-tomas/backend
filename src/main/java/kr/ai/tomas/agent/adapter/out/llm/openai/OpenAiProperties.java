@@ -10,8 +10,4 @@ import lombok.Getter;
 public class OpenAiProperties {
 	@Value("${agent.llm.openai.base-url}")
 	private String baseUrl;
-	@Value("${agent.llm.openai.api-key}")
-	private String apiKey;
-	@Value("${agent.llm.openai.model}")
-	private String model;
 }

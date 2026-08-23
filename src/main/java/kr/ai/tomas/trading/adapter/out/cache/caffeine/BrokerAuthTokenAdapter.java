@@ -27,9 +27,10 @@ public class BrokerAuthTokenAdapter implements BrokerAuthTokenPersistencePort {
 	 */
 	@Override
 	public Optional<AuthTokenResult> findAuthTokenByBroker(
-		final Broker broker
+		final Broker broker,
+		final String credentialId
 	) {
-		byte[] token = caffeineCache.getIfPresent(Broker.TOSS.code());
+		byte[] token = caffeineCache.getIfPresent(cacheKey(broker, credentialId));
 		if (token == null) {
 			return Optional.empty();
 		}
@@ -46,10 +47,15 @@ public class BrokerAuthTokenAdapter implements BrokerAuthTokenPersistencePort {
 	@Override
 	public AuthTokenResult saveAuthToken(
 		final Broker broker,
+		final String credentialId,
 		final AuthTokenResult authTokenResult
 	) {
 		byte[] token = jacksonCacheSerializer.serialize(authTokenResult);
-		caffeineCache.put(broker.code(), token);
+		caffeineCache.put(cacheKey(broker, credentialId), token);
 		return authTokenResult;
+	}
+
+	private String cacheKey(final Broker broker, final String credentialId) {
+		return broker.code() + ":" + credentialId;
 	}
 }

@@ -23,7 +23,7 @@
 | 요청 DTO                | `Request`           | `StockOrderRequest`           |
 | 응답 DTO                | `Response`          | `StockOrderResponse`          |
 | 예외 처리               | `Exception`         | `StockOrderNotFoundException` |
-| 설정 클래스             | `Config`            | `WebClientConfig`             |
+| 설정 클래스             | `Config`            | `RestTemplateConfig`          |
 | 공통 유틸리티           | `Utils` 또는 `Util` | `DateTimeUtils`               |
 | 외부 API 연동           | `Client`            | `BrokerApiClient`             |
 | 스케줄링 또는 배치      | `Scheduler`, `Job`  | `MarketReportScheduler`       |
@@ -61,35 +61,26 @@ Client
 패키지는 기능 중심으로 구성한다.
 
 ```text
-com.tomas.project
- ├── global
- │   ├── config
- │   ├── exception
- │   ├── response
- │   └── util
- │
- ├── stock
- │   ├── controller
- │   ├── service
- │   ├── repository
- │   ├── domain
- │   ├── dto
- │   │   ├── request
- │   │   └── response
- │   └── client
- │
- ├── report
- │   ├── controller
- │   ├── service
- │   ├── repository
- │   ├── domain
- │   ├── dto
- │   └── scheduler
- │
- └── ai
-     ├── service
-     ├── client
-     └── dto
+kr.ai.tomas.<module>
+ ├── adapter
+ │   ├── in
+ │   │   ├── api
+ │   │   ├── shell
+ │   │   ├── scheduler
+ │   │   └── event
+ │   └── out
+ │       ├── persistence
+ │       ├── cache
+ │       └── <external-system>
+ ├── application
+ │   ├── command
+ │   ├── port
+ │   │   ├── in
+ │   │   └── out
+ │   ├── result
+ │   └── service
+ ├── domain
+ └── event
 ```
 
 기능이 커질수록 `controller`, `service`, `repository` 중심의 전체 계층 패키지보다 기능 단위 패키지를 우선한다.
@@ -485,14 +476,12 @@ Service: 트랜잭션 시작과 종료 담당
 
 Repository는 DB 접근만 담당한다.
 
-### UUID 저장 형식
+### 식별자 저장 형식
 
-Java 코드에서는 UUID 타입을 유지하고, 데이터베이스에는 하이픈을 제거한 소문자 32자리 문자열로 저장한다.
-
-- UUID 컬럼은 VARCHAR(32)를 사용한다.
-- JPA 엔티티는 UuidWithoutHyphenConverter를 사용하여 UUID와 DB 문자열을 변환한다.
+- `ObjectId`와 업무 식별자는 하이픈 포함 36자 문자열로 저장한다.
+- 이벤트 로그 span UUID만 `UuidWithoutHyphenConverter`를 사용해 하이픈 없는 32자 문자열로 저장한다.
 - 애플리케이션과 도메인 계층에 DB 저장 형식 변환 로직을 두지 않는다.
-- 직접 SQL로 UUID 컬럼을 조회할 때에는 하이픈 없는 32자리 값을 사용한다.
+- Entity와 `schema.sql`의 컬럼 길이는 항상 함께 변경한다.
 
 ```java
 public interface StockOrderRepository extends JpaRepository<StockOrder, Long> {
@@ -565,7 +554,7 @@ public record StockOrderResponse(
 - Request와 Response를 분리한다.
 - Entity를 API 응답으로 직접 반환하지 않는다.
 - DTO는 가능하면 불변 객체로 작성한다.
-- Java 17 이상 환경에서는 단순 DTO에 `record` 사용을 권장한다.
+- Java 21 환경에서는 단순 DTO에 `record` 사용을 권장한다.
 - DTO 내부에는 복잡한 비즈니스 로직을 작성하지 않는다.
 - DTO 변환 로직은 `from`, `of`, `toEntity` 등 명확한 이름을 사용한다.
 

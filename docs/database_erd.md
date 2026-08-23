@@ -16,7 +16,7 @@ erDiagram
 		varchar delivery_status
 	}
 
-	ACCT_ACCOUNT o|--o{ ACCT_ACCOUNT : "실계좌-가상계좌"
+	ACCT_ACCOUNT ||--o{ ACCT_VIRTUAL_ACCOUNT : "실계좌-가상계좌"
 	ACCT_ACCOUNT ||--o| ACCT_TOSS_BROKERAGE_ACCOUNT : "토스 계좌 정보"
 	ACCT_ACCOUNT ||--o{ ACCT_ACCOUNT_HOLDING : "보유 종목"
 	ACCT_ACCOUNT ||--o{ ACCT_ACCOUNT_TRANSACTION : "거래 내역"
@@ -25,6 +25,8 @@ erDiagram
 	TRAD_ORDER_HISTORY ||--o| TRAD_ORDER_CANCELLATION_HISTORY : "주문 취소"
 
 	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_BROKER : "등록 증권사"
+	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_LLM : "LLM 설정"
+	CUST_CUSTOMER ||--o| CUST_CUSTOMER_AUTO_TRADING : "자동매매 LLM"
 	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_SCHEDULED_JOB : "정기 작업 구독"
 
 	AGNT_AGENT_SESSION ||--o{ AGNT_AGENT_MESSAGE : "대화 메시지"
@@ -39,25 +41,39 @@ erDiagram
 erDiagram
 	CUST_CUSTOMER {
 		char customer_id PK
+		varchar nickname
 		varchar email_address UK
 	}
 
 	CUST_CUSTOMER_BROKER {
-		char customer_broker_id PK
-		char customer_id FK
-		varchar broker
+		char customer_id PK, FK
+		varchar broker PK
 		varchar client_id
 		varchar client_secret
 	}
 
 	CUST_CUSTOMER_SCHEDULED_JOB {
-		char customer_scheduled_job_id PK
-		char customer_id FK
-		varchar job_type
+		char customer_id PK, FK
+		varchar job_type PK
 		boolean enabled
 	}
 
+	CUST_CUSTOMER_LLM {
+		uuid customer_llm_id PK
+		char customer_id FK
+		varchar provider
+		varchar api_key
+		varchar model
+	}
+
+	CUST_CUSTOMER_AUTO_TRADING {
+		char customer_id PK, FK
+		varchar llm_provider
+	}
+
 	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_BROKER : "customer_id"
+	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_LLM : "customer_id"
+	CUST_CUSTOMER ||--o| CUST_CUSTOMER_AUTO_TRADING : "customer_id"
 	CUST_CUSTOMER ||--o{ CUST_CUSTOMER_SCHEDULED_JOB : "customer_id"
 ```
 
@@ -115,11 +131,20 @@ erDiagram
 erDiagram
 	ACCT_ACCOUNT {
 		char account_id PK
-		char brokerage_account_id FK
-		varchar account_type
-		varchar account_name
 		varchar broker
 		varchar account_number
+		varchar account_name
+		numeric registered_amount
+		varchar currency
+	}
+
+	ACCT_VIRTUAL_ACCOUNT {
+		char account_id PK
+		char brokerage_account_id FK
+		varchar account_number
+		varchar account_name
+		numeric registered_amount
+		varchar currency
 	}
 
 	ACCT_TOSS_BROKERAGE_ACCOUNT {
@@ -145,13 +170,13 @@ erDiagram
 		varchar currency
 	}
 
-	ACCT_ACCOUNT o|--o{ ACCT_ACCOUNT : "brokerage_account_id"
+	ACCT_ACCOUNT ||--o{ ACCT_VIRTUAL_ACCOUNT : "brokerage_account_id"
 	ACCT_ACCOUNT ||--o| ACCT_TOSS_BROKERAGE_ACCOUNT : "account_id"
 	ACCT_ACCOUNT ||--o{ ACCT_ACCOUNT_HOLDING : "account_id"
 	ACCT_ACCOUNT ||--o{ ACCT_ACCOUNT_TRANSACTION : "account_id"
 ```
 
-`BROKERAGE` 계좌는 `brokerage_account_id`가 없고, `VIRTUAL` 계좌는 하나의 `BROKERAGE` 계좌를 참조한다.
+실제 증권사 계좌는 `ACCT.account`, 가상 계좌는 `ACCT.virtual_account`에 분리해 저장한다. 가상 계좌는 `brokerage_account_id`로 하나의 실제 계좌를 참조한다.
 
 ## 주문과 정정·취소
 
@@ -215,13 +240,12 @@ erDiagram
 	}
 
 	AGNT_AGENT_MESSAGE {
-		bigint message_id PK
+		char message_id PK
 		char session_id FK
 		varchar role
-		clob content
+		text content
 		varchar provider
 	}
 
 	AGNT_AGENT_SESSION ||--o{ AGNT_AGENT_MESSAGE : "session_id"
 ```
-

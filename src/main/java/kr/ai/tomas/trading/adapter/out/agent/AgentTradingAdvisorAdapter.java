@@ -37,7 +37,7 @@ public class AgentTradingAdvisorAdapter implements TradingAdvisorPort {
 		final AgentMessageResult reply = manageAgentUseCase.sendMessage(ManageAgentCommand.SendMessage.builder()
 			.sessionId(manageAgentUseCase.startSession())
 			.content(toPrompt(command))
-			.provider(properties.provider())
+			.provider(command.provider())
 			.build());
 		return TradingAction.from(reply.content());
 	}

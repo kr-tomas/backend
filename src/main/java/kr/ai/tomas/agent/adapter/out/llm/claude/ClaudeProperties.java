@@ -10,10 +10,6 @@ import lombok.Getter;
 public class ClaudeProperties {
 	@Value("${agent.llm.claude.base-url}")
 	private String baseUrl;
-	@Value("${agent.llm.claude.api-key}")
-	private String apiKey;
-	@Value("${agent.llm.claude.model}")
-	private String model;
 	@Value("${agent.llm.claude.anthropic-version}")
 	private String anthropicVersion;
 }

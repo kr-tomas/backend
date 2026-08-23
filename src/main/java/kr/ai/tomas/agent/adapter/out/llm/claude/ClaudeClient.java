@@ -12,7 +12,9 @@ import org.springframework.http.MediaType;
 import org.springframework.web.client.RestTemplate;
 
 import kr.ai.tomas.agent.adapter.out.llm.LlmApiExecutor;
+import kr.ai.tomas.agent.domain.type.LlmProvider;
 import kr.ai.tomas.common.annotation.Client;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
 
 /** Anthropic Claude Messages API를 호출합니다. */
 @Client
@@ -25,6 +27,7 @@ public class ClaudeClient {
 	private final RestTemplate restTemplate;
 	private final ClaudeProperties properties;
 	private final LlmApiExecutor apiExecutor;
+	private final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
 
 	/**
 	 * Claude Client를 생성합니다.
@@ -36,11 +39,13 @@ public class ClaudeClient {
 	public ClaudeClient(
 		@Qualifier(LLM_REST_TEMPLATE) final RestTemplate restTemplate,
 		final ClaudeProperties properties,
-		final LlmApiExecutor apiExecutor
+		final LlmApiExecutor apiExecutor,
+		final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase
 	) {
 		this.restTemplate = restTemplate;
 		this.properties = properties;
 		this.apiExecutor = apiExecutor;
+		this.findCustomerConfigurationUseCase = findCustomerConfigurationUseCase;
 	}
 
 	/**
@@ -50,15 +55,16 @@ public class ClaudeClient {
 	 * @return Claude 응답
 	 */
 	public ClaudeChatResponse generateReply(final List<ClaudeChatRequest.Message> messages) {
+		final var setting = findCustomerConfigurationUseCase.findLatestLlmSetting(LlmProvider.CLAUDE.name());
 		final HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
-		headers.set(API_KEY_HEADER, properties.getApiKey());
+		headers.set(API_KEY_HEADER, setting.apiKey());
 		headers.set(ANTHROPIC_VERSION_HEADER, properties.getAnthropicVersion());
 
 		return apiExecutor.execute(() -> restTemplate.exchange(
 			properties.getBaseUrl() + MESSAGES_PATH,
 			HttpMethod.POST,
-			new HttpEntity<>(new ClaudeChatRequest(properties.getModel(), MAX_TOKENS, messages), headers),
+			new HttpEntity<>(new ClaudeChatRequest(setting.model(), MAX_TOKENS, messages), headers),
 			ClaudeChatResponse.class
 		));
 	}

@@ -3,7 +3,7 @@ package kr.ai.tomas.agent.adapter.out.llm.claude;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import kr.ai.tomas.agent.application.port.out.LlmPort;
 import kr.ai.tomas.agent.application.result.AgentMessageResult;
@@ -15,8 +15,8 @@ import lombok.RequiredArgsConstructor;
 
 /** Anthropic Claude를 호출하는 LLM 어댑터입니다. API 키가 설정된 경우에만 등록됩니다. */
 @Adapter(type = AdapterType.OUT)
+@ConditionalOnProperty(name = "agent.llm.test-stub", havingValue = "false", matchIfMissing = true)
 @RequiredArgsConstructor
-@ConditionalOnExpression("!'${agent.llm.claude.api-key:}'.isBlank()")
 public class ClaudeLlmAdapter implements LlmPort {
 	private static final String USER_ROLE = "user";
 	private static final String ASSISTANT_ROLE = "assistant";

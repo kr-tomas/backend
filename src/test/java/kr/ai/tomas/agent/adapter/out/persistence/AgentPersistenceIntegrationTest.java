@@ -23,7 +23,10 @@ import kr.ai.tomas.common.persistence.ObjectId;
 
 @Transactional
 @Import(StubLlmPortTestConfig.class)
-@SpringBootTest(properties = "database.encryption-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
+@SpringBootTest(properties = {
+	"database.encryption-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+	"agent.llm.test-stub=true"
+})
 class AgentPersistenceIntegrationTest {
 	private static final ObjectId UNKNOWN_SESSION_ID =
 		ObjectId.of("AGNT-SESS-20260813000000-aaaaaaaaaaa");

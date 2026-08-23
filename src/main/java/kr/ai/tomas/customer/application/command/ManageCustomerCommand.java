@@ -10,7 +10,7 @@ public final class ManageCustomerCommand {
 	}
 
 	@Builder
-	public record RegisterCustomer(String emailAddress) {
+	public record RegisterCustomer(String nickname, String emailAddress) {
 	}
 
 	@Builder
@@ -27,6 +27,22 @@ public final class ManageCustomerCommand {
 		ObjectId customerId,
 		ScheduledJobType jobType,
 		boolean enabled
+	) {
+	}
+
+	@Builder
+	public record RegisterLlm(
+		ObjectId customerId,
+		String provider,
+		String apiKey,
+		String model
+	) {
+	}
+
+	@Builder
+	public record ChangeAutoTradingLlm(
+		ObjectId customerId,
+		String provider
 	) {
 	}
 }

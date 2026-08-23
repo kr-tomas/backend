@@ -3,5 +3,4 @@ spring:
     import:
       - classpath:local/application-local-database.yml
       - classpath:local/application-local-mail.yml
-      - classpath:local/application-local-toss.yml
       - classpath:local/application-local-trading.yml

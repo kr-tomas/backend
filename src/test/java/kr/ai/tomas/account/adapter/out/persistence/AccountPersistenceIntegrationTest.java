@@ -59,6 +59,16 @@ class AccountPersistenceIntegrationTest {
 	}
 
 	@Test
+	void 같은_토스계좌를_다시_등록하면_기존_계좌를_반환한다() {
+		final ObjectId accountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+
+		final ObjectId registeredAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+
+		assertThat(registeredAccountId).isEqualTo(accountId);
+		assertThat(accountRepository.count()).isEqualTo(1);
+	}
+
+	@Test
 	void 실제계좌와_가상계좌를_구분하고_가상계좌_거래에_가상계좌_자신의_번호를_저장한다() {
 		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
 		final ObjectId virtualAccountId = manageAccountUseCase.registerVirtual(virtualCommand(brokerageAccountId));

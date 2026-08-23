@@ -75,11 +75,12 @@ class AgentTradingAdvisorAdapterTest {
 
 	private AgentTradingAdvisorAdapter adapter(final String promptLocation) {
 		return new AgentTradingAdvisorAdapter(manageAgentUseCase, new DefaultResourceLoader(),
-			new TradingAdvisorProperties(LlmProvider.CHATGPT, promptLocation));
+			new TradingAdvisorProperties(promptLocation));
 	}
 
 	private TradingAdviceCommand command() {
 		return TradingAdviceCommand.builder()
+			.provider(LlmProvider.CHATGPT)
 			.symbol("005930")
 			.name("삼성전자")
 			.currency(Currency.KRW)

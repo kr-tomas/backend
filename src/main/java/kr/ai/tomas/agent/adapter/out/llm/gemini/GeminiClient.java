@@ -13,7 +13,9 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import kr.ai.tomas.agent.adapter.out.llm.LlmApiExecutor;
+import kr.ai.tomas.agent.domain.type.LlmProvider;
 import kr.ai.tomas.common.annotation.Client;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
 
 /** Google Gemini generateContent API를 호출합니다. */
 @Client
@@ -24,6 +26,7 @@ public class GeminiClient {
 	private final RestTemplate restTemplate;
 	private final GeminiProperties properties;
 	private final LlmApiExecutor apiExecutor;
+	private final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
 
 	/**
 	 * Gemini Client를 생성합니다.
@@ -35,11 +38,13 @@ public class GeminiClient {
 	public GeminiClient(
 		@Qualifier(LLM_REST_TEMPLATE) final RestTemplate restTemplate,
 		final GeminiProperties properties,
-		final LlmApiExecutor apiExecutor
+		final LlmApiExecutor apiExecutor,
+		final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase
 	) {
 		this.restTemplate = restTemplate;
 		this.properties = properties;
 		this.apiExecutor = apiExecutor;
+		this.findCustomerConfigurationUseCase = findCustomerConfigurationUseCase;
 	}
 
 	/**
@@ -49,10 +54,11 @@ public class GeminiClient {
 	 * @return Gemini 응답
 	 */
 	public GeminiChatResponse generateReply(final List<GeminiChatRequest.Content> contents) {
+		final var setting = findCustomerConfigurationUseCase.findLatestLlmSetting(LlmProvider.GEMINI.name());
 		final String uri = UriComponentsBuilder
 			.fromUriString(properties.getBaseUrl() + GENERATE_CONTENT_PATH_TEMPLATE)
-			.queryParam(API_KEY_PARAMETER, properties.getApiKey())
-			.buildAndExpand(properties.getModel())
+			.queryParam(API_KEY_PARAMETER, setting.apiKey())
+			.buildAndExpand(setting.model())
 			.toUriString();
 
 		final HttpHeaders headers = new HttpHeaders();

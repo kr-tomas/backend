@@ -15,6 +15,9 @@ import kr.ai.tomas.account.application.port.in.FindAccountUseCase;
 import kr.ai.tomas.account.application.result.AccountResult;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
+import kr.ai.tomas.customer.application.result.BrokerCredentialResult;
+import kr.ai.tomas.agent.domain.type.LlmProvider;
 import kr.ai.tomas.trading.application.command.ExecuteAutoTradingCommand;
 import kr.ai.tomas.trading.application.command.PlaceStockOrderCommand;
 import kr.ai.tomas.trading.application.port.in.FindBalanceUseCase;
@@ -53,10 +56,18 @@ class AutoTradingServiceTest {
 	private final PlaceStockOrderUseCase placeStockOrderUseCase = mock(PlaceStockOrderUseCase.class);
 	private final TradingAdvisorPort tradingAdvisorPort = mock(TradingAdvisorPort.class);
 	private final MacroeconomicSummaryPort macroeconomicSummaryPort = mock(MacroeconomicSummaryPort.class);
+	private final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase =
+		mock(FindCustomerConfigurationUseCase.class);
 
 	private final AutoTradingService autoTradingService = new AutoTradingService(
 		findAccountUseCase, findHoldingsUseCase, findStockUseCase, findMarketDataUseCase,
-		findBalanceUseCase, placeStockOrderUseCase, tradingAdvisorPort, macroeconomicSummaryPort);
+		findBalanceUseCase, placeStockOrderUseCase, tradingAdvisorPort, macroeconomicSummaryPort,
+		findCustomerConfigurationUseCase);
+
+	AutoTradingServiceTest() {
+		when(findCustomerConfigurationUseCase.findLatestBrokerCredential("TOSS"))
+			.thenReturn(new BrokerCredentialResult(ACCOUNT_ID, "TOSS", "client-id", "client-secret"));
+	}
 
 	@Test
 	void 보유_종목이_없으면_아무것도_주문하지_않는다() {
@@ -199,7 +210,8 @@ class AutoTradingServiceTest {
 
 		/* when */
 		final List<AutoTradingResult> results = autoTradingService.executeAutoTrading(
-			new ExecuteAutoTradingCommand(ACCOUNT_ID, new BigDecimal("0.1"), Market.US));
+			new ExecuteAutoTradingCommand(
+				ACCOUNT_ID, new BigDecimal("0.1"), Market.US, LlmProvider.CHATGPT));
 
 		/* then */
 		assertThat(results).isEmpty();
@@ -215,6 +227,21 @@ class AutoTradingServiceTest {
 		assertThatThrownBy(() -> autoTradingService.executeAutoTrading(command()))
 			.isInstanceOf(TradingException.class)
 			.hasMessage(TradingErrorCode.ACCOUNT_NOT_FOUND.getMessage());
+	}
+
+	@Test
+	void 증권사_인증정보가_없으면_자동매매를_실행하지_않는다() {
+		/* given */
+		when(findAccountUseCase.findAccount(ACCOUNT_ID)).thenReturn(account(1));
+		when(findCustomerConfigurationUseCase.findLatestBrokerCredential("TOSS"))
+			.thenThrow(new kr.ai.tomas.customer.domain.exception.CustomerException(
+				kr.ai.tomas.customer.domain.exception.CustomerErrorCode.BROKER_CREDENTIAL_NOT_FOUND));
+
+		/* when & then */
+		assertThatThrownBy(() -> autoTradingService.executeAutoTrading(command()))
+			.isInstanceOf(kr.ai.tomas.customer.domain.exception.CustomerException.class);
+		verifyNoInteractions(findHoldingsUseCase, findStockUseCase, findMarketDataUseCase,
+			macroeconomicSummaryPort, tradingAdvisorPort, placeStockOrderUseCase);
 	}
 
 	private void givenContext(final BigDecimal lastPrice) {
@@ -233,7 +260,8 @@ class AutoTradingServiceTest {
 	}
 
 	private ExecuteAutoTradingCommand command() {
-		return new ExecuteAutoTradingCommand(ACCOUNT_ID, new BigDecimal("0.1"), Market.KR);
+		return new ExecuteAutoTradingCommand(
+			ACCOUNT_ID, new BigDecimal("0.1"), Market.KR, LlmProvider.CHATGPT);
 	}
 
 	private AccountResult account(final Integer accountSequence) {

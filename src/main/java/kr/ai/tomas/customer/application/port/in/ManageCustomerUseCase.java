@@ -9,5 +9,9 @@ public interface ManageCustomerUseCase {
 
 	void registerBroker(ManageCustomerCommand.RegisterBroker command);
 
+	void registerLlm(ManageCustomerCommand.RegisterLlm command);
+
+	void changeAutoTradingLlm(ManageCustomerCommand.ChangeAutoTradingLlm command);
+
 	void changeScheduledJobSubscription(ManageCustomerCommand.ChangeScheduledJobSubscription command);
 }

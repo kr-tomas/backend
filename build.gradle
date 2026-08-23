@@ -26,6 +26,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.shell:spring-shell-starter-jansi:4.0.3'
 
     /* Mail */
     implementation 'org.springframework.boot:spring-boot-starter-mail'
@@ -71,6 +72,7 @@ dependencies {
     /* Test */
     testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
+    testImplementation 'org.springframework.shell:spring-shell-test:4.0.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -86,6 +88,7 @@ jacoco {
 def jacocoExcludePatterns = [
         '**/*Application*',
 		'**/*Controller*',
+		'**/*Shell*',
 
         '**/*Config*',
         '**/*Configuration*',

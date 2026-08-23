@@ -22,7 +22,7 @@ flowchart LR
     External["외부 API"]
     ResultStore["Markdown / PDF 저장소"]
     EventLog["EventLoggingAspect"]
-    H2["H2 이벤트 로그"]
+    Database["EVLG 이벤트 로그"]
 
     API --> UseCase
     TraceAOP --> UseCase
@@ -32,7 +32,7 @@ flowchart LR
     SpringEvent --> Listener
     Listener --> External
     Listener --> ResultStore
-    EventLog --> H2
+    EventLog --> Database
 ```
 
 주요 구성 요소는 다음과 같다.
@@ -94,6 +94,10 @@ flowchart LR
 | `REPORTING` | `REPT` | 리포트 생성 |
 | `ANALYSIS` | `ANLY` | 거시경제 분석 |
 | `EXCHANGE` | `EXCH` | 환율 조회 |
+| `NOTIFICATION` | `NOTI` | 알림 발송 |
+| `ACCOUNT` | `ACCT` | 계좌 관리 |
+| `AGENT` | `AGNT` | AI 에이전트 |
+| `CUSTOMER` | `CUST` | 고객 설정 |
 | `EVENT_PUBLISHER` | `EVPB` | 공통 이벤트 발행 |
 | `EVENT_LOG` | `EVLG` | 이벤트 로그 처리 |
 

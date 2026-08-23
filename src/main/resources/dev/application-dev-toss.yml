@@ -1,4 +1,0 @@
-broker:
-  toss:
-    clientId: ${BROKER_TOSS_CLIENT_ID}
-    clientSecret: ${BROKER_TOSS_CLIENT_SECRET}

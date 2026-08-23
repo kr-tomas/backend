@@ -283,6 +283,7 @@ CREATE SCHEMA IF NOT EXISTS CUST;
 
 CREATE TABLE IF NOT EXISTS CUST.customer (
     customer_id VARCHAR(36) PRIMARY KEY,
+    nickname VARCHAR(50) NOT NULL,
     email_address VARCHAR(1024) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -299,6 +300,32 @@ CREATE TABLE IF NOT EXISTS CUST.customer_broker (
     CONSTRAINT pk_customer_broker PRIMARY KEY (customer_id, broker),
     CONSTRAINT fk_customer_broker_customer
         FOREIGN KEY (customer_id) REFERENCES CUST.customer (customer_id)
+);
+
+CREATE TABLE IF NOT EXISTS CUST.customer_llm (
+    customer_llm_id UUID PRIMARY KEY,
+    customer_id VARCHAR(36) NOT NULL,
+    provider VARCHAR(20) NOT NULL,
+    api_key VARCHAR(1024) NOT NULL,
+    model VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT uk_customer_llm UNIQUE (customer_id, provider),
+    CONSTRAINT fk_customer_llm_customer
+        FOREIGN KEY (customer_id) REFERENCES CUST.customer (customer_id),
+    CONSTRAINT ck_customer_llm_provider
+        CHECK (provider IN ('CHATGPT', 'CLAUDE', 'GEMINI'))
+);
+
+CREATE TABLE IF NOT EXISTS CUST.customer_auto_trading (
+    customer_id VARCHAR(36) PRIMARY KEY,
+    llm_provider VARCHAR(20) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fk_customer_auto_trading_customer
+        FOREIGN KEY (customer_id) REFERENCES CUST.customer (customer_id),
+    CONSTRAINT ck_customer_auto_trading_llm_provider
+        CHECK (llm_provider IN ('CHATGPT', 'CLAUDE', 'GEMINI'))
 );
 
 CREATE TABLE IF NOT EXISTS CUST.customer_scheduled_job (

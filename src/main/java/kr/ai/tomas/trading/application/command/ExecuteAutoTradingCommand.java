@@ -3,6 +3,7 @@ package kr.ai.tomas.trading.application.command;
 import java.math.BigDecimal;
 
 import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.agent.domain.type.LlmProvider;
 import kr.ai.tomas.trading.domain.type.Market;
 
 /**
@@ -15,6 +16,7 @@ import kr.ai.tomas.trading.domain.type.Market;
 public record ExecuteAutoTradingCommand(
 	ObjectId accountId,
 	BigDecimal buyRatio,
-	Market market
+	Market market,
+	LlmProvider provider
 ) {
 }

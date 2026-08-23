@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
 import kr.ai.tomas.customer.application.port.in.FindCustomerUseCase;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
 import kr.ai.tomas.customer.application.port.in.FindScheduledJobRecipientsUseCase;
 import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
 import kr.ai.tomas.customer.application.result.CustomerResult;
@@ -33,15 +34,66 @@ class CustomerPersistenceIntegrationTest {
 	@Autowired
 	FindCustomerUseCase findCustomerUseCase;
 	@Autowired
+	FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
+	@Autowired
 	JdbcTemplate jdbcTemplate;
 	@Autowired
 	EntityManager entityManager;
 
 	@BeforeEach
 	void setUp() {
+		jdbcTemplate.update("DELETE FROM CUST.customer_auto_trading");
+		jdbcTemplate.update("DELETE FROM CUST.customer_llm");
 		jdbcTemplate.update("DELETE FROM CUST.customer_scheduled_job");
 		jdbcTemplate.update("DELETE FROM CUST.customer_broker");
 		jdbcTemplate.update("DELETE FROM CUST.customer");
+	}
+
+	@Test
+	void LLM과_자동매매_설정을_암호화해_저장하고_조회한다() {
+		final ObjectId customerId = registerCustomer("customer@example.com");
+		manageCustomerUseCase.registerLlm(new ManageCustomerCommand.RegisterLlm(
+			customerId, "CHATGPT", "secret-api-key", "gpt-5"));
+		manageCustomerUseCase.changeAutoTradingLlm(new ManageCustomerCommand.ChangeAutoTradingLlm(
+			customerId, "CHATGPT"));
+		entityManager.flush();
+		entityManager.clear();
+
+		assertThat(jdbcTemplate.queryForObject(
+			"SELECT api_key FROM CUST.customer_llm WHERE customer_id = ?",
+			String.class, customerId.value())).doesNotContain("secret-api-key");
+		assertThat(findCustomerConfigurationUseCase.findLlmSetting("CHATGPT"))
+			.get().satisfies(setting -> {
+				assertThat(setting.apiKey()).isEqualTo("secret-api-key");
+				assertThat(setting.model()).isEqualTo("gpt-5");
+			});
+		assertThat(findCustomerConfigurationUseCase.findAutoTradingSetting())
+			.get().extracting("customerId", "provider")
+			.containsExactly(customerId, "CHATGPT");
+		assertThat(findCustomerConfigurationUseCase.findLatestLlmSetting("CHATGPT"))
+			.extracting("customerId", "apiKey", "model")
+			.containsExactly(customerId, "secret-api-key", "gpt-5");
+		assertThat(findCustomerConfigurationUseCase.findLatestAutoTradingSetting())
+			.extracting("customerId", "provider")
+			.containsExactly(customerId, "CHATGPT");
+	}
+
+	@Test
+	void 같은_LLM을_다시_등록하면_행을_유지하고_설정을_교체한다() {
+		final ObjectId customerId = registerCustomer("customer@example.com");
+		registerLlm(customerId, "old-api-key", "old-model");
+		entityManager.flush();
+
+		registerLlm(customerId, "new-api-key", "new-model");
+		entityManager.flush();
+		entityManager.clear();
+
+		assertThat(jdbcTemplate.queryForObject(
+			"SELECT COUNT(*) FROM CUST.customer_llm WHERE customer_id = ? AND provider = ?",
+			Integer.class, customerId.value(), "CHATGPT")).isEqualTo(1);
+		assertThat(findCustomerConfigurationUseCase.findLlmSetting("CHATGPT"))
+			.get().extracting("apiKey", "model")
+			.containsExactly("new-api-key", "new-model");
 	}
 
 	@Test
@@ -68,6 +120,32 @@ class CustomerPersistenceIntegrationTest {
 			String.class, customerId.value())).doesNotContain("customer@example.com");
 		assertThat(stored.get("CLIENT_ID")).asString().doesNotContain("toss-client-id");
 		assertThat(stored.get("CLIENT_SECRET")).asString().doesNotContain("toss-client-secret");
+		assertThat(findCustomerConfigurationUseCase.findLatestBrokerCredential("TOSS"))
+			.extracting("customerId", "clientId", "clientSecret")
+			.containsExactly(customerId, "toss-client-id", "toss-client-secret");
+	}
+
+	@Test
+	void 최근_등록한_이메일을_조회한다() {
+		final ObjectId customerId = registerCustomer("customer@example.com");
+
+		assertThat(findCustomerConfigurationUseCase.findLatestCustomer())
+			.get().extracting("customerId", "emailAddress")
+			.containsExactly(customerId, "customer@example.com");
+	}
+
+	@Test
+	void 필수_설정이_없으면_빈_결과와_예외를_반환한다() {
+		assertThat(findCustomerConfigurationUseCase.findLatestCustomer()).isEmpty();
+		assertThat(findCustomerConfigurationUseCase.findBrokerCredential("TOSS")).isEmpty();
+		assertThat(findCustomerConfigurationUseCase.findLlmSetting("CHATGPT")).isEmpty();
+		assertThat(findCustomerConfigurationUseCase.findAutoTradingSetting()).isEmpty();
+		assertThatThrownBy(() -> findCustomerConfigurationUseCase.findLatestBrokerCredential("TOSS"))
+			.isInstanceOf(CustomerException.class);
+		assertThatThrownBy(() -> findCustomerConfigurationUseCase.findLatestLlmSetting("CHATGPT"))
+			.isInstanceOf(CustomerException.class);
+		assertThatThrownBy(findCustomerConfigurationUseCase::findLatestAutoTradingSetting)
+			.isInstanceOf(CustomerException.class);
 	}
 
 	@Test
@@ -139,6 +217,7 @@ class CustomerPersistenceIntegrationTest {
 		final CustomerResult result = findCustomerUseCase.findCustomer(customerId);
 
 		assertThat(result.customerId()).isEqualTo(customerId);
+		assertThat(result.nickname()).isEqualTo("토마스");
 		assertThat(result.emailAddress()).isEqualTo("customer@example.com");
 		assertThat(result.brokers())
 			.extracting(CustomerResult.Broker::brokerCode)
@@ -158,6 +237,7 @@ class CustomerPersistenceIntegrationTest {
 
 	private ObjectId registerCustomer(final String emailAddress) {
 		return manageCustomerUseCase.registerCustomer(ManageCustomerCommand.RegisterCustomer.builder()
+			.nickname("토마스")
 			.emailAddress(emailAddress)
 			.build());
 	}
@@ -173,6 +253,11 @@ class CustomerPersistenceIntegrationTest {
 			.clientId(clientId)
 			.clientSecret(clientSecret)
 			.build());
+	}
+
+	private void registerLlm(final ObjectId customerId, final String apiKey, final String model) {
+		manageCustomerUseCase.registerLlm(new ManageCustomerCommand.RegisterLlm(
+			customerId, "CHATGPT", apiKey, model));
 	}
 
 	private void changeSubscription(final ObjectId customerId, final boolean enabled) {

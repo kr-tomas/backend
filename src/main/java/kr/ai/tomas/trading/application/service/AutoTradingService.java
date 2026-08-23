@@ -11,6 +11,7 @@ import kr.ai.tomas.account.application.port.in.FindAccountUseCase;
 import kr.ai.tomas.account.application.result.AccountResult;
 import kr.ai.tomas.common.annotation.UseCase;
 import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
 import kr.ai.tomas.trading.application.command.ExecuteAutoTradingCommand;
 import kr.ai.tomas.trading.application.command.FindBalanceCommand;
 import kr.ai.tomas.trading.application.command.FindHoldingAssetsCommand;
@@ -58,10 +59,12 @@ public class AutoTradingService implements ExecuteAutoTradingUseCase {
 	private final PlaceStockOrderUseCase placeStockOrderUseCase;
 	private final TradingAdvisorPort tradingAdvisorPort;
 	private final MacroeconomicSummaryPort macroeconomicSummaryPort;
+	private final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
 
 	@Override
 	public List<AutoTradingResult> executeAutoTrading(final ExecuteAutoTradingCommand command) {
 		final TradingAccount account = findAccount(command.accountId());
+		findCustomerConfigurationUseCase.findLatestBrokerCredential(account.broker().code());
 		final List<Holding> holdings = findHoldingsUseCase
 			.findHoldings(new FindHoldingAssetsCommand(account.broker(), account.accountSequence(), null))
 			.items();
@@ -144,6 +147,7 @@ public class AutoTradingService implements ExecuteAutoTradingUseCase {
 		final Holding holding = target.holding();
 		return TradingAdviceCommand.builder()
 			.symbol(holding.symbol())
+			.provider(context.command().provider())
 			.name(holding.name())
 			.currency(target.stock().currency())
 			.lastPrice(target.lastPrice())

@@ -2,11 +2,10 @@ trading:
   auto-trading:
     account-id: ${AUTO_TRADING_ACCOUNT_ID:}
     buy-ratio: ${AUTO_TRADING_BUY_RATIO:0.1}
-    provider: ${AUTO_TRADING_LLM_PROVIDER:CHATGPT}
     prompt-location: ${AUTO_TRADING_PROMPT_LOCATION:classpath:prompts/trading-advice.md}
     korea:
       enabled: ${AUTO_TRADING_KR_ENABLED:true}
-      cron: ${AUTO_TRADING_KR_CRON:0 */1 * * * *}
+      cron: ${AUTO_TRADING_KR_CRON:0 */5 * * * *}
       zone: ${AUTO_TRADING_KR_ZONE:Asia/Seoul}
     united-states:
       enabled: ${AUTO_TRADING_US_ENABLED:false}
