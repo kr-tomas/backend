@@ -1,7 +1,10 @@
+# Logging
 logging:
   level:
     kr.ai.tomas.common.logging.MethodCallLoggingAspect: DEBUG
     kr.ai.tomas.eventlog.adapter.in.aop.EventCallLoggingAspect: DEBUG
+
+# Persistence - Docker Compose PostgreSQL
 spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL}
@@ -12,5 +15,27 @@ spring:
     init:
       mode: always
 
+# Notification - Development SMTP
+notification:
+  email:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    sender-address: ${MAIL_SENDER_ADDRESS:tomasreport.noreply@gmail.com}
+    sender-name: ${MAIL_SENDER_NAME:tomasreport noreply}
+    auth: ${MAIL_SMTP_AUTH:true}
+    start-tls: ${MAIL_SMTP_START_TLS:true}
+    connection-timeout-millis: ${MAIL_SMTP_CONNECTION_TIMEOUT_MILLIS:5000}
+    read-timeout-millis: ${MAIL_SMTP_READ_TIMEOUT_MILLIS:5000}
+    write-timeout-millis: ${MAIL_SMTP_WRITE_TIMEOUT_MILLIS:5000}
+
+# Broker - Required Development Credentials
+broker:
+  toss:
+    clientId: ${BROKER_TOSS_CLIENT_ID}
+    clientSecret: ${BROKER_TOSS_CLIENT_SECRET}
+
+# Database Encryption
 database:
   encryption-key: ${DATABASE_ENCRYPTION_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}

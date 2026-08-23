@@ -1,3 +1,4 @@
+# Persistence - AWS RDS PostgreSQL
 spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL}
@@ -8,15 +9,24 @@ spring:
     init:
       mode: always
 
+# Notification - Production SMTP
 notification:
   email:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}
+    sender-address: ${MAIL_SENDER_ADDRESS}
+    sender-name: ${MAIL_SENDER_NAME}
+    auth: ${MAIL_SMTP_AUTH}
+    start-tls: ${MAIL_SMTP_START_TLS}
 
+# Broker - Required Production Credentials
 broker:
   toss:
     clientId: ${BROKER_TOSS_CLIENT_ID}
     clientSecret: ${BROKER_TOSS_CLIENT_SECRET}
 
+# Database Encryption
 database:
   encryption-key: ${DATABASE_ENCRYPTION_KEY}
