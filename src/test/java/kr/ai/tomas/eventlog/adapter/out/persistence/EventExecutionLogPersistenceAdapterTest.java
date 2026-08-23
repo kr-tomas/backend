@@ -179,6 +179,15 @@ class EventExecutionLogPersistenceAdapterTest {
 	}
 
 	@Test
+	void 성공_상태를_VARCHAR_제약조건에_저장한다() {
+		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
+
+		adapter.save(eventLog("collect"));
+
+		assertThat(method()).containsEntry("EXECUTION_STATUS", "SUCCESS");
+	}
+
+	@Test
 	void 거래_UUID와_일시가_같은_오류_상세는_최초_한_건만_저장한다() {
 		adapter.saveOriginal(EventTrace.original(new EventId(ORIGINAL_EVENT_ID)));
 		final EventFailureDetail failure = EventFailureDetail.builder()
