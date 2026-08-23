@@ -73,4 +73,4 @@
 - [decision] 이슈 #55 `email` 모듈을 `notification` 모듈로, `EMAL` 스키마·오류코드 접두사를 `NOTI`로 변경했다(`EventServiceCode.NOTIFICATION`). 채널 확장은 채널별 패키지 분리로만 대비한다: 도메인은 `notification.domain.<채널>`, Out Adapter는 `notification.adapter.out.channel.<채널>`, 이력 테이블은 `NOTI.<채널>_delivery_history`를 형제로 추가한다. 채널마다 수신자 정보와 이력 항목이 달라 단일 이력 테이블로 합치지 않으며, 구현체가 하나인 시점에 `NotificationChannel` enum이나 채널 디스패처는 만들지 않는다(채널이 둘 이상 될 때 도입). SMTP 설정 키는 `notification.email.*`이고 환경변수 `MAIL_*`는 그대로다. — @claude, 2026-08-21
 - [gotcha] `waitForTasksToCompleteOnShutdown(true)` 실행기는 Spring이 컨텍스트 종료 이벤트가 아닌 Bean 파괴 단계에서 종료하므로 DataSource보다 늦게 닫힐 수 있다. eventLogTaskExecutor는 `ContextClosedEvent` 리스너에서 `shutdown()`을 호출해 큐를 먼저 비운다. 비동기 로그 저장 실패는 `AsyncUncaughtExceptionHandler`로 경고 한 줄만 남긴다. — @claude, 2026-08-23
 
-- [todo] 이슈 #69 추가 범위: Toss 인증정보를 Spring Shell에서 입력해 `CUST.customer_broker`에 활성 자격증명으로 저장하고 토큰 발급에 사용한다. — @codex, 2026-08-23
+- [todo] 이슈 #69 추가 범위: Toss·LLM 인증정보와 자동매매 LLM 선택을 Spring Shell에서 Customer 설정으로 저장하고 각 API 호출에 사용한다. — @codex, 2026-08-23
