@@ -1,0 +1,11 @@
+services:
+  tomas:
+    build: .
+    ports:
+      - "${TOMAS_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      BROKER_TOSS_CLIENT_ID: ${BROKER_TOSS_CLIENT_ID}
+      BROKER_TOSS_CLIENT_SECRET: ${BROKER_TOSS_CLIENT_SECRET}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}

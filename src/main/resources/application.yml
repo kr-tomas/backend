@@ -82,8 +82,8 @@ broker:
     order-read-millis: ${BROKER_ORDER_READ_TIMEOUT_MILLIS:15000}
   toss:
     baseUrl: https://openapi.tossinvest.com
-    clientId:
-    clientSecret:
+    clientId: ${BROKER_TOSS_CLIENT_ID:}
+    clientSecret: ${BROKER_TOSS_CLIENT_SECRET:}
     path:
       auth: /oauth2/token
       accounts: /api/v1/accounts

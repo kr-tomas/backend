@@ -1,5 +1,6 @@
 package kr.ai.tomas.trading.adapter.out.broker.toss.order;
 
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
 import java.util.function.Supplier;
 
@@ -17,7 +18,7 @@ public class NonProductionOrderSimulator {
 	private final RandomGenerator randomGenerator;
 
 	public NonProductionOrderSimulator() {
-		this(RandomGenerator.getDefault());
+		this(ThreadLocalRandom.current());
 	}
 
 	NonProductionOrderSimulator(final RandomGenerator randomGenerator) {
