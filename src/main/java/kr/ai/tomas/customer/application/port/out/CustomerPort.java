@@ -27,6 +27,8 @@ public interface CustomerPort {
 
 	CustomerResult findCustomer(ObjectId customerId);
 
+	Optional<CustomerResult> findLatestCustomer();
+
 	BrokerCredentialResult findLatestBrokerCredential(String brokerCode);
 
 	LlmSettingResult findLatestLlmSetting(String provider);

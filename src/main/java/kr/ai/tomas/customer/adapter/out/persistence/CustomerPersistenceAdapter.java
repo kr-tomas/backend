@@ -151,7 +151,15 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 
 	@Override
 	public CustomerResult findCustomer(final ObjectId customerId) {
-		final CustomerEntity customer = requireCustomer(customerId);
+		return toResult(requireCustomer(customerId));
+	}
+
+	@Override
+	public Optional<CustomerResult> findLatestCustomer() {
+		return customerRepository.findFirstByOrderByUpdatedAtDesc().map(this::toResult);
+	}
+
+	private CustomerResult toResult(final CustomerEntity customer) {
 		return CustomerResult.builder()
 			.customerId(ObjectId.of(customer.getCustomerId()))
 			.emailAddress(customer.getEmailAddress())

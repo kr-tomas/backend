@@ -18,9 +18,10 @@ import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
 import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
 import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
 import kr.ai.tomas.customer.application.result.BrokerCredentialResult;
+import kr.ai.tomas.customer.application.result.CustomerResult;
 import lombok.RequiredArgsConstructor;
 
-/** 최초 실행 시 필수 증권사와 LLM 설정을 대화형으로 등록합니다. */
+	/** 실행 시 등록 상태를 출력하고 누락된 필수 설정을 대화형으로 등록합니다. */
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @NonProductionProfile
 @RequiredArgsConstructor
@@ -33,21 +34,25 @@ public class ShellSetupRunner implements ApplicationRunner {
 
 	@Override
 	public void run(final @NonNull ApplicationArguments arguments) {
+		final Optional<CustomerResult> customer = findConfigurationUseCase.findLatestCustomer();
 		var broker = findConfigurationUseCase.findBrokerCredential(TOSS);
 		var autoTrading = findConfigurationUseCase.findAutoTradingSetting();
-		final ObjectId configuredCustomerId = broker.map(BrokerCredentialResult::customerId).orElse(null);
-		if (broker.isPresent() && autoTrading.isPresent()
-			&& broker.get().customerId().equals(autoTrading.get().customerId())
-			&& findConfigurationUseCase.findLlmSetting(autoTrading.get().provider())
-				.filter(setting -> setting.customerId().equals(configuredCustomerId))
-				.isPresent()) {
+		final ObjectId configuredCustomerId = customer.map(CustomerResult::customerId).orElse(null);
+		final var llm = autoTrading.flatMap(setting -> findConfigurationUseCase.findLlmSetting(setting.provider()))
+			.filter(setting -> setting.customerId().equals(configuredCustomerId));
+		printStatus(customer.isPresent(), broker.filter(setting -> setting.customerId().equals(configuredCustomerId)).isPresent(),
+			llm.isPresent());
+		if (customer.isPresent() && broker.isPresent() && autoTrading.isPresent()
+			&& configuredCustomerId.equals(broker.get().customerId())
+			&& configuredCustomerId.equals(autoTrading.get().customerId())
+			&& llm.isPresent()) {
 			return;
 		}
 
-		terminal.writer().println("\n필수 자동매매 설정이 없습니다. 초기 설정을 시작합니다.");
-		ObjectId customerId = broker.map(BrokerCredentialResult::customerId)
+		terminal.writer().println("누락된 설정을 등록합니다.");
+		ObjectId customerId = customer.map(CustomerResult::customerId)
 			.orElseGet(this::registerCustomer);
-		if (broker.isEmpty()) {
+		if (broker.isEmpty() || !broker.get().customerId().equals(customerId)) {
 			broker = Optional.of(registerToss(customerId));
 		}
 		customerId = broker.get().customerId();
@@ -56,8 +61,8 @@ public class ShellSetupRunner implements ApplicationRunner {
 			.filter(setting -> setting.customerId().equals(setupCustomerId))
 			.map(setting -> setting.provider())
 			.orElse(null));
-		final var llm = findConfigurationUseCase.findLlmSetting(provider.name());
-		if (llm.isEmpty() || !llm.get().customerId().equals(customerId)) {
+		final var selectedLlm = findConfigurationUseCase.findLlmSetting(provider.name());
+		if (selectedLlm.isEmpty() || !selectedLlm.get().customerId().equals(customerId)) {
 			registerLlm(customerId, provider);
 		}
 		if (autoTrading.isEmpty() || !autoTrading.get().customerId().equals(customerId)
@@ -67,6 +72,18 @@ public class ShellSetupRunner implements ApplicationRunner {
 		}
 		terminal.writer().println("초기 설정이 완료되었습니다.\n");
 		terminal.flush();
+	}
+
+	private void printStatus(final boolean email, final boolean broker, final boolean llm) {
+		terminal.writer().println("\n현재 설정 상태");
+		terminal.writer().println("1. EMAIL: " + status(email));
+		terminal.writer().println("2. 증권사 토큰: " + status(broker));
+		terminal.writer().println("3. LLM: " + status(llm));
+		terminal.flush();
+	}
+
+	private String status(final boolean registered) {
+		return registered ? "등록됨" : "미등록";
 	}
 
 	private ObjectId registerCustomer() {

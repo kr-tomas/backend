@@ -126,7 +126,17 @@ class CustomerPersistenceIntegrationTest {
 	}
 
 	@Test
+	void 최근_등록한_이메일을_조회한다() {
+		final ObjectId customerId = registerCustomer("customer@example.com");
+
+		assertThat(findCustomerConfigurationUseCase.findLatestCustomer())
+			.get().extracting("customerId", "emailAddress")
+			.containsExactly(customerId, "customer@example.com");
+	}
+
+	@Test
 	void 필수_설정이_없으면_빈_결과와_예외를_반환한다() {
+		assertThat(findCustomerConfigurationUseCase.findLatestCustomer()).isEmpty();
 		assertThat(findCustomerConfigurationUseCase.findBrokerCredential("TOSS")).isEmpty();
 		assertThat(findCustomerConfigurationUseCase.findLlmSetting("CHATGPT")).isEmpty();
 		assertThat(findCustomerConfigurationUseCase.findAutoTradingSetting()).isEmpty();

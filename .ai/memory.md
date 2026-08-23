@@ -50,6 +50,7 @@
 - [decision] `adapter.in`의 모든 진입 함수는 `@EventTracked`를 선언해 이벤트 로그를 남긴다. Controller·Scheduler는 `ORIGINAL`, 이벤트 리스너는 `NEXT`/`CURRENT`, Application Service는 `REQUIRED`를 사용한다. 이에 맞춰 `EventServiceCode`에 `ACCOUNT(ACCT)`, `AGENT(AGNT)`, `CUSTOMER(CUST)`를 추가하고 기존 `ORIGINAL` Service(리포트 생성, 주문 접수·정정·취소)를 `REQUIRED`로 변경했다. — @claude, 2026-08-23
 - [decision] Spring Shell UI는 공식 JLine/JANSI 스타터를 사용하고 `tomas ❯` 색상 프롬프트, 브랜드 배너, 자동완성·히스토리 검색을 제공한다. — @codex, 2026-08-23
 - [decision] local·dev 시작 시 DB의 Toss 인증정보, 자동매매 LLM 선택, 선택한 LLM 설정을 검사하고 누락 값은 Shell 초기 설정에서 입력받아 Customer에 암호화 저장한다. 자동매매 UseCase도 증권사 인증정보가 없으면 외부 조회 전에 중단한다. — @codex, 2026-08-23
+- [decision] local·dev Shell 시작 시 EMAIL, Toss 증권사 토큰, LLM 등록 여부를 항상 출력하고, 미등록 항목만 대화형으로 등록한다. — @codex, 2026-08-23
 
 ## 진행 중 / TODO
 <!-- 예: - [todo] 이메일 도메인 검증 정책 문서화 (#12) — @codex, 2026-08-13 -->

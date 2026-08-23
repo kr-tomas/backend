@@ -67,6 +67,12 @@ public class CustomerService implements
 
 	@Override
 	@Transactional(readOnly = true)
+	public Optional<CustomerResult> findLatestCustomer() {
+		return customerPort.findLatestCustomer();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public BrokerCredentialResult findLatestBrokerCredential(final String brokerCode) {
 		return customerPort.findLatestBrokerCredential(brokerCode);
 	}
