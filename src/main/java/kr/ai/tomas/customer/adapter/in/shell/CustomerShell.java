@@ -35,7 +35,8 @@ public class CustomerShell {
 		final ObjectId customerId = manageCustomerUseCase.registerCustomer(
 			new ManageCustomerCommand.RegisterCustomer(
 				shellInput.required("닉네임"), shellInput.required("이메일")));
-		shellCustomerContext.use(customerId);
+		final var customer = findCustomerUseCase.findCustomer(customerId);
+		shellCustomerContext.use(customerId, customer.nickname());
 		return shellOutput.print(customerId);
 	}
 
@@ -55,7 +56,7 @@ public class CustomerShell {
 				+ " / " + customers.get(index).emailAddress(), customers.get(index).customerId().value()))
 			.toList()));
 		final var customer = findCustomerUseCase.findCustomer(customerId);
-		shellCustomerContext.use(customerId);
+		shellCustomerContext.use(customerId, customer.nickname());
 		return shellOutput.print(customer);
 	}
 

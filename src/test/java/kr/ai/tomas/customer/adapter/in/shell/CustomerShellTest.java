@@ -79,6 +79,7 @@ class CustomerShellTest {
 
 		assertThat(customerShell.useCustomer()).isEqualTo("customer");
 		assertThat(shellCustomerContext.customerId()).isEqualTo(CUSTOMER_ID);
+		assertThat(shellCustomerContext.nickname()).isEqualTo("토마스");
 	}
 
 	@Test

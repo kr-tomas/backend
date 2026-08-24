@@ -13,9 +13,10 @@ class ShellCustomerContextTest {
 	void 선택한_고객을_다음_명령에서도_유지한다() {
 		final ShellCustomerContext context = new ShellCustomerContext();
 
-		context.use(CUSTOMER_ID);
+		context.use(CUSTOMER_ID, "토마스");
 
 		assertThat(context.customerId()).isEqualTo(CUSTOMER_ID);
+		assertThat(context.nickname()).isEqualTo("토마스");
 	}
 
 	@Test
@@ -23,5 +24,6 @@ class ShellCustomerContextTest {
 		assertThatThrownBy(new ShellCustomerContext()::customerId)
 			.isInstanceOf(IllegalStateException.class)
 			.hasMessageContaining("customer use");
+		assertThat(new ShellCustomerContext().nickname()).isEqualTo("미선택");
 	}
 }

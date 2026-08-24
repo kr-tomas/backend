@@ -50,6 +50,7 @@ class ShellSetupRunnerTest {
 		assertThat(printed()).contains("Welcome back, 토마스!", "EMAIL", "증권사 토큰", "LLM", "등록됨")
 			.doesNotContain("미등록", "등록 명령");
 		assertThat(shellCustomerContext.customerId()).isEqualTo(CUSTOMER_ID);
+		assertThat(shellCustomerContext.nickname()).isEqualTo("토마스");
 	}
 
 	@Test
