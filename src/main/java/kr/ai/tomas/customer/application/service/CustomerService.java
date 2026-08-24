@@ -101,13 +101,34 @@ public class CustomerService implements
 
 	@Override
 	@Transactional(readOnly = true)
+	public Optional<BrokerCredentialResult> findBrokerCredential(
+		final ObjectId customerId,
+		final String brokerCode
+	) {
+		return customerPort.findBrokerCredential(customerId, brokerCode);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public Optional<LlmSettingResult> findLlmSetting(final String provider) {
 		return customerPort.findLlmSetting(provider);
 	}
 
 	@Override
 	@Transactional(readOnly = true)
+	public Optional<LlmSettingResult> findLlmSetting(final ObjectId customerId, final String provider) {
+		return customerPort.findLlmSetting(customerId, provider);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public Optional<AutoTradingSettingResult> findAutoTradingSetting() {
 		return customerPort.findAutoTradingSetting();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<AutoTradingSettingResult> findAutoTradingSetting(final ObjectId customerId) {
+		return customerPort.findAutoTradingSetting(customerId);
 	}
 }

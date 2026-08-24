@@ -10,6 +10,7 @@ import org.springframework.core.annotation.Order;
 
 import kr.ai.tomas.common.annotation.NonProductionProfile;
 import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.common.shell.ShellCustomerContext;
 import kr.ai.tomas.common.shell.ShellPanel;
 import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
 import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
@@ -25,18 +26,19 @@ public class ShellSetupRunner implements ApplicationRunner {
 	private static final String TOSS = "TOSS";
 	private final FindCustomerConfigurationUseCase findConfigurationUseCase;
 	private final ManageCustomerUseCase manageCustomerUseCase;
+	private final ShellCustomerContext shellCustomerContext;
 	private final LineReader lineReader;
 	private final Terminal terminal;
 
 	@Override
 	public void run(final @NonNull ApplicationArguments arguments) {
 		final CustomerResult customer = findConfigurationUseCase.findLatestCustomer().orElseGet(this::registerCustomer);
-		final var broker = findConfigurationUseCase.findBrokerCredential(TOSS);
-		final var autoTrading = findConfigurationUseCase.findAutoTradingSetting();
 		final ObjectId configuredCustomerId = customer.customerId();
-		final var llm = autoTrading.flatMap(setting -> findConfigurationUseCase.findLlmSetting(setting.provider()))
-			.filter(setting -> setting.customerId().equals(configuredCustomerId));
-		final boolean brokerRegistered = broker.filter(setting -> setting.customerId().equals(configuredCustomerId))
+		shellCustomerContext.use(configuredCustomerId);
+		final var autoTrading = findConfigurationUseCase.findAutoTradingSetting(configuredCustomerId);
+		final var llm = autoTrading.flatMap(setting ->
+			findConfigurationUseCase.findLlmSetting(configuredCustomerId, setting.provider()));
+		final boolean brokerRegistered = findConfigurationUseCase.findBrokerCredential(configuredCustomerId, TOSS)
 			.isPresent();
 		printStatus(customer, new Settings(brokerRegistered, llm.isPresent()));
 	}

@@ -7,6 +7,7 @@ import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
 import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.common.shell.ShellCustomerContext;
 import kr.ai.tomas.common.shell.ShellInput;
 import kr.ai.tomas.common.shell.ShellOutput;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
@@ -23,18 +24,34 @@ public class CustomerShell {
 	private final FindCustomerUseCase findCustomerUseCase;
 	private final FindCustomerConfigurationUseCase findCustomerConfigurationUseCase;
 	private final ManageCustomerUseCase manageCustomerUseCase;
+	private final ShellCustomerContext shellCustomerContext;
 	private final ShellInput shellInput;
 	private final ShellOutput shellOutput;
 
 	@Command(name = "customer register", description = "닉네임과 이메일로 고객을 등록합니다.")
 	public String registerCustomer() {
-		return shellOutput.print(manageCustomerUseCase.registerCustomer(
+		final ObjectId customerId = manageCustomerUseCase.registerCustomer(
 			new ManageCustomerCommand.RegisterCustomer(
-				shellInput.required("닉네임"), shellInput.required("이메일"))));
+				shellInput.required("닉네임"), shellInput.required("이메일")));
+		shellCustomerContext.use(customerId);
+		return shellOutput.print(customerId);
 	}
 
 	@Command(name = "customer find", description = "고객 등록 정보를 조회합니다.")
 	public String findCustomer() {
+		return shellOutput.print(findCustomerUseCase.findCustomer(customerId()));
+	}
+
+	@Command(name = "customer use", description = "현재 Shell에서 사용할 고객을 선택합니다.")
+	public String useCustomer() {
+		final ObjectId customerId = ObjectId.of(shellInput.required("고객 ObjectId"));
+		final var customer = findCustomerUseCase.findCustomer(customerId);
+		shellCustomerContext.use(customerId);
+		return shellOutput.print(customer);
+	}
+
+	@Command(name = "customer current", description = "현재 Shell에서 선택한 고객을 조회합니다.")
+	public String currentCustomer() {
 		return shellOutput.print(findCustomerUseCase.findCustomer(customerId()));
 	}
 
@@ -83,9 +100,7 @@ public class CustomerShell {
 	}
 
 	private ObjectId customerId() {
-		return findCustomerConfigurationUseCase.findLatestCustomer()
-			.map(result -> result.customerId())
-			.orElseGet(() -> ObjectId.of(shellInput.required("고객 ObjectId")));
+		return shellCustomerContext.customerId();
 	}
 
 	private java.util.List<SelectItem> brokerItems() {
@@ -96,7 +111,7 @@ public class CustomerShell {
 	}
 
 	private SelectItem brokerItem(final String name, final String code, final boolean supported) {
-		final boolean registered = findCustomerConfigurationUseCase.findBrokerCredential(code).isPresent();
+		final boolean registered = findCustomerConfigurationUseCase.findBrokerCredential(customerId(), code).isPresent();
 		return SelectItem.of(name + (registered ? " (등록됨)" : supported ? " (필수)" : " (준비중)"), code,
 			supported, false);
 	}
@@ -104,7 +119,8 @@ public class CustomerShell {
 	private java.util.List<SelectItem> llmItems() {
 		return java.util.List.of("CHATGPT", "CLAUDE", "GEMINI").stream()
 			.map(provider -> SelectItem.of(provider
-				+ (findCustomerConfigurationUseCase.findLlmSetting(provider).isPresent() ? " (등록됨)" : ""), provider))
+				+ (findCustomerConfigurationUseCase.findLlmSetting(customerId(), provider).isPresent()
+					? " (등록됨)" : ""), provider))
 			.toList();
 	}
 }

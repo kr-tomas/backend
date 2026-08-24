@@ -1,5 +1,6 @@
 package kr.ai.tomas.customer.application.port.in;
 
+import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.customer.application.result.AutoTradingSettingResult;
 import kr.ai.tomas.customer.application.result.BrokerCredentialResult;
 import kr.ai.tomas.customer.application.result.CustomerResult;
@@ -19,7 +20,13 @@ public interface FindCustomerConfigurationUseCase {
 
 	Optional<BrokerCredentialResult> findBrokerCredential(String brokerCode);
 
+	Optional<BrokerCredentialResult> findBrokerCredential(ObjectId customerId, String brokerCode);
+
 	Optional<LlmSettingResult> findLlmSetting(String provider);
 
+	Optional<LlmSettingResult> findLlmSetting(ObjectId customerId, String provider);
+
 	Optional<AutoTradingSettingResult> findAutoTradingSetting();
+
+	Optional<AutoTradingSettingResult> findAutoTradingSetting(ObjectId customerId);
 }

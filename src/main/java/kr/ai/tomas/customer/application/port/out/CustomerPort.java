@@ -37,7 +37,13 @@ public interface CustomerPort {
 
 	Optional<BrokerCredentialResult> findBrokerCredential(String brokerCode);
 
+	Optional<BrokerCredentialResult> findBrokerCredential(ObjectId customerId, String brokerCode);
+
 	Optional<LlmSettingResult> findLlmSetting(String provider);
 
+	Optional<LlmSettingResult> findLlmSetting(ObjectId customerId, String provider);
+
 	Optional<AutoTradingSettingResult> findAutoTradingSetting();
+
+	Optional<AutoTradingSettingResult> findAutoTradingSetting(ObjectId customerId);
 }
