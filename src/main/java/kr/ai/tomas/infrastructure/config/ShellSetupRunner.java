@@ -34,7 +34,7 @@ public class ShellSetupRunner implements ApplicationRunner {
 	public void run(final @NonNull ApplicationArguments arguments) {
 		final CustomerResult customer = findConfigurationUseCase.findLatestCustomer().orElseGet(this::registerCustomer);
 		final ObjectId configuredCustomerId = customer.customerId();
-		shellCustomerContext.use(configuredCustomerId);
+		shellCustomerContext.use(configuredCustomerId, customer.nickname());
 		final var autoTrading = findConfigurationUseCase.findAutoTradingSetting(configuredCustomerId);
 		final var llm = autoTrading.flatMap(setting ->
 			findConfigurationUseCase.findLlmSetting(configuredCustomerId, setting.provider()));
