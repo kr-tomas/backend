@@ -11,6 +11,8 @@ import kr.ai.tomas.customer.adapter.out.persistence.entity.CustomerEntity;
 import kr.ai.tomas.customer.domain.type.ScheduledJobType;
 
 public interface CustomerJpaRepository extends JpaRepository<CustomerEntity, String> {
+	List<CustomerEntity> findAllByOrderByCreatedAtAsc();
+
 	Optional<CustomerEntity> findFirstByOrderByUpdatedAtDesc();
 
 	@Query("select scheduledJob.customer from CustomerScheduledJobEntity scheduledJob "

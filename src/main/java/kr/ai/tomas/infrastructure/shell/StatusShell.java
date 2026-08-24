@@ -15,8 +15,10 @@ import kr.ai.tomas.account.application.port.in.CountAccountUseCase;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.shell.ShellCustomerContext;
 import kr.ai.tomas.common.shell.ShellPanel;
 import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
+import kr.ai.tomas.customer.application.port.in.FindCustomerUseCase;
 import kr.ai.tomas.customer.application.result.AutoTradingSettingResult;
 import kr.ai.tomas.customer.application.result.CustomerResult;
 import kr.ai.tomas.customer.domain.type.ScheduledJobType;
@@ -33,16 +35,16 @@ public class StatusShell {
 	private static final List<String> LLM_PROVIDERS = List.of("CHATGPT", "CLAUDE", "GEMINI");
 
 	private final FindCustomerConfigurationUseCase findConfigurationUseCase;
+	private final FindCustomerUseCase findCustomerUseCase;
 	private final CountAccountUseCase countAccountUseCase;
+	private final ShellCustomerContext shellCustomerContext;
 	private final Terminal terminal;
 
 	/** 현재 설정 상태와 누락된 설정의 등록 명령을 출력합니다. */
 	@Command(name = "status", description = "현재 고객과 외부 연동 설정 상태를 조회합니다.")
 	public String status() {
-		return findConfigurationUseCase.findLatestCustomer()
-			.map(this::configuredStatus)
-			.orElseGet(this::unconfiguredStatus)
-			.render(terminal);
+		final CustomerResult customer = findCustomerUseCase.findCustomer(shellCustomerContext.customerId());
+		return configuredStatus(customer).render(terminal);
 	}
 
 	private ShellPanel configuredStatus(final CustomerResult customer) {
@@ -50,12 +52,13 @@ public class StatusShell {
 			broker -> customer.brokers().stream().anyMatch(registered -> registered.brokerCode().equals(broker)));
 		final Map<String, Boolean> llms = registrationStatus(LLM_PROVIDERS,
 			provider -> isLlmRegistered(provider, customer));
-		final Optional<AutoTradingSettingResult> autoTrading = findConfigurationUseCase.findAutoTradingSetting()
-			.filter(setting -> setting.customerId().equals(customer.customerId()));
+		final Optional<AutoTradingSettingResult> autoTrading =
+			findConfigurationUseCase.findAutoTradingSetting(customer.customerId());
 		final ShellPanel panel = ShellPanel.titled(TITLE)
 			.row("고객", customer.nickname())
+			.row("고객 ID", customer.customerId().value())
 			.status("EMAIL", true)
-			.row("등록 계좌", countAccountUseCase.countBrokerageAccounts() + "개")
+			.row("등록 계좌", countAccountUseCase.countBrokerageAccounts(customer.customerId()) + "개")
 			.section("증권사 인증정보");
 		BROKERS.forEach(broker -> panel.status(broker, brokers.get(broker)));
 		panel.section("LLM 설정");
@@ -105,16 +108,8 @@ public class StatusShell {
 		hints.forEach(hint -> panel.row(hint.label(), hint.command()));
 	}
 
-	private ShellPanel unconfiguredStatus() {
-		return ShellPanel.titled(TITLE)
-			.status("고객", false)
-			.section("등록 명령")
-			.row("고객", "customer register");
-	}
-
 	private boolean isLlmRegistered(final String provider, final CustomerResult customer) {
-		return findConfigurationUseCase.findLlmSetting(provider)
-			.filter(setting -> setting.customerId().equals(customer.customerId())).isPresent();
+		return findConfigurationUseCase.findLlmSetting(customer.customerId(), provider).isPresent();
 	}
 
 	private Map<String, Boolean> registrationStatus(

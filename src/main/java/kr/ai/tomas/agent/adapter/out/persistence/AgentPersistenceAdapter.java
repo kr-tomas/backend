@@ -37,6 +37,13 @@ public class AgentPersistenceAdapter implements AgentPort {
 	}
 
 	@Override
+	public List<ObjectId> findSessions() {
+		return sessionRepository.findAllByOrderByCreatedAtDesc().stream()
+			.map(session -> ObjectId.of(session.getSessionId()))
+			.toList();
+	}
+
+	@Override
 	public AgentMessageResult saveMessage(final ManageAgentCommand.SaveMessage command) {
 		requireSession(command.sessionId());
 		final ObjectId messageId = objectIdGenerator.generate(AgentObjectIdCode.MESSAGE, TimestampMode.VISIBLE);

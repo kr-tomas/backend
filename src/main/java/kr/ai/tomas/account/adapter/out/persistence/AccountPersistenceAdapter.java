@@ -44,6 +44,7 @@ public class AccountPersistenceAdapter implements AccountPort {
 			AccountObjectIdCode.BROKERAGE_ACCOUNT, TimestampMode.VISIBLE);
 		accountRepository.saveAndFlush(AccountEntity.builder()
 			.accountId(accountId)
+			.customerId(command.customerId())
 			.broker(command.broker())
 			.accountNumber(command.accountNumber())
 			.accountName(command.accountName())
@@ -55,7 +56,8 @@ public class AccountPersistenceAdapter implements AccountPort {
 
 	@Override
 	public ObjectId registerTossBrokerage(final ManageAccountCommand.RegisterTossBrokerage command) {
-		final var registeredAccount = accountRepository.findByBrokerAndAccountNumber("TOSS", command.accountNumber());
+		final var registeredAccount = accountRepository.findByCustomerIdAndBrokerAndAccountNumber(
+			command.customerId().value(), "TOSS", command.accountNumber());
 		if (registeredAccount.isPresent()) {
 			return ObjectId.of(registeredAccount.get().getAccountId());
 		}
@@ -63,6 +65,7 @@ public class AccountPersistenceAdapter implements AccountPort {
 			AccountObjectIdCode.BROKERAGE_ACCOUNT, TimestampMode.VISIBLE);
 		accountRepository.saveAndFlush(AccountEntity.builder()
 			.accountId(accountId)
+			.customerId(command.customerId())
 			.broker("TOSS")
 			.accountNumber(command.accountNumber())
 			.accountName(command.accountName())
@@ -142,8 +145,22 @@ public class AccountPersistenceAdapter implements AccountPort {
 	}
 
 	@Override
-	public long countBrokerageAccounts() {
-		return accountRepository.count();
+	public AccountResult findAccount(final ObjectId customerId, final ObjectId accountId) {
+		return accountRepository.findByAccountIdAndCustomerId(accountId.value(), customerId.value())
+			.map(this::toResult)
+			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
+	}
+
+	@Override
+	public List<AccountResult> findAccounts(final ObjectId customerId) {
+		return accountRepository.findByCustomerIdOrderByCreatedAtAsc(customerId.value()).stream()
+			.map(this::toResult)
+			.toList();
+	}
+
+	@Override
+	public long countBrokerageAccounts(final ObjectId customerId) {
+		return accountRepository.countByCustomerId(customerId.value());
 	}
 
 	private AccountResult toResult(final AccountEntity account) {

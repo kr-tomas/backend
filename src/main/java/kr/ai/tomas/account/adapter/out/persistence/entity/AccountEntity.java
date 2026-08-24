@@ -31,6 +31,8 @@ public class AccountEntity extends AuditableEntity {
 	@Id
 	@Column(name = "account_id", columnDefinition = "CHAR(36)")
 	private String accountId;
+	@Column(name = "customer_id", nullable = false, columnDefinition = "CHAR(36)")
+	private String customerId;
 	@Column(name = "broker", nullable = false, length = 20)
 	private String broker;
 	@Column(name = "account_number", nullable = false, length = 512)
@@ -49,6 +51,7 @@ public class AccountEntity extends AuditableEntity {
 	@Builder
 	public AccountEntity(
 		final ObjectId accountId,
+		final ObjectId customerId,
 		final String broker,
 		final String accountNumber,
 		final String accountName,
@@ -56,6 +59,7 @@ public class AccountEntity extends AuditableEntity {
 		final Currency currency
 	) {
 		this.accountId = accountId.value();
+		this.customerId = customerId.value();
 		this.broker = broker;
 		this.accountNumber = accountNumber;
 		this.accountName = accountName;

@@ -79,6 +79,29 @@ class CustomerPersistenceIntegrationTest {
 	}
 
 	@Test
+	void 고객별로_증권사와_LLM_자동매매_설정을_조회한다() {
+		final ObjectId firstCustomerId = registerCustomer("first@example.com");
+		final ObjectId secondCustomerId = registerCustomer("second@example.com");
+		registerBroker(firstCustomerId, "first-client-id", "first-client-secret");
+		registerLlm(firstCustomerId, "first-api-key", "gpt-first");
+		manageCustomerUseCase.changeAutoTradingLlm(
+			new ManageCustomerCommand.ChangeAutoTradingLlm(firstCustomerId, "CHATGPT"));
+
+		assertThat(findCustomerConfigurationUseCase.findBrokerCredential(firstCustomerId, "TOSS"))
+			.get().extracting("customerId", "clientId")
+			.containsExactly(firstCustomerId, "first-client-id");
+		assertThat(findCustomerConfigurationUseCase.findLlmSetting(firstCustomerId, "CHATGPT"))
+			.get().extracting("customerId", "model")
+			.containsExactly(firstCustomerId, "gpt-first");
+		assertThat(findCustomerConfigurationUseCase.findAutoTradingSetting(firstCustomerId))
+			.get().extracting("customerId", "provider")
+			.containsExactly(firstCustomerId, "CHATGPT");
+		assertThat(findCustomerConfigurationUseCase.findBrokerCredential(secondCustomerId, "TOSS")).isEmpty();
+		assertThat(findCustomerConfigurationUseCase.findLlmSetting(secondCustomerId, "CHATGPT")).isEmpty();
+		assertThat(findCustomerConfigurationUseCase.findAutoTradingSetting(secondCustomerId)).isEmpty();
+	}
+
+	@Test
 	void 같은_LLM을_다시_등록하면_행을_유지하고_설정을_교체한다() {
 		final ObjectId customerId = registerCustomer("customer@example.com");
 		registerLlm(customerId, "old-api-key", "old-model");
@@ -132,6 +155,16 @@ class CustomerPersistenceIntegrationTest {
 		assertThat(findCustomerConfigurationUseCase.findLatestCustomer())
 			.get().extracting("customerId", "emailAddress")
 			.containsExactly(customerId, "customer@example.com");
+	}
+
+	@Test
+	void 등록된_고객_목록을_조회한다() {
+		final ObjectId firstCustomerId = registerCustomer("first@example.com");
+		final ObjectId secondCustomerId = registerCustomer("second@example.com");
+
+		assertThat(findCustomerUseCase.findCustomers())
+			.extracting(CustomerResult::customerId)
+			.containsExactly(firstCustomerId, secondCustomerId);
 	}
 
 	@Test

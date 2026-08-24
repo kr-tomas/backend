@@ -1,5 +1,7 @@
 package kr.ai.tomas.account.application.port.out;
 
+import java.util.List;
+
 import kr.ai.tomas.account.application.command.ManageAccountCommand;
 import kr.ai.tomas.account.application.result.AccountResult;
 import kr.ai.tomas.common.persistence.ObjectId;
@@ -18,5 +20,9 @@ public interface AccountPort {
 
 	AccountResult findAccount(ObjectId accountId);
 
-	long countBrokerageAccounts();
+	AccountResult findAccount(ObjectId customerId, ObjectId accountId);
+
+	List<AccountResult> findAccounts(ObjectId customerId);
+
+	long countBrokerageAccounts(ObjectId customerId);
 }

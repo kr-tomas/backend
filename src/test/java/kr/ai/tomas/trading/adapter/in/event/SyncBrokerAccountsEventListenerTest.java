@@ -18,6 +18,8 @@ import kr.ai.tomas.trading.application.result.BrokerAccountsResult;
 import kr.ai.tomas.trading.domain.type.Broker;
 
 class SyncBrokerAccountsEventListenerTest {
+	private static final ObjectId CUSTOMER_ID = ObjectId.of("CUST-CSTM-20260823000000-aaaaaaaaaaa");
+
 	@Test
 	void 커밋_후_계좌동기화는_새_트랜잭션에서_실행한다() throws NoSuchMethodException {
 		final Method sync = SyncBrokerAccountsEventListener.class
@@ -35,12 +37,12 @@ class SyncBrokerAccountsEventListenerTest {
 			new BrokerAccountsResult.BrokerAccount("0987654321", 2))));
 		final var listener = new SyncBrokerAccountsEventListener(findAccountsUseCase, manageAccountUseCase);
 
-		listener.sync(new BrokerCredentialRegisteredEvent(
-			ObjectId.of("CUST-CSTM-20260823000000-aaaaaaaaaaa"), "TOSS"));
+		listener.sync(new BrokerCredentialRegisteredEvent(CUSTOMER_ID, "TOSS"));
 
 		verify(manageAccountUseCase, times(2)).registerTossBrokerage(any());
 		verify(manageAccountUseCase).registerTossBrokerage(argThat(command ->
-			command.accountNumber().equals("1234567890")
+			command.customerId().equals(CUSTOMER_ID)
+				&& command.accountNumber().equals("1234567890")
 				&& command.accountSequence() == 1
 				&& command.accountName().equals("Toss 계좌 1")
 				&& command.registeredAmount().signum() == 0));

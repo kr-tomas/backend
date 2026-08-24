@@ -14,6 +14,7 @@ import org.jline.utils.AttributedStyle;
 import tools.jackson.databind.ObjectMapper;
 
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.shell.ShellCustomerContext;
 import kr.ai.tomas.common.shell.ShellOutput;
 import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
 import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
@@ -37,14 +38,21 @@ public class ShellConfig {
 	}
 
 	@Bean
+	ShellCustomerContext shellCustomerContext() {
+		return new ShellCustomerContext();
+	}
+
+	@Bean
 	@ConditionalOnProperty(name = "tomas.shell.setup.enabled", havingValue = "true", matchIfMissing = true)
 	ShellSetupRunner shellSetupRunner(
 		final FindCustomerConfigurationUseCase findConfigurationUseCase,
 		final ManageCustomerUseCase manageCustomerUseCase,
+		final ShellCustomerContext shellCustomerContext,
 		final LineReader setupLineReader,
 		final Terminal terminal
 	) {
-		return new ShellSetupRunner(findConfigurationUseCase, manageCustomerUseCase, setupLineReader, terminal);
+		return new ShellSetupRunner(findConfigurationUseCase, manageCustomerUseCase, shellCustomerContext,
+			setupLineReader, terminal);
 	}
 
 	@Bean

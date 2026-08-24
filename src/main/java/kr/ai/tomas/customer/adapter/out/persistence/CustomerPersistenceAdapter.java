@@ -26,6 +26,7 @@ import kr.ai.tomas.customer.application.result.AutoTradingSettingResult;
 import kr.ai.tomas.customer.application.result.BrokerCredentialResult;
 import kr.ai.tomas.customer.application.result.LlmSettingResult;
 import kr.ai.tomas.customer.application.result.ScheduledJobRecipientResult;
+import kr.ai.tomas.customer.domain.CustomerBrokerId;
 import kr.ai.tomas.customer.domain.exception.CustomerException;
 import kr.ai.tomas.customer.domain.type.CustomerObjectIdCode;
 import kr.ai.tomas.customer.domain.type.ScheduledJobType;
@@ -114,6 +115,16 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 	}
 
 	@Override
+	public Optional<BrokerCredentialResult> findBrokerCredential(
+		final ObjectId customerId,
+		final String brokerCode
+	) {
+		return customerBrokerRepository.findById(new CustomerBrokerId(customerId.value(), brokerCode))
+			.map(credential -> new BrokerCredentialResult(customerId, credential.getBrokerCode(),
+				credential.getClientId(), credential.getClientSecret()));
+	}
+
+	@Override
 	public Optional<LlmSettingResult> findLlmSetting(final String provider) {
 		return customerLlmRepository.findFirstByProviderOrderByUpdatedAtDesc(provider)
 			.map(setting -> new LlmSettingResult(ObjectId.of(setting.getCustomer().getCustomerId()),
@@ -121,10 +132,23 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 	}
 
 	@Override
+	public Optional<LlmSettingResult> findLlmSetting(final ObjectId customerId, final String provider) {
+		return customerLlmRepository.findByCustomerCustomerIdAndProvider(customerId.value(), provider)
+			.map(setting -> new LlmSettingResult(customerId, setting.getProvider(), setting.getApiKey(),
+				setting.getModel()));
+	}
+
+	@Override
 	public Optional<AutoTradingSettingResult> findAutoTradingSetting() {
 		return customerAutoTradingRepository.findFirstByOrderByUpdatedAtDesc()
 			.map(setting -> new AutoTradingSettingResult(
 				ObjectId.of(setting.getCustomerId()), setting.getLlmProvider()));
+	}
+
+	@Override
+	public Optional<AutoTradingSettingResult> findAutoTradingSetting(final ObjectId customerId) {
+		return customerAutoTradingRepository.findById(customerId.value())
+			.map(setting -> new AutoTradingSettingResult(customerId, setting.getLlmProvider()));
 	}
 
 	@Override
@@ -153,6 +177,11 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 	@Override
 	public CustomerResult findCustomer(final ObjectId customerId) {
 		return toResult(requireCustomer(customerId));
+	}
+
+	@Override
+	public List<CustomerResult> findCustomers() {
+		return customerRepository.findAllByOrderByCreatedAtAsc().stream().map(this::toResult).toList();
 	}
 
 	@Override

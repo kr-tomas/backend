@@ -55,4 +55,10 @@ public class AgentService implements ManageAgentUseCase, FindAgentSessionUseCase
 			.messages(agentPort.findMessages(sessionId))
 			.build();
 	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<ObjectId> findSessions() {
+		return agentPort.findSessions();
+	}
 }

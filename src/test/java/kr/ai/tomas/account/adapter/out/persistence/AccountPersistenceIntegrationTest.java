@@ -30,6 +30,10 @@ import kr.ai.tomas.common.persistence.ObjectId;
 @Transactional
 @SpringBootTest
 class AccountPersistenceIntegrationTest {
+	private static final ObjectId CUSTOMER_ID =
+		ObjectId.of("CUST-CSTM-20260823000000-aaaaaaaaaaa");
+	private static final ObjectId OTHER_CUSTOMER_ID =
+		ObjectId.of("CUST-CSTM-20260823000000-bbbbbbbbbbb");
 	private static final ObjectId UNKNOWN_ACCOUNT_ID =
 		ObjectId.of("ACCT-ACNT-20260813000000-aaaaaaaaaaa");
 	private static final ObjectId TRANSACTION_ID =
@@ -69,7 +73,7 @@ class AccountPersistenceIntegrationTest {
 
 		assertThat(registeredAccountId).isEqualTo(accountId);
 		assertThat(accountRepository.count()).isEqualTo(1);
-		assertThat(countAccountUseCase.countBrokerageAccounts()).isEqualTo(1);
+		assertThat(countAccountUseCase.countBrokerageAccounts(CUSTOMER_ID)).isEqualTo(1);
 	}
 
 	@Test
@@ -147,6 +151,7 @@ class AccountPersistenceIntegrationTest {
 	@Test
 	void 일반_증권사_실제계좌를_등록한다() {
 		final ObjectId accountId = manageAccountUseCase.registerBrokerage(ManageAccountCommand.RegisterBrokerage.builder()
+			.customerId(CUSTOMER_ID)
 			.broker("KIWOOM")
 			.accountNumber(ACCOUNT_NUMBER)
 			.accountName("키움 계좌")
@@ -159,6 +164,29 @@ class AccountPersistenceIntegrationTest {
 			accountId.value());
 		assertThat(account).containsEntry("BROKER", "KIWOOM");
 		assertThat(account.get("ACCOUNT_NUMBER")).asString().doesNotContain(ACCOUNT_NUMBER);
+	}
+
+	@Test
+	void 고객별로_자신의_실제계좌만_조회한다() {
+		final ObjectId accountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+		final ObjectId otherAccountId = manageAccountUseCase.registerTossBrokerage(ManageAccountCommand.RegisterTossBrokerage.builder()
+			.customerId(OTHER_CUSTOMER_ID)
+			.accountNumber("09876543210987654321")
+			.accountSequence(2)
+			.accountName("다른 고객 계좌")
+			.registeredAmount(BigDecimal.ZERO)
+			.currency(Currency.KRW)
+			.build());
+
+		assertThat(findAccountUseCase.findAccounts(CUSTOMER_ID))
+			.extracting(AccountResult::accountId)
+			.containsExactly(accountId);
+		assertThat(findAccountUseCase.findAccount(CUSTOMER_ID, accountId).accountId()).isEqualTo(accountId);
+		assertThatThrownBy(() -> findAccountUseCase.findAccount(CUSTOMER_ID, otherAccountId))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.ACCOUNT_NOT_FOUND.getCode());
+		assertThat(countAccountUseCase.countBrokerageAccounts(CUSTOMER_ID)).isEqualTo(1);
 	}
 
 	@Test
@@ -270,6 +298,7 @@ class AccountPersistenceIntegrationTest {
 
 	private ManageAccountCommand.RegisterTossBrokerage tossBrokerageCommand() {
 		return ManageAccountCommand.RegisterTossBrokerage.builder()
+			.customerId(CUSTOMER_ID)
 			.accountNumber(ACCOUNT_NUMBER)
 			.accountSequence(1)
 			.accountName("실제 계좌")

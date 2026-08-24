@@ -6,13 +6,16 @@ import static org.mockito.Mockito.*;
 import org.junit.jupiter.api.Test;
 
 import kr.ai.tomas.account.application.port.out.AccountPort;
+import kr.ai.tomas.common.persistence.ObjectId;
 
 class ManageAccountServiceTest {
+	private static final ObjectId CUSTOMER_ID = ObjectId.of("CUST-CSTM-20260823000000-aaaaaaaaaaa");
+
 	@Test
 	void 등록된_실제계좌_수를_조회한다() {
 		final AccountPort accountPort = mock(AccountPort.class);
-		when(accountPort.countBrokerageAccounts()).thenReturn(2L);
+		when(accountPort.countBrokerageAccounts(CUSTOMER_ID)).thenReturn(2L);
 
-		assertThat(new ManageAccountService(accountPort).countBrokerageAccounts()).isEqualTo(2L);
+		assertThat(new ManageAccountService(accountPort).countBrokerageAccounts(CUSTOMER_ID)).isEqualTo(2L);
 	}
 }

@@ -53,6 +53,7 @@
 - [decision] local·dev Shell 시작 시 EMAIL, Toss 증권사 토큰, LLM 등록 여부와 미등록 항목의 등록 명령만 출력하며 시작 과정에서 대화형 입력을 강제하지 않는다. — @codex, 2026-08-23
 - [decision] Shell 상태 출력은 `common.shell.ShellPanel` 하나로 통일한다. 제목·구획·이름/값 행을 받아 JLine `AttributedString.columnLength()`로 한글 폭을 계산해 정렬하고 `toAnsi(terminal)`로 렌더링하므로 색상·박스 문자를 지원하지 않는 터미널에서는 자동으로 제거된다. 등록 여부는 초록/노랑 텍스트로만 표시하고 `●`·`✔` 같은 East Asian Ambiguous 폭 문자는 쓰지 않는다(CJK 터미널에서 폭이 2로 렌더링되어 정렬이 깨진다). `status` 명령과 시작 환영 패널이 이 클래스를 함께 사용한다. — @claude, 2026-08-24
 - [decision] 모든 Spring Shell 명령 결과는 기존 `ShellOutput`에서 직렬화한 뒤 `ShellPanel`의 `실행 결과` 패널로 출력한다. 명령별 출력 UI를 추가하지 않고 공통 출력 경로 하나만 유지한다. — @codex, 2026-08-24
+- [decision] Spring Shell은 기동 시 생성하거나 최근 조회한 고객 ID를 `ShellCustomerContext`에 활성 고객으로 보관한다. `customer use`로 전환하며 고객 조회·증권사·LLM·자동매매·정기 작업 Shell 명령과 `status`는 최신 고객을 재조회하지 않고 활성 고객 ID를 사용한다. 컨텍스트는 JVM 실행 동안만 유지하고 Application Service나 비동기 작업으로 전파하지 않는다. — @codex, 2026-08-24
 - [gotcha] JLine 터미널 출력을 검증하는 테스트는 `TerminalBuilder.dumb(true)`를 쓰면 환경에 따라 PTY 터미널이 잡혀 출력이 캡처되지 않는다. `new DumbTerminal("test", "dumb", in, out, UTF_8)`로 직접 생성한다. — @claude, 2026-08-24
 
 ## 진행 중 / TODO
@@ -79,8 +80,9 @@
 - [decision] 이슈 #55 `email` 모듈을 `notification` 모듈로, `EMAL` 스키마·오류코드 접두사를 `NOTI`로 변경했다(`EventServiceCode.NOTIFICATION`). 채널 확장은 채널별 패키지 분리로만 대비한다: 도메인은 `notification.domain.<채널>`, Out Adapter는 `notification.adapter.out.channel.<채널>`, 이력 테이블은 `NOTI.<채널>_delivery_history`를 형제로 추가한다. 채널마다 수신자 정보와 이력 항목이 달라 단일 이력 테이블로 합치지 않으며, 구현체가 하나인 시점에 `NotificationChannel` enum이나 채널 디스패처는 만들지 않는다(채널이 둘 이상 될 때 도입). SMTP 설정 키는 `notification.email.*`이고 환경변수 `MAIL_*`는 그대로다. — @claude, 2026-08-21
 - [gotcha] `waitForTasksToCompleteOnShutdown(true)` 실행기는 Spring이 컨텍스트 종료 이벤트가 아닌 Bean 파괴 단계에서 종료하므로 DataSource보다 늦게 닫힐 수 있다. eventLogTaskExecutor는 `ContextClosedEvent` 리스너에서 `shutdown()`을 호출해 큐를 먼저 비운다. 비동기 로그 저장 실패는 `AsyncUncaughtExceptionHandler`로 경고 한 줄만 남긴다. — @claude, 2026-08-23
 - [decision] 첫 Shell 기동 시 `CUST.customer`가 없으면 닉네임과 이메일을 필수 입력받아 기본 고객을 생성하고, 이후 기동에는 저장된 닉네임으로 설정 상태 환영 패널을 출력한다. 증권사/LLM 비밀 설정은 기존 Shell 명령으로 등록한다. — @codex, 2026-08-23
-- [decision] 고객의 증권사 인증정보 등록 후 `BrokerCredentialRegisteredEvent`를 동기 발행하며, Trading 리스너가 토스 계좌를 조회해 Account에 저장한다. `registerTossBrokerage`는 `(broker, account_number)` 기존 행을 반환해 재등록을 멱등 처리한다. — @codex, 2026-08-23
+- [decision] 고객의 증권사 인증정보 등록 후 `BrokerCredentialRegisteredEvent`를 동기 발행하며, Trading 리스너가 토스 계좌를 조회해 Account에 저장한다. `registerTossBrokerage`는 `(customer_id, broker, account_number)` 기존 행을 반환해 재등록을 멱등 처리한다. — @codex, 2026-08-23
 - [decision] 모든 Spring Shell 명령은 명령어 실행 후 `ComponentFlow`로 값을 순차 입력받으며, enum·증권사·LLM 선택은 방향키와 Enter를 사용하는 단일 선택 UI로 제공한다. 미지원 증권사는 준비중으로 표시하고 선택을 비활성화한다. — @codex, 2026-08-23
 - [gotcha] Gradle `bootRun`은 표준입력을 연결해도 자식 JVM에 실제 TTY를 전달하지 않아 Spring Shell 방향키 선택 결과가 비어버린다. 로컬 Shell은 `run.sh`에서 `bootJar` 후 `java -jar`로 직접 실행한다. — @codex, 2026-08-24
 - [decision] `BrokerCredentialRegisteredEvent`의 `AFTER_COMMIT` 계좌 동기화는 종료된 원 트랜잭션에 참여하지 않도록 이벤트 리스너에서 `REQUIRES_NEW` 트랜잭션으로 처리한다. — @codex, 2026-08-23
+- [decision] 실제 증권사 계좌는 `ACCT.account.customer_id`로 소유 고객을 저장하며, Shell의 `account find`는 활성 고객 계좌만 번호 목록으로 선택해 상세 조회한다. 고객·에이전트 세션 선택도 ObjectId 직접 입력 대신 동일한 선택 UI를 사용한다. — @codex, 2026-08-24
 - [decision] 구현 또는 운영 합의가 끝나지 않은 제안 문서는 `docs/draft/`에서 관리하고, 확정되면 ADR 또는 정식 문서로 이동한 뒤 draft를 삭제한다. — @codex, 2026-08-23
