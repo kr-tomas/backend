@@ -43,12 +43,7 @@ public class StatusShell {
 	/** 현재 설정 상태와 누락된 설정의 등록 명령을 출력합니다. */
 	@Command(name = "status", description = "현재 고객과 외부 연동 설정 상태를 조회합니다.")
 	public String status() {
-		final CustomerResult customer;
-		try {
-			customer = findCustomerUseCase.findCustomer(shellCustomerContext.customerId());
-		} catch (IllegalStateException exception) {
-			return unconfiguredStatus().render(terminal);
-		}
+		final CustomerResult customer = findCustomerUseCase.findCustomer(shellCustomerContext.customerId());
 		return configuredStatus(customer).render(terminal);
 	}
 
@@ -111,13 +106,6 @@ public class StatusShell {
 		}
 		panel.section("등록 명령");
 		hints.forEach(hint -> panel.row(hint.label(), hint.command()));
-	}
-
-	private ShellPanel unconfiguredStatus() {
-		return ShellPanel.titled(TITLE)
-			.status("고객", false)
-			.section("등록 명령")
-			.row("고객", "customer register");
 	}
 
 	private boolean isLlmRegistered(final String provider, final CustomerResult customer) {

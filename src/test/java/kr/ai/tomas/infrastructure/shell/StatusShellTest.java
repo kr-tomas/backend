@@ -17,7 +17,9 @@ import org.junit.jupiter.api.Test;
 
 import kr.ai.tomas.account.application.port.in.CountAccountUseCase;
 import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.common.shell.ShellCustomerContext;
 import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
+import kr.ai.tomas.customer.application.port.in.FindCustomerUseCase;
 import kr.ai.tomas.customer.application.result.AutoTradingSettingResult;
 import kr.ai.tomas.customer.application.result.BrokerCredentialResult;
 import kr.ai.tomas.customer.application.result.CustomerResult;
@@ -28,16 +30,19 @@ class StatusShellTest {
 	private static final ObjectId CUSTOMER_ID = ObjectId.of("CUST-CSTM-20260823000000-aaaaaaaaaaa");
 	private final FindCustomerConfigurationUseCase findConfigurationUseCase =
 		mock(FindCustomerConfigurationUseCase.class);
+	private final FindCustomerUseCase findCustomerUseCase = mock(FindCustomerUseCase.class);
 	private final CountAccountUseCase countAccountUseCase = mock(CountAccountUseCase.class);
+	private final ShellCustomerContext shellCustomerContext = new ShellCustomerContext();
 	private final StatusShell statusShell =
-		new StatusShell(findConfigurationUseCase, countAccountUseCase, dumbTerminal());
+		new StatusShell(findConfigurationUseCase, findCustomerUseCase, countAccountUseCase,
+			shellCustomerContext, dumbTerminal());
 
 	@Test
 	void 현재_설정_상태와_누락된_설정_명령을_출력한다() {
-		when(findConfigurationUseCase.findLatestCustomer()).thenReturn(Optional.of(customer()));
-		when(findConfigurationUseCase.findBrokerCredential("TOSS")).thenReturn(Optional.of(broker()));
-		when(findConfigurationUseCase.findLlmSetting("CHATGPT")).thenReturn(Optional.of(llm()));
-		when(findConfigurationUseCase.findAutoTradingSetting())
+		shellCustomerContext.use(CUSTOMER_ID);
+		when(findCustomerUseCase.findCustomer(CUSTOMER_ID)).thenReturn(customer());
+		when(findConfigurationUseCase.findLlmSetting(CUSTOMER_ID, "CHATGPT")).thenReturn(Optional.of(llm()));
+		when(findConfigurationUseCase.findAutoTradingSetting(CUSTOMER_ID))
 			.thenReturn(Optional.of(new AutoTradingSettingResult(CUSTOMER_ID, "CHATGPT")));
 		when(countAccountUseCase.countBrokerageAccounts()).thenReturn(2L);
 
@@ -48,15 +53,6 @@ class StatusShellTest {
 				"MACROECONOMIC_REPORT", "2개", "등록됨", "미등록", "customer llm-register")
 			.doesNotContain("client-id", "client-secret", "api-key", "1234567890");
 		assertThat(output.lines().map(StatusShellTest::displayWidth).distinct()).hasSize(1);
-	}
-
-	@Test
-	void 고객이_없으면_고객_등록_명령을_안내한다() {
-		when(findConfigurationUseCase.findLatestCustomer()).thenReturn(Optional.empty());
-
-		assertThat(statusShell.status()).contains("TOMAS 설정 상태", "고객", "미등록",
-			"등록 명령", "customer register");
-		verifyNoInteractions(countAccountUseCase);
 	}
 
 	private static int displayWidth(final String line) {

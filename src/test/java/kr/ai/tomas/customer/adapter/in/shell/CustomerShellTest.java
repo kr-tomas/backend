@@ -11,6 +11,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.shell.jline.tui.component.flow.SelectItem;
 
 import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.common.shell.ShellCustomerContext;
 import kr.ai.tomas.common.shell.ShellInput;
 import kr.ai.tomas.common.shell.ShellOutput;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
@@ -26,15 +27,16 @@ class CustomerShellTest {
 	private final FindCustomerConfigurationUseCase findConfigurationUseCase =
 		mock(FindCustomerConfigurationUseCase.class);
 	private final ManageCustomerUseCase manageCustomerUseCase = mock(ManageCustomerUseCase.class);
+	private final ShellCustomerContext shellCustomerContext = new ShellCustomerContext();
 	private final ShellInput shellInput = mock(ShellInput.class);
 	private final ShellOutput shellOutput = mock(ShellOutput.class);
 	private final CustomerShell customerShell = new CustomerShell(findCustomerUseCase, findConfigurationUseCase,
-		manageCustomerUseCase, shellInput, shellOutput);
+		manageCustomerUseCase, shellCustomerContext, shellInput, shellOutput);
 
 	@Test
 	void 증권사를_선택해_인증정보를_등록한다() {
-		when(findConfigurationUseCase.findLatestCustomer()).thenReturn(Optional.of(customer()));
-		when(findConfigurationUseCase.findBrokerCredential(anyString())).thenReturn(Optional.empty());
+		shellCustomerContext.use(CUSTOMER_ID);
+		when(findConfigurationUseCase.findBrokerCredential(eq(CUSTOMER_ID), anyString())).thenReturn(Optional.empty());
 		when(shellInput.select(eq("등록할 증권사"), anyList())).thenReturn("TOSS");
 		when(shellInput.required("Client ID")).thenReturn("client-id");
 		when(shellInput.secret("Client secret")).thenReturn("client-secret");
@@ -48,11 +50,12 @@ class CustomerShellTest {
 
 	@Test
 	void 등록된_증권사와_준비중인_증권사를_선택_목록에_표시한다() {
-		when(findConfigurationUseCase.findLatestCustomer()).thenReturn(Optional.of(customer()));
-		when(findConfigurationUseCase.findBrokerCredential("TOSS"))
+		shellCustomerContext.use(CUSTOMER_ID);
+		when(findConfigurationUseCase.findBrokerCredential(CUSTOMER_ID, "TOSS"))
 			.thenReturn(Optional.of(new BrokerCredentialResult(CUSTOMER_ID, "TOSS", "id", "secret")));
-		when(findConfigurationUseCase.findBrokerCredential("KIWOOM")).thenReturn(Optional.empty());
-		when(findConfigurationUseCase.findBrokerCredential("KOREA_INVESTMENT")).thenReturn(Optional.empty());
+		when(findConfigurationUseCase.findBrokerCredential(CUSTOMER_ID, "KIWOOM")).thenReturn(Optional.empty());
+		when(findConfigurationUseCase.findBrokerCredential(CUSTOMER_ID, "KOREA_INVESTMENT"))
+			.thenReturn(Optional.empty());
 		when(shellInput.select(eq("등록할 증권사"), anyList())).thenReturn("TOSS");
 		when(shellInput.required(anyString())).thenReturn("id");
 		when(shellInput.secret(anyString())).thenReturn("secret");
@@ -65,6 +68,16 @@ class CustomerShellTest {
 			.containsExactly("토스증권 (등록됨)", "키움증권 (준비중)", "한국투자증권 (준비중)");
 		assertThat(items.getValue()).extracting(SelectItem::enabled)
 			.containsExactly(true, false, false);
+	}
+
+	@Test
+	void 고객을_선택하면_이후_명령의_활성_고객으로_사용한다() {
+		when(shellInput.required("고객 ObjectId")).thenReturn(CUSTOMER_ID.value());
+		when(findCustomerUseCase.findCustomer(CUSTOMER_ID)).thenReturn(customer());
+		when(shellOutput.print(customer())).thenReturn("customer");
+
+		assertThat(customerShell.useCustomer()).isEqualTo("customer");
+		assertThat(shellCustomerContext.customerId()).isEqualTo(CUSTOMER_ID);
 	}
 
 	private CustomerResult customer() {

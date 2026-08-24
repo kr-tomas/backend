@@ -53,6 +53,7 @@
 - [decision] local·dev Shell 시작 시 EMAIL, Toss 증권사 토큰, LLM 등록 여부와 미등록 항목의 등록 명령만 출력하며 시작 과정에서 대화형 입력을 강제하지 않는다. — @codex, 2026-08-23
 - [decision] Shell 상태 출력은 `common.shell.ShellPanel` 하나로 통일한다. 제목·구획·이름/값 행을 받아 JLine `AttributedString.columnLength()`로 한글 폭을 계산해 정렬하고 `toAnsi(terminal)`로 렌더링하므로 색상·박스 문자를 지원하지 않는 터미널에서는 자동으로 제거된다. 등록 여부는 초록/노랑 텍스트로만 표시하고 `●`·`✔` 같은 East Asian Ambiguous 폭 문자는 쓰지 않는다(CJK 터미널에서 폭이 2로 렌더링되어 정렬이 깨진다). `status` 명령과 시작 환영 패널이 이 클래스를 함께 사용한다. — @claude, 2026-08-24
 - [decision] 모든 Spring Shell 명령 결과는 기존 `ShellOutput`에서 직렬화한 뒤 `ShellPanel`의 `실행 결과` 패널로 출력한다. 명령별 출력 UI를 추가하지 않고 공통 출력 경로 하나만 유지한다. — @codex, 2026-08-24
+- [decision] Spring Shell은 기동 시 생성하거나 최근 조회한 고객 ID를 `ShellCustomerContext`에 활성 고객으로 보관한다. `customer use`로 전환하며 고객 조회·증권사·LLM·자동매매·정기 작업 Shell 명령과 `status`는 최신 고객을 재조회하지 않고 활성 고객 ID를 사용한다. 컨텍스트는 JVM 실행 동안만 유지하고 Application Service나 비동기 작업으로 전파하지 않는다. — @codex, 2026-08-24
 - [gotcha] JLine 터미널 출력을 검증하는 테스트는 `TerminalBuilder.dumb(true)`를 쓰면 환경에 따라 PTY 터미널이 잡혀 출력이 캡처되지 않는다. `new DumbTerminal("test", "dumb", in, out, UTF_8)`로 직접 생성한다. — @claude, 2026-08-24
 
 ## 진행 중 / TODO
