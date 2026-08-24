@@ -3,9 +3,16 @@ package kr.ai.tomas.infrastructure.shell;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 
+import org.jline.terminal.Terminal;
+import org.jline.terminal.impl.DumbTerminal;
+import org.jline.utils.AttributedString;
 import org.junit.jupiter.api.Test;
 
 import kr.ai.tomas.account.application.port.in.CountAccountUseCase;
@@ -22,7 +29,8 @@ class StatusShellTest {
 	private final FindCustomerConfigurationUseCase findConfigurationUseCase =
 		mock(FindCustomerConfigurationUseCase.class);
 	private final CountAccountUseCase countAccountUseCase = mock(CountAccountUseCase.class);
-	private final StatusShell statusShell = new StatusShell(findConfigurationUseCase, countAccountUseCase);
+	private final StatusShell statusShell =
+		new StatusShell(findConfigurationUseCase, countAccountUseCase, dumbTerminal());
 
 	@Test
 	void 현재_설정_상태와_누락된_설정_명령을_출력한다() {
@@ -33,19 +41,35 @@ class StatusShellTest {
 			.thenReturn(Optional.of(new AutoTradingSettingResult(CUSTOMER_ID, "CHATGPT")));
 		when(countAccountUseCase.countBrokerageAccounts()).thenReturn(2L);
 
-		assertThat(statusShell.status())
-			.contains("고객: 토마스", "EMAIL: 등록됨", "- TOSS: 등록됨", "- KIWOOM: 미등록",
-				"- CHATGPT: 등록됨", "- CLAUDE: 미등록", "자동매매 LLM: CHATGPT", "등록 계좌: 2개",
-				"- MACROECONOMIC_REPORT: 등록됨", "- LLM: customer llm-register")
+		final String output = statusShell.status();
+
+		assertThat(output)
+			.contains("TOMAS 설정 상태", "토마스", "EMAIL", "TOSS", "KIWOOM", "CHATGPT", "CLAUDE",
+				"MACROECONOMIC_REPORT", "2개", "등록됨", "미등록", "customer llm-register")
 			.doesNotContain("client-id", "client-secret", "api-key", "1234567890");
+		assertThat(output.lines().map(StatusShellTest::displayWidth).distinct()).hasSize(1);
 	}
 
 	@Test
 	void 고객이_없으면_고객_등록_명령을_안내한다() {
 		when(findConfigurationUseCase.findLatestCustomer()).thenReturn(Optional.empty());
 
-		assertThat(statusShell.status()).isEqualTo("고객: 미등록\n\n등록 명령\n- 고객: customer register");
+		assertThat(statusShell.status()).contains("TOMAS 설정 상태", "고객", "미등록",
+			"등록 명령", "customer register");
 		verifyNoInteractions(countAccountUseCase);
+	}
+
+	private static int displayWidth(final String line) {
+		return new AttributedString(line.replaceAll("\u001b\\[[0-9;]*m|\u001b\\([0B]", "")).columnLength();
+	}
+
+	private static Terminal dumbTerminal() {
+		try {
+			return new DumbTerminal("test", "dumb", InputStream.nullInputStream(), OutputStream.nullOutputStream(),
+				StandardCharsets.UTF_8);
+		} catch (IOException exception) {
+			throw new IllegalStateException(exception);
+		}
 	}
 
 	private CustomerResult customer() {

@@ -10,6 +10,7 @@ import org.springframework.core.annotation.Order;
 
 import kr.ai.tomas.common.annotation.NonProductionProfile;
 import kr.ai.tomas.common.persistence.ObjectId;
+import kr.ai.tomas.common.shell.ShellPanel;
 import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
 import kr.ai.tomas.customer.application.port.in.ManageCustomerUseCase;
 import kr.ai.tomas.customer.application.command.ManageCustomerCommand;
@@ -37,8 +38,7 @@ public class ShellSetupRunner implements ApplicationRunner {
 			.filter(setting -> setting.customerId().equals(configuredCustomerId));
 		final boolean brokerRegistered = broker.filter(setting -> setting.customerId().equals(configuredCustomerId))
 			.isPresent();
-		printWelcome(customer.nickname(), brokerRegistered, llm.isPresent());
-		printCommands(brokerRegistered, llm.isPresent());
+		printStatus(customer, new Settings(brokerRegistered, llm.isPresent()));
 	}
 
 	private CustomerResult registerCustomer() {
@@ -57,37 +57,31 @@ public class ShellSetupRunner implements ApplicationRunner {
 		return value;
 	}
 
-	private void printWelcome(final String nickname, final boolean broker, final boolean llm) {
+	private void printStatus(final CustomerResult customer, final Settings settings) {
+		final ShellPanel panel = ShellPanel.titled("Welcome back, " + customer.nickname() + "!")
+			.status("EMAIL", true)
+			.status("증권사 토큰", settings.broker())
+			.status("LLM", settings.llm());
+		appendCommands(panel, settings);
 		terminal.writer().println();
-		terminal.writer().println("╭────────────────────────────────────────────────────────╮");
-		terminal.writer().println("│ Welcome back, " + nickname + "!");
-		terminal.writer().println("│");
-		terminal.writer().println("│ 1. EMAIL: 등록됨");
-		terminal.writer().println("│ 2. 증권사 토큰: " + status(broker));
-		terminal.writer().println("│ 3. LLM: " + status(llm));
-		terminal.writer().println("╰────────────────────────────────────────────────────────╯");
+		terminal.writer().println(panel.render(terminal));
 		terminal.flush();
 	}
 
-	private String status(final boolean registered) {
-		return registered ? "등록됨" : "미등록";
-	}
-
-	private void printCommands(
-		final boolean broker,
-		final boolean llm
-	) {
-		if (broker && llm) {
+	private void appendCommands(final ShellPanel panel, final Settings settings) {
+		if (settings.broker() && settings.llm()) {
 			return;
 		}
-		terminal.writer().println("\n등록 명령");
-		if (!broker) {
-			terminal.writer().println("- 증권사 토큰: customer broker-register");
+		panel.section("등록 명령");
+		if (!settings.broker()) {
+			panel.row("증권사 토큰", "customer broker-register");
 		}
-		if (!llm) {
-			terminal.writer().println("- LLM: customer llm-register");
-			terminal.writer().println("- 자동매매 LLM: customer auto-trading-llm");
+		if (!settings.llm()) {
+			panel.row("LLM", "customer llm-register");
+			panel.row("자동매매 LLM", "customer auto-trading-llm");
 		}
-		terminal.flush();
+	}
+
+	private record Settings(boolean broker, boolean llm) {
 	}
 }
