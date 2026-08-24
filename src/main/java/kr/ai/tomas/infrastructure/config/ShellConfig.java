@@ -4,6 +4,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.shell.jline.PromptProvider;
+import org.springframework.shell.core.command.Command;
+import org.springframework.shell.core.command.CommandContext;
+
+import java.util.function.Consumer;
 
 import org.jline.reader.LineReader;
 import org.jline.reader.LineReaderBuilder;
@@ -49,6 +53,15 @@ public class ShellConfig {
 	@Bean(destroyMethod = "close")
 	ShellBottomBar shellBottomBar(final Terminal terminal, final ShellCustomerContext shellCustomerContext) {
 		return new ShellBottomBar(terminal, shellCustomerContext);
+	}
+
+	@Bean
+	Command shellClearCommand(final ShellBottomBar bottomBar) {
+		return Command.builder()
+			.name("clear")
+			.description("Clear the terminal screen")
+			.group("Built-In Commands")
+			.execute((Consumer<CommandContext>) context -> bottomBar.clear());
 	}
 
 	@Bean
