@@ -76,6 +76,9 @@ tomas ❯ trading prices
 tomas ❯ report portfolio
 tomas ❯ customer broker-register
 tomas ❯ account find
+tomas ❯ account register
+tomas ❯ account update
+tomas ❯ account delete
 
 등록할 증권사
 > 토스증권 (필수)
@@ -94,7 +97,7 @@ tomas ❯ account find
 | --- | --- |
 | 설정 상태 | `status` |
 | 분석·환율 | `analysis fear-greed`, `analysis reference-rates`, `exchange rate` |
-| 고객·계좌 | `customer register`, `customer find`, `customer use`, `customer current`, `customer broker-register`, `customer llm-register`, `customer auto-trading-llm`, `customer scheduled-job`, `account find` |
+| 고객·계좌 | `customer register`, `customer find`, `customer use`, `customer current`, `customer broker-register`, `customer llm-register`, `customer auto-trading-llm`, `customer scheduled-job`, `account find`, `account register`, `account update`, `account delete` |
 | AI Agent | `agent start`, `agent send`, `agent find` |
 | 증권 조회 | `trading accounts`, `trading balance`, `trading holdings`, `trading markets`, `trading market`, `trading prices`, `trading candles`, `trading trades`, `trading orderbook`, `trading price-limits`, `trading stocks`, `trading stocks-all`, `trading warnings` |
 | 주문 | `trading orders`, `trading order`, `trading order-place`, `trading order-amend`, `trading order-cancel` |

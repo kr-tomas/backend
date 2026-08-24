@@ -46,6 +46,23 @@ public final class ManageAccountCommand {
 	}
 
 	@Builder
+	public record UpdateBrokerage(
+		ObjectId customerId,
+		ObjectId accountId,
+		String accountName,
+		BigDecimal registeredAmount,
+		Currency currency
+	) {
+	}
+
+	@Builder
+	public record DeleteBrokerage(
+		ObjectId customerId,
+		ObjectId accountId
+	) {
+	}
+
+	@Builder
 	public record SaveHolding(
 		ObjectId accountId,
 		Market market,

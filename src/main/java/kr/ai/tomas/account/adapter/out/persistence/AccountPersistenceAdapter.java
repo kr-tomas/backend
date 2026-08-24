@@ -95,6 +95,25 @@ public class AccountPersistenceAdapter implements AccountPort {
 	}
 
 	@Override
+	public void updateBrokerage(final ManageAccountCommand.UpdateBrokerage command) {
+		final AccountEntity account = findOwnedBrokerage(command.customerId(), command.accountId());
+		account.update(command.accountName(), command.registeredAmount(), command.currency());
+		accountRepository.saveAndFlush(account);
+	}
+
+	@Override
+	public void deleteBrokerage(final ManageAccountCommand.DeleteBrokerage command) {
+		final AccountEntity account = findOwnedBrokerage(command.customerId(), command.accountId());
+		final List<VirtualAccountEntity> virtualAccounts =
+			virtualAccountRepository.findByAccountAccountId(account.getAccountId());
+		virtualAccounts.forEach(virtualAccount -> deleteAccountHistory(virtualAccount.getAccountId()));
+		virtualAccountRepository.deleteAll(virtualAccounts);
+		deleteAccountHistory(account.getAccountId());
+		tossAccountRepository.deleteById(account.getAccountId());
+		accountRepository.delete(account);
+	}
+
+	@Override
 	public void saveHolding(final ManageAccountCommand.SaveHolding command) {
 		requireAccountExists(command.accountId());
 		final AccountHoldingId holdingId = new AccountHoldingId(
@@ -225,5 +244,15 @@ public class AccountPersistenceAdapter implements AccountPort {
 			return;
 		}
 		throw new AccountException(ACCOUNT_NOT_FOUND);
+	}
+
+	private AccountEntity findOwnedBrokerage(final ObjectId customerId, final ObjectId accountId) {
+		return accountRepository.findByAccountIdAndCustomerId(accountId.value(), customerId.value())
+			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
+	}
+
+	private void deleteAccountHistory(final String accountId) {
+		holdingRepository.deleteByIdAccountId(accountId);
+		transactionRepository.deleteByAccountId(accountId);
 	}
 }

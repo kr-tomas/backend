@@ -85,6 +85,7 @@
 - [gotcha] Gradle `bootRun`은 표준입력을 연결해도 자식 JVM에 실제 TTY를 전달하지 않아 Spring Shell 방향키 선택 결과가 비어버린다. 로컬 Shell은 `run.sh`에서 `bootJar` 후 `java -jar`로 직접 실행한다. — @codex, 2026-08-24
 - [decision] `BrokerCredentialRegisteredEvent`의 `AFTER_COMMIT` 계좌 동기화는 종료된 원 트랜잭션에 참여하지 않도록 이벤트 리스너에서 `REQUIRES_NEW` 트랜잭션으로 처리한다. — @codex, 2026-08-23
 - [decision] 실제 증권사 계좌는 `ACCT.account.customer_id`로 소유 고객을 저장하며, Shell의 `account find`는 활성 고객 계좌만 번호 목록으로 선택해 상세 조회한다. 고객·에이전트 세션 선택도 ObjectId 직접 입력 대신 동일한 선택 UI를 사용한다. — @codex, 2026-08-24
+- [decision] 이슈 #88 Shell 계좌 관리는 활성 고객 기준 `account register`, `account update`, `account delete`로 제공하며, 수정·제거 대상은 번호 목록에서 선택한다. 실제 계좌 제거 시 하위 가상 계좌와 해당 계좌들의 보유·거래 이력을 함께 정리한다. — @codex, 2026-08-24
 - [decision] 이슈 #86 Shell 화면은 JLine `Status`로 하단 한 줄을 예약해 입력 프롬프트를 출력 스크롤 영역과 분리하고, 입력 영역 아래에 활성 고객 닉네임을 `현재 사용자`로 표시한다. Status 미지원 터미널은 기존 출력 방식으로 동작한다. — @codex, 2026-08-24
 - [gotcha] Spring Shell 기본 `clear`는 커서를 화면 상단으로 이동하므로 비활성화한다. TOMAS `clear`는 JLine `Status`를 한 번만 reset한 뒤 상태바를 다시 그리고 입력 커서를 상태바 바로 위 하단으로 이동한다. 일반 프롬프트 갱신에서는 reset하지 않아 구분선과 사용자 정보가 누적되지 않게 한다. — @codex, 2026-08-24
 - [decision] 구현 또는 운영 합의가 끝나지 않은 제안 문서는 `docs/draft/`에서 관리하고, 확정되면 ADR 또는 정식 문서로 이동한 뒤 draft를 삭제한다. — @codex, 2026-08-23
