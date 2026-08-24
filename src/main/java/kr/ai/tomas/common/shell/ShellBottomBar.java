@@ -24,6 +24,7 @@ public class ShellBottomBar {
 		if (status == null) {
 			return;
 		}
+		status.reset();
 		status.update(List.of(new AttributedStringBuilder()
 			.style(AttributedStyle.DEFAULT.foreground(AttributedStyle.CYAN))
 			.append("현재 사용자: ")

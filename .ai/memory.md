@@ -86,4 +86,5 @@
 - [decision] `BrokerCredentialRegisteredEvent`의 `AFTER_COMMIT` 계좌 동기화는 종료된 원 트랜잭션에 참여하지 않도록 이벤트 리스너에서 `REQUIRES_NEW` 트랜잭션으로 처리한다. — @codex, 2026-08-23
 - [decision] 실제 증권사 계좌는 `ACCT.account.customer_id`로 소유 고객을 저장하며, Shell의 `account find`는 활성 고객 계좌만 번호 목록으로 선택해 상세 조회한다. 고객·에이전트 세션 선택도 ObjectId 직접 입력 대신 동일한 선택 UI를 사용한다. — @codex, 2026-08-24
 - [decision] 이슈 #86 Shell 화면은 JLine `Status`로 하단 한 줄을 예약해 입력 프롬프트를 출력 스크롤 영역과 분리하고, 입력 영역 아래에 활성 고객 닉네임을 `현재 사용자`로 표시한다. Status 미지원 터미널은 기존 출력 방식으로 동작한다. — @codex, 2026-08-24
+- [gotcha] Spring Shell `clear`는 ANSI 시퀀스로 화면만 지워 JLine `Status`의 내부 표시 캐시가 남으므로, 프롬프트 갱신 시 `Status.reset()` 후 하단 상태를 다시 그린다. — @codex, 2026-08-24
 - [decision] 구현 또는 운영 합의가 끝나지 않은 제안 문서는 `docs/draft/`에서 관리하고, 확정되면 ADR 또는 정식 문서로 이동한 뒤 draft를 삭제한다. — @codex, 2026-08-23

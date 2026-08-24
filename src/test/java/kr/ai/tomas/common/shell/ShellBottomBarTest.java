@@ -24,6 +24,7 @@ class ShellBottomBarTest {
 		new ShellBottomBar(terminal, context).refresh();
 
 		verify(status).setBorder(true);
+		verify(status).reset();
 		verify(status).update(argThat(lines -> lines.size() == 1
 			&& lines.getFirst().toString().contains("현재 사용자: 토마스")));
 	}
