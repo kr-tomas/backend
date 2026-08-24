@@ -14,6 +14,7 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest(properties = {"server.port=0", "tomas.shell.setup.enabled=false"})
 class ShellCommandRegistrationTest {
 	private static final Set<String> API_COMMANDS = Set.of(
+		"status",
 		"account find",
 		"agent start", "agent send", "agent find",
 		"analysis fear-greed", "analysis reference-rates",

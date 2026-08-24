@@ -93,6 +93,8 @@ Docker Compose는 PostgreSQL과 TOMAS를 함께 실행하고 애플리케이션�
 Shell 명령은 명령어를 실행한 뒤 필요한 값을 대화형으로 입력받습니다. enum, 증권사, LLM 선택은 방향키와 `Enter`를 사용하고 API Key와 Secret은 화면에 표시하지 않습니다.
 
 ```text
+status
+
 analysis fear-greed
 analysis reference-rates
 exchange rate

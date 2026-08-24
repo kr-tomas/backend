@@ -48,7 +48,7 @@ public class ShellConfig {
 	}
 
 	@Bean
-	ShellOutput shellOutput(final ObjectMapper objectMapper) {
-		return new ShellOutput(objectMapper);
+	ShellOutput shellOutput(final ObjectMapper objectMapper, final Terminal terminal) {
+		return new ShellOutput(objectMapper, terminal);
 	}
 }

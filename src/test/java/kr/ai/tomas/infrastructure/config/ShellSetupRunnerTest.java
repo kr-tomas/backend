@@ -1,11 +1,17 @@
 package kr.ai.tomas.infrastructure.config;
 
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 
 import org.jline.terminal.Terminal;
+import org.jline.terminal.impl.DumbTerminal;
 import org.jline.reader.LineReader;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.DefaultApplicationArguments;
@@ -24,7 +30,8 @@ class ShellSetupRunnerTest {
 		mock(FindCustomerConfigurationUseCase.class);
 	private final ManageCustomerUseCase manageCustomerUseCase = mock(ManageCustomerUseCase.class);
 	private final LineReader lineReader = mock(LineReader.class);
-	private final Terminal terminal = mock(Terminal.class, RETURNS_DEEP_STUBS);
+	private final ByteArrayOutputStream output = new ByteArrayOutputStream();
+	private final Terminal terminal = dumbTerminal(output);
 	private final ShellSetupRunner runner =
 		new ShellSetupRunner(findConfigurationUseCase, manageCustomerUseCase, lineReader, terminal);
 
@@ -38,11 +45,8 @@ class ShellSetupRunnerTest {
 
 		runner.run(new DefaultApplicationArguments());
 
-		verify(terminal.writer()).println("│ Welcome back, 토마스!");
-		verify(terminal.writer()).println("│ 1. EMAIL: 등록됨");
-		verify(terminal.writer()).println("│ 2. 증권사 토큰: 등록됨");
-		verify(terminal.writer()).println("│ 3. LLM: 등록됨");
-		verify(terminal.writer(), never()).println("\n등록 명령");
+		assertThat(printed()).contains("Welcome back, 토마스!", "EMAIL", "증권사 토큰", "LLM", "등록됨")
+			.doesNotContain("미등록", "등록 명령");
 	}
 
 	@Test
@@ -58,12 +62,8 @@ class ShellSetupRunnerTest {
 
 		verify(manageCustomerUseCase).registerCustomer(argThat(command ->
 			command.nickname().equals("토마스") && command.emailAddress().equals("customer@example.com")));
-		verify(terminal.writer()).println("│ Welcome back, 토마스!");
-		verify(terminal.writer()).println("│ 1. EMAIL: 등록됨");
-		verify(terminal.writer()).println("│ 2. 증권사 토큰: 미등록");
-		verify(terminal.writer()).println("│ 3. LLM: 미등록");
-		verify(terminal.writer()).println("- 증권사 토큰: customer broker-register");
-		verify(terminal.writer()).println("- LLM: customer llm-register");
+		assertThat(printed()).contains("Welcome back, 토마스!", "미등록", "등록 명령",
+			"customer broker-register", "customer llm-register");
 	}
 
 	@Test
@@ -75,9 +75,21 @@ class ShellSetupRunnerTest {
 		runner.run(new DefaultApplicationArguments());
 
 		verifyNoInteractions(lineReader, manageCustomerUseCase);
-		verify(terminal.writer()).println("│ 1. EMAIL: 등록됨");
-		verify(terminal.writer()).println("- 증권사 토큰: customer broker-register");
-		verify(terminal.writer()).println("- 자동매매 LLM: customer auto-trading-llm");
+		assertThat(printed()).contains("EMAIL", "customer broker-register", "customer auto-trading-llm");
+	}
+
+	private String printed() {
+		terminal.flush();
+		return output.toString(StandardCharsets.UTF_8);
+	}
+
+	private static Terminal dumbTerminal(final ByteArrayOutputStream output) {
+		try {
+			return new DumbTerminal("test", "dumb", InputStream.nullInputStream(), output,
+				StandardCharsets.UTF_8);
+		} catch (IOException exception) {
+			throw new IllegalStateException(exception);
+		}
 	}
 
 	private BrokerCredentialResult broker() {

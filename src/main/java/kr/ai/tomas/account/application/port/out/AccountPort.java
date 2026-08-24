@@ -17,4 +17,6 @@ public interface AccountPort {
 	void recordTransaction(ManageAccountCommand.RecordTransaction command);
 
 	AccountResult findAccount(ObjectId accountId);
+
+	long countBrokerageAccounts();
 }

@@ -38,6 +38,7 @@ class CustomerShellTest {
 		when(shellInput.select(eq("등록할 증권사"), anyList())).thenReturn("TOSS");
 		when(shellInput.required("Client ID")).thenReturn("client-id");
 		when(shellInput.secret("Client secret")).thenReturn("client-secret");
+		when(shellOutput.print(null)).thenReturn("OK");
 
 		assertThat(customerShell.registerBroker()).isEqualTo("OK");
 

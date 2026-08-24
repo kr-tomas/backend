@@ -15,13 +15,41 @@ REST API와 같은 Application UseCase를 `local`, `dev` 프로필의 터미널�
 JLine 기반 UI가 색상 프롬프트와 명령 자동완성을 제공한다.
 
 처음 시작할 때 고객이 없으면 닉네임과 이메일을 필수로 입력받아 DB에 고객을 생성한다.
-이후에는 닉네임이 포함된 환영 화면과 EMAIL, Toss 인증정보, 자동매매 LLM 설정 상태를 출력한다.
+이후에는 닉네임이 포함된 환영 화면과 EMAIL, Toss 인증정보, 자동매매 LLM 설정 상태를 `status`와 같은 패널로 출력한다.
 증권사와 LLM이 미등록이면 등록에 필요한 Shell 명령을 출력한다.
 증권사 인증정보 등록이 완료되면 토스증권 계좌를 조회해 `Account`에 자동 저장한다.
+기동 후에는 `status` 명령으로 고객, 지원 증권사·LLM, 자동매매 LLM, 등록 계좌 수, 정기 작업 상태를 다시 확인한다.
+민감한 인증정보와 계좌번호는 출력하지 않으며 미등록 항목에는 필요한 등록 명령을 함께 표시한다.
+출력은 `common.shell.ShellPanel`이 그리는 테두리 패널이며 등록 여부를 초록·노랑으로 구분한다.
+모든 명령 실행 결과도 `common.shell.ShellOutput`을 통해 동일한 패널 안에 표시한다.
+색상과 테두리 문자는 터미널이 지원하지 않으면 자동으로 제거된다.
+
+```text
+tomas ❯ status
+╭─ TOMAS 설정 상태 ──────────────────────────────╮
+│ 고객                  토마스                   │
+│ EMAIL                 등록됨                   │
+│ 등록 계좌             2개                      │
+├─ 증권사 인증정보 ──────────────────────────────┤
+│ TOSS                  등록됨                   │
+│ KIWOOM                미등록                   │
+│ KOREA_INVESTMENT      미등록                   │
+├─ LLM 설정 ─────────────────────────────────────┤
+│ CHATGPT               등록됨                   │
+│ CLAUDE                미등록                   │
+│ GEMINI                미등록                   │
+│ 자동매매 선택         CHATGPT                  │
+├─ 정기 작업 ────────────────────────────────────┤
+│ MACROECONOMIC_REPORT  등록됨                   │
+├─ 등록 명령 ────────────────────────────────────┤
+│ LLM                   customer llm-register    │
+╰────────────────────────────────────────────────╯
+```
 
 ```text
 tomas ❯ help
 tomas ❯ help trading order-place
+tomas ❯ status
 ```
 
 ## 입력 규칙
@@ -56,6 +84,7 @@ tomas ❯ customer broker-register
 
 | 영역 | 명령 |
 | --- | --- |
+| 설정 상태 | `status` |
 | 분석·환율 | `analysis fear-greed`, `analysis reference-rates`, `exchange rate` |
 | 고객·계좌 | `customer register`, `customer find`, `customer broker-register`, `customer llm-register`, `customer auto-trading-llm`, `customer scheduled-job`, `account find` |
 | AI Agent | `agent start`, `agent send`, `agent find` |

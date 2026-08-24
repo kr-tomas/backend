@@ -141,6 +141,11 @@ public class AccountPersistenceAdapter implements AccountPort {
 			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
 	}
 
+	@Override
+	public long countBrokerageAccounts() {
+		return accountRepository.count();
+	}
+
 	private AccountResult toResult(final AccountEntity account) {
 		return AccountResult.builder()
 			.accountId(ObjectId.of(account.getAccountId()))
