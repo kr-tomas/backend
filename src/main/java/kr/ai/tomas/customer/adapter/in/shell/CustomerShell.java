@@ -1,5 +1,7 @@
 package kr.ai.tomas.customer.adapter.in.shell;
 
+import java.util.stream.IntStream;
+
 import org.springframework.shell.core.command.annotation.Command;
 import org.springframework.shell.jline.tui.component.flow.SelectItem;
 
@@ -44,7 +46,14 @@ public class CustomerShell {
 
 	@Command(name = "customer use", description = "현재 Shell에서 사용할 고객을 선택합니다.")
 	public String useCustomer() {
-		final ObjectId customerId = ObjectId.of(shellInput.required("고객 ObjectId"));
+		final var customers = findCustomerUseCase.findCustomers();
+		if (customers.isEmpty()) {
+			return shellOutput.print("등록된 고객이 없습니다. customer register를 먼저 실행하세요.");
+		}
+		final ObjectId customerId = ObjectId.of(shellInput.select("사용할 고객", IntStream.range(0, customers.size())
+			.mapToObj(index -> SelectItem.of((index + 1) + ". " + customers.get(index).nickname()
+				+ " / " + customers.get(index).emailAddress(), customers.get(index).customerId().value()))
+			.toList()));
 		final var customer = findCustomerUseCase.findCustomer(customerId);
 		shellCustomerContext.use(customerId);
 		return shellOutput.print(customer);

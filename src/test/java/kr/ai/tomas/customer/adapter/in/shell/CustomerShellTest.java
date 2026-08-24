@@ -72,12 +72,22 @@ class CustomerShellTest {
 
 	@Test
 	void 고객을_선택하면_이후_명령의_활성_고객으로_사용한다() {
-		when(shellInput.required("고객 ObjectId")).thenReturn(CUSTOMER_ID.value());
+		when(findCustomerUseCase.findCustomers()).thenReturn(List.of(customer()));
+		when(shellInput.select(eq("사용할 고객"), anyList())).thenReturn(CUSTOMER_ID.value());
 		when(findCustomerUseCase.findCustomer(CUSTOMER_ID)).thenReturn(customer());
 		when(shellOutput.print(customer())).thenReturn("customer");
 
 		assertThat(customerShell.useCustomer()).isEqualTo("customer");
 		assertThat(shellCustomerContext.customerId()).isEqualTo(CUSTOMER_ID);
+	}
+
+	@Test
+	void 등록된_고객이_없으면_선택하지_않는다() {
+		when(findCustomerUseCase.findCustomers()).thenReturn(List.of());
+		when(shellOutput.print("등록된 고객이 없습니다. customer register를 먼저 실행하세요.")).thenReturn("empty");
+
+		assertThat(customerShell.useCustomer()).isEqualTo("empty");
+		verifyNoInteractions(manageCustomerUseCase);
 	}
 
 	private CustomerResult customer() {

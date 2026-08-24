@@ -90,6 +90,7 @@
 | 컬럼                       | 타입                       | 필수 | 설명                                           | 암호화여부 |
 |----------------------------|----------------------------|-----:|------------------------------------------------|-----------:|
 | `account_id`               | `VARCHAR(36)`                 |    Y | 시스템 계좌 ObjectId                               |          N |
+| `customer_id`              | `VARCHAR(36)`              |    Y | 소유 고객 ObjectId                              |          N |
 | `broker`                   | `VARCHAR(20)`              |    Y | 증권사 코드                                    |          N |
 | `account_number`           | `VARCHAR(512)`             |    Y | 실제 증권사 계좌번호                           |          Y |
 | `account_name`             | `VARCHAR(100)`             |    Y | 계좌 표시명                                    |          N |
@@ -97,7 +98,8 @@
 | `currency`                 | `VARCHAR(3)`               |    Y | ISO 통화 코드                                  |          N |
 | `created_at`, `updated_at` | `TIMESTAMP WITH TIME ZONE` |    Y | 생성·수정 시각                                 |          N |
 
-- `broker`, `account_number` 조합으로 유일하다.
+- `customer_id`, `broker`, `account_number` 조합으로 유일하다.
+- `customer_id` 인덱스로 고객별 실제 계좌를 조회한다. 모듈 결합을 피하기 위해 DB FK는 두지 않는다.
 
 ## `ACCT.virtual_account`
 
@@ -126,7 +128,7 @@
 | `account_sequence` | `INTEGER`  |    Y | 토스증권 API의 `accountSeq`. 1 이상의 계좌 일련번호 |
 
 - PK/FK: `account_id`
-- `account_sequence`는 유일하다.
+- `account_sequence`는 고객별 인증정보에서 조회한 값이므로 고객 간 중복될 수 있다.
 
 ## `ACCT.account_holding`
 

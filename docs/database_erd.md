@@ -131,6 +131,7 @@ erDiagram
 erDiagram
 	ACCT_ACCOUNT {
 		char account_id PK
+		char customer_id
 		varchar broker
 		varchar account_number
 		varchar account_name
@@ -149,7 +150,7 @@ erDiagram
 
 	ACCT_TOSS_BROKERAGE_ACCOUNT {
 		char account_id PK, FK
-		integer account_sequence UK
+		integer account_sequence
 	}
 
 	ACCT_ACCOUNT_HOLDING {
@@ -176,7 +177,7 @@ erDiagram
 	ACCT_ACCOUNT ||--o{ ACCT_ACCOUNT_TRANSACTION : "account_id"
 ```
 
-실제 증권사 계좌는 `ACCT.account`, 가상 계좌는 `ACCT.virtual_account`에 분리해 저장한다. 가상 계좌는 `brokerage_account_id`로 하나의 실제 계좌를 참조한다.
+실제 증권사 계좌는 `ACCT.account`, 가상 계좌는 `ACCT.virtual_account`에 분리해 저장한다. 실제 계좌는 모듈 간 FK 없이 `customer_id`로 소유 고객을 식별하고, 가상 계좌는 `brokerage_account_id`로 하나의 실제 계좌를 참조한다.
 
 ## 주문과 정정·취소
 

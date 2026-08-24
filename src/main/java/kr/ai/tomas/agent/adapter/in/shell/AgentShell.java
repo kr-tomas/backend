@@ -1,6 +1,10 @@
 package kr.ai.tomas.agent.adapter.in.shell;
 
+import java.util.List;
+import java.util.stream.IntStream;
+
 import org.springframework.shell.core.command.annotation.Command;
+import org.springframework.shell.jline.tui.component.flow.SelectItem;
 
 import kr.ai.tomas.agent.application.command.ManageAgentCommand;
 import kr.ai.tomas.agent.application.port.in.FindAgentSessionUseCase;
@@ -30,8 +34,12 @@ public class AgentShell {
 
 	@Command(name = "agent send", description = "에이전트 세션에 메시지를 보냅니다.")
 	public String sendMessage() {
+		final List<ObjectId> sessionIds = findAgentSessionUseCase.findSessions();
+		if (sessionIds.isEmpty()) {
+			return shellOutput.print("에이전트 세션이 없습니다. agent start를 먼저 실행하세요.");
+		}
 		return shellOutput.print(manageAgentUseCase.sendMessage(ManageAgentCommand.SendMessage.builder()
-			.sessionId(ObjectId.of(shellInput.required("세션 ObjectId")))
+			.sessionId(sessionId(sessionIds))
 			.content(shellInput.required("메시지"))
 			.provider(LlmProvider.from(shellInput.select("LLM", "CHATGPT", "CLAUDE", "GEMINI")))
 			.build()));
@@ -39,7 +47,17 @@ public class AgentShell {
 
 	@Command(name = "agent find", description = "에이전트 세션 대화 이력을 조회합니다.")
 	public String findSession() {
-		return shellOutput.print(findAgentSessionUseCase.findSession(
-			ObjectId.of(shellInput.required("세션 ObjectId"))));
+		final List<ObjectId> sessionIds = findAgentSessionUseCase.findSessions();
+		if (sessionIds.isEmpty()) {
+			return shellOutput.print("에이전트 세션이 없습니다. agent start를 먼저 실행하세요.");
+		}
+		return shellOutput.print(findAgentSessionUseCase.findSession(sessionId(sessionIds)));
+	}
+
+	private ObjectId sessionId(final List<ObjectId> sessionIds) {
+		return ObjectId.of(shellInput.select("에이전트 세션", IntStream.range(0, sessionIds.size())
+			.mapToObj(index -> SelectItem.of((index + 1) + ". " + sessionIds.get(index).value(),
+				sessionIds.get(index).value()))
+			.toList()));
 	}
 }

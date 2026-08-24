@@ -10,6 +10,8 @@ import kr.ai.tomas.common.persistence.ObjectId;
 public interface AgentPort {
 	ObjectId createSession();
 
+	List<ObjectId> findSessions();
+
 	AgentMessageResult saveMessage(ManageAgentCommand.SaveMessage command);
 
 	List<AgentMessageResult> findMessages(ObjectId sessionId);

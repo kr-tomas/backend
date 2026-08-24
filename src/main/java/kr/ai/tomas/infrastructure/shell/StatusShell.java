@@ -58,7 +58,7 @@ public class StatusShell {
 			.row("고객", customer.nickname())
 			.row("고객 ID", customer.customerId().value())
 			.status("EMAIL", true)
-			.row("등록 계좌", countAccountUseCase.countBrokerageAccounts() + "개")
+			.row("등록 계좌", countAccountUseCase.countBrokerageAccounts(customer.customerId()) + "개")
 			.section("증권사 인증정보");
 		BROKERS.forEach(broker -> panel.status(broker, brokers.get(broker)));
 		panel.section("LLM 설정");

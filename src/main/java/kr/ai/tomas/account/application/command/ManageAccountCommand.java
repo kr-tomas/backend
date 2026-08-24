@@ -15,6 +15,7 @@ public final class ManageAccountCommand {
 
 	@Builder
 	public record RegisterBrokerage(
+		ObjectId customerId,
 		String broker,
 		String accountNumber,
 		String accountName,
@@ -25,6 +26,7 @@ public final class ManageAccountCommand {
 
 	@Builder
 	public record RegisterTossBrokerage(
+		ObjectId customerId,
 		String accountNumber,
 		int accountSequence,
 		String accountName,

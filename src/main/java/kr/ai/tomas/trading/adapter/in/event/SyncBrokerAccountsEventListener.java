@@ -32,6 +32,7 @@ public class SyncBrokerAccountsEventListener {
 		findAccountsUseCase.findAccounts(new FindAccountsCommand(broker)).account()
 			.forEach(account -> manageAccountUseCase.registerTossBrokerage(
 				ManageAccountCommand.RegisterTossBrokerage.builder()
+					.customerId(event.customerId())
 					.accountNumber(account.accountNumber())
 					.accountSequence(account.accountSequence())
 					.accountName("Toss 계좌 " + account.accountSequence())

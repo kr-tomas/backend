@@ -71,6 +71,12 @@ public class CustomerService implements
 
 	@Override
 	@Transactional(readOnly = true)
+	public List<CustomerResult> findCustomers() {
+		return customerPort.findCustomers();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public Optional<CustomerResult> findLatestCustomer() {
 		return customerPort.findLatestCustomer();
 	}

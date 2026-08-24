@@ -119,6 +119,7 @@ CREATE SCHEMA IF NOT EXISTS ACCT;
 
 CREATE TABLE IF NOT EXISTS ACCT.account (
     account_id VARCHAR(36) PRIMARY KEY,
+    customer_id VARCHAR(36) NOT NULL,
     broker VARCHAR(20) NOT NULL,
     account_number VARCHAR(512) NOT NULL,
     account_name VARCHAR(100) NOT NULL,
@@ -126,8 +127,11 @@ CREATE TABLE IF NOT EXISTS ACCT.account (
     currency VARCHAR(3) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT uq_brokerage_account UNIQUE (broker, account_number)
+    CONSTRAINT uq_brokerage_account UNIQUE (customer_id, broker, account_number)
 );
+
+CREATE INDEX IF NOT EXISTS idx_account_customer_id
+    ON ACCT.account (customer_id);
 
 CREATE TABLE IF NOT EXISTS ACCT.virtual_account (
     account_id VARCHAR(36) PRIMARY KEY,
@@ -148,7 +152,6 @@ CREATE TABLE IF NOT EXISTS ACCT.toss_brokerage_account (
     account_sequence INTEGER NOT NULL,
     CONSTRAINT fk_toss_brokerage_account
         FOREIGN KEY (account_id) REFERENCES ACCT.account (account_id),
-    CONSTRAINT uq_toss_brokerage_account_sequence UNIQUE (account_sequence),
     CONSTRAINT ck_toss_brokerage_account_sequence CHECK (account_sequence > 0)
 );
 

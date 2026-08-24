@@ -180,6 +180,11 @@ public class CustomerPersistenceAdapter implements CustomerPort {
 	}
 
 	@Override
+	public List<CustomerResult> findCustomers() {
+		return customerRepository.findAllByOrderByCreatedAtAsc().stream().map(this::toResult).toList();
+	}
+
+	@Override
 	public Optional<CustomerResult> findLatestCustomer() {
 		return customerRepository.findFirstByOrderByUpdatedAtDesc().map(this::toResult);
 	}

@@ -44,7 +44,7 @@ class StatusShellTest {
 		when(findConfigurationUseCase.findLlmSetting(CUSTOMER_ID, "CHATGPT")).thenReturn(Optional.of(llm()));
 		when(findConfigurationUseCase.findAutoTradingSetting(CUSTOMER_ID))
 			.thenReturn(Optional.of(new AutoTradingSettingResult(CUSTOMER_ID, "CHATGPT")));
-		when(countAccountUseCase.countBrokerageAccounts()).thenReturn(2L);
+		when(countAccountUseCase.countBrokerageAccounts(CUSTOMER_ID)).thenReturn(2L);
 
 		final String output = statusShell.status();
 

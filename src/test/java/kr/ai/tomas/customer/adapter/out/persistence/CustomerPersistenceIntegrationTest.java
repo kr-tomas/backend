@@ -158,6 +158,16 @@ class CustomerPersistenceIntegrationTest {
 	}
 
 	@Test
+	void 등록된_고객_목록을_조회한다() {
+		final ObjectId firstCustomerId = registerCustomer("first@example.com");
+		final ObjectId secondCustomerId = registerCustomer("second@example.com");
+
+		assertThat(findCustomerUseCase.findCustomers())
+			.extracting(CustomerResult::customerId)
+			.containsExactly(firstCustomerId, secondCustomerId);
+	}
+
+	@Test
 	void 필수_설정이_없으면_빈_결과와_예외를_반환한다() {
 		assertThat(findCustomerConfigurationUseCase.findLatestCustomer()).isEmpty();
 		assertThat(findCustomerConfigurationUseCase.findBrokerCredential("TOSS")).isEmpty();

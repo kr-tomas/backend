@@ -1,5 +1,7 @@
 package kr.ai.tomas.account.application.service;
 
+import java.util.List;
+
 import org.springframework.transaction.annotation.Transactional;
 
 import kr.ai.tomas.account.application.command.ManageAccountCommand;
@@ -52,7 +54,19 @@ public class ManageAccountService implements ManageAccountUseCase, FindAccountUs
 
 	@Override
 	@Transactional(readOnly = true)
-	public long countBrokerageAccounts() {
-		return accountPort.countBrokerageAccounts();
+	public AccountResult findAccount(final ObjectId customerId, final ObjectId accountId) {
+		return accountPort.findAccount(customerId, accountId);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<AccountResult> findAccounts(final ObjectId customerId) {
+		return accountPort.findAccounts(customerId);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public long countBrokerageAccounts(final ObjectId customerId) {
+		return accountPort.countBrokerageAccounts(customerId);
 	}
 }
