@@ -28,9 +28,9 @@ public class CustomerShell {
 
 	@Command(name = "customer register", description = "닉네임과 이메일로 고객을 등록합니다.")
 	public String registerCustomer() {
-		return manageCustomerUseCase.registerCustomer(
+		return shellOutput.print(manageCustomerUseCase.registerCustomer(
 			new ManageCustomerCommand.RegisterCustomer(
-				shellInput.required("닉네임"), shellInput.required("이메일"))).value();
+				shellInput.required("닉네임"), shellInput.required("이메일"))));
 	}
 
 	@Command(name = "customer find", description = "고객 등록 정보를 조회합니다.")
@@ -47,7 +47,7 @@ public class CustomerShell {
 			.clientId(shellInput.required("Client ID"))
 			.clientSecret(shellInput.secret("Client secret"))
 			.build());
-		return "OK";
+		return shellOutput.print(null);
 	}
 
 	@Command(name = "customer llm-register", description = "고객의 LLM API 설정을 등록합니다.")
@@ -59,7 +59,7 @@ public class CustomerShell {
 			.apiKey(shellInput.secret("API key"))
 			.model(shellInput.required("모델"))
 			.build());
-		return "OK";
+		return shellOutput.print(null);
 	}
 
 	@Command(name = "customer auto-trading-llm", description = "자동매매에 사용할 LLM을 선택합니다.")
@@ -68,7 +68,7 @@ public class CustomerShell {
 			.customerId(customerId())
 			.provider(shellInput.select("자동매매 LLM", llmItems()))
 			.build());
-		return "OK";
+		return shellOutput.print(null);
 	}
 
 	@Command(name = "customer scheduled-job", description = "고객의 정기 작업 구독을 변경합니다.")
@@ -79,7 +79,7 @@ public class CustomerShell {
 				.jobType(ScheduledJobType.valueOf(shellInput.select("정기 작업", "MACROECONOMIC_REPORT")))
 				.enabled(Boolean.parseBoolean(shellInput.select("사용 여부", "true", "false")))
 				.build());
-		return "OK";
+		return shellOutput.print(null);
 	}
 
 	private ObjectId customerId() {
