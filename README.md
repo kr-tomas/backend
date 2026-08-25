@@ -52,9 +52,10 @@ Spring Boot 애플리케이션 한 프로세스 안에서 업무를 모듈로 �
 
 ```bash
 ./run.sh local
+./run.sh shell
 ```
 
-`run.sh`는 애플리케이션을 `screen` 세션에서 백그라운드로 실행하고 Spring Shell에 접속합니다. `Ctrl+A`, `D`로 Shell에서 분리해도 애플리케이션은 계속 실행되며, 다시 `run.sh`를 실행하면 기존 Shell에 접속합니다. 종료는 `./stop.sh`를 사용합니다.
+`./run.sh local`은 애플리케이션을 UTF-8 `screen` 세션에서 백그라운드로 실행합니다. `./run.sh shell`로 Spring Shell에 접속하고 `Ctrl+A`, `D`로 분리합니다. 종료는 `./stop.sh`를 사용합니다.
 
 첫 실행 시 닉네임과 이메일을 입력해 기본 고객을 생성합니다. 이후 필요한 외부 설정을 Shell에서 등록합니다.
 

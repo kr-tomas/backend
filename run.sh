@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROFILE="${1:-local}"
+COMMAND="${1:-local}"
 SESSION="tomas"
 
-case "$PROFILE" in
-	local|dev|prod) ;;
+case "$COMMAND" in
+	local|dev|prod) PROFILE="$COMMAND" ;;
+	shell) ;;
 	*)
-		echo "지원하지 않는 프로필입니다: $PROFILE (local|dev|prod 중 선택)" >&2
+		echo "지원하지 않는 명령입니다: $COMMAND (local|dev|prod|shell 중 선택)" >&2
 		exit 1
 		;;
 esac
@@ -31,12 +32,26 @@ fi
 SCREEN_LIST="$(screen -list 2>&1 || true)"
 SCREEN_SESSION="$(sed -n "s/^[[:space:]]*\([0-9][0-9]*[.]$SESSION\)[[:space:]].*/\1/p" <<< "$SCREEN_LIST" | head -n 1)"
 
+if [ "$COMMAND" = "shell" ]; then
+	if [ -z "$SCREEN_SESSION" ]; then
+		echo "실행 중인 TOMAS가 없습니다. 먼저 ./run.sh local 을 실행하세요." >&2
+		exit 1
+	fi
+	exec screen -r "$SCREEN_SESSION"
+fi
+
 if [ -z "$SCREEN_SESSION" ]; then
 	echo "SPRING_PROFILES_ACTIVE=$PROFILE 로 애플리케이션을 백그라운드에서 실행합니다."
 	./gradlew --quiet bootJar
-	screen -dmS "$SESSION" java -Dspring.profiles.active="$PROFILE" -jar build/libs/tomas-0.0.1-SNAPSHOT.jar
-	SCREEN_SESSION="$SESSION"
+	screen -T xterm-256color -dmS "$SESSION" java -Dspring.profiles.active="$PROFILE" -jar build/libs/tomas-0.0.1-SNAPSHOT.jar
+	SECONDS=0
+	until [[ "$(screen -list 2>&1 || true)" == *".$SESSION"* ]]; do
+		if [ "$SECONDS" -ge 10 ]; then
+			echo "TOMAS 시작에 실패했습니다." >&2
+			exit 1
+		fi
+		sleep 1
+	done
 fi
 
-echo "TOMAS Shell에 접속합니다. 백그라운드 전환: Ctrl+A, D"
-exec screen -r "$SCREEN_SESSION"
+echo "TOMAS가 백그라운드에서 실행 중입니다. Shell 접속: ./run.sh shell"
