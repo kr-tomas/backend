@@ -39,7 +39,6 @@ class AccountPersistenceIntegrationTest {
 	private static final ObjectId TRANSACTION_ID =
 		ObjectId.of("ACCT-TRNS-20260813000000-ccccccccccc");
 	private static final String ACCOUNT_NUMBER = "12345678901234567890";
-	private static final String VIRTUAL_ACCOUNT_NUMBER = "98765432109876543210";
 
 	@Autowired
 	ManageAccountUseCase manageAccountUseCase;
@@ -77,10 +76,11 @@ class AccountPersistenceIntegrationTest {
 	}
 
 	@Test
-	void 활성_고객의_실제계좌를_수정한다() {
-		final ObjectId accountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+	void 활성_고객의_가상계좌를_수정한다() {
+		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+		final ObjectId accountId = manageAccountUseCase.registerVirtual(virtualCommand(brokerageAccountId));
 
-		manageAccountUseCase.updateBrokerage(ManageAccountCommand.UpdateBrokerage.builder()
+		manageAccountUseCase.updateVirtual(ManageAccountCommand.UpdateVirtual.builder()
 			.customerId(CUSTOMER_ID)
 			.accountId(accountId)
 			.accountName("수정 계좌")
@@ -97,10 +97,11 @@ class AccountPersistenceIntegrationTest {
 	}
 
 	@Test
-	void 다른_고객의_실제계좌는_수정하거나_제거하지_않는다() {
-		final ObjectId accountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+	void 다른_고객의_가상계좌는_수정하거나_제거하지_않는다() {
+		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+		final ObjectId accountId = manageAccountUseCase.registerVirtual(virtualCommand(brokerageAccountId));
 
-		assertThatThrownBy(() -> manageAccountUseCase.updateBrokerage(ManageAccountCommand.UpdateBrokerage.builder()
+		assertThatThrownBy(() -> manageAccountUseCase.updateVirtual(ManageAccountCommand.UpdateVirtual.builder()
 			.customerId(OTHER_CUSTOMER_ID)
 			.accountId(accountId)
 			.accountName("수정 계좌")
@@ -110,7 +111,7 @@ class AccountPersistenceIntegrationTest {
 			.isInstanceOf(AccountException.class)
 			.extracting("code")
 			.isEqualTo(AccountErrorCode.ACCOUNT_NOT_FOUND.getCode());
-		assertThatThrownBy(() -> manageAccountUseCase.deleteBrokerage(ManageAccountCommand.DeleteBrokerage.builder()
+		assertThatThrownBy(() -> manageAccountUseCase.deleteVirtual(ManageAccountCommand.DeleteVirtual.builder()
 			.customerId(OTHER_CUSTOMER_ID)
 			.accountId(accountId)
 			.build()))
@@ -120,9 +121,11 @@ class AccountPersistenceIntegrationTest {
 	}
 
 	@Test
-	void 실제계좌를_제거하면_하위_가상계좌와_자산이력을_함께_제거한다() {
+	void 가상계좌를_제거하면_해당_가상계좌의_자산이력만_함께_제거한다() {
 		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
 		final ObjectId virtualAccountId = manageAccountUseCase.registerVirtual(virtualCommand(brokerageAccountId));
+		final ObjectId remainingVirtualAccountId = manageAccountUseCase.registerVirtual(
+			virtualCommand(brokerageAccountId, "02", "유지 계좌"));
 		manageAccountUseCase.saveHolding(ManageAccountCommand.SaveHolding.builder()
 			.accountId(virtualAccountId)
 			.market(Market.KOSPI)
@@ -140,15 +143,17 @@ class AccountPersistenceIntegrationTest {
 			.transactedAt(Instant.parse("2026-08-13T01:00:00Z"))
 			.build());
 
-		manageAccountUseCase.deleteBrokerage(ManageAccountCommand.DeleteBrokerage.builder()
+		manageAccountUseCase.deleteVirtual(ManageAccountCommand.DeleteVirtual.builder()
 			.customerId(CUSTOMER_ID)
-			.accountId(brokerageAccountId)
+			.accountId(virtualAccountId)
 			.build());
 		entityManager.flush();
 		entityManager.clear();
 
-		assertThat(countAccountUseCase.countBrokerageAccounts(CUSTOMER_ID)).isZero();
-		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM ACCT.virtual_account", Long.class)).isZero();
+		assertThat(countAccountUseCase.countBrokerageAccounts(CUSTOMER_ID)).isEqualTo(1);
+		assertThat(findAccountUseCase.findAccount(CUSTOMER_ID, brokerageAccountId).virtualAccounts())
+			.extracting(AccountResult.VirtualAccount::accountId)
+			.containsExactly(remainingVirtualAccountId);
 		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM ACCT.account_holding", Long.class)).isZero();
 		assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM ACCT.account_transaction", Long.class)).isZero();
 	}
@@ -201,6 +206,8 @@ class AccountPersistenceIntegrationTest {
 			"SELECT brokerage_account_id, account_number FROM ACCT.virtual_account WHERE account_id = ?",
 			virtualAccountId.value());
 		assertThat(virtualAccount).containsEntry("BROKERAGE_ACCOUNT_ID", brokerageAccountId.value());
+		assertThat(virtualAccount.get("ACCOUNT_NUMBER")).asString()
+			.matches("271-01-[0-9ACDEFHJKMNPRTUVWXY]{8}-\\d");
 		assertThat(jdbcTemplate.queryForMap(
 			"SELECT market, symbol FROM ACCT.account_holding WHERE account_id = ?",
 			virtualAccountId.value()))
@@ -212,7 +219,8 @@ class AccountPersistenceIntegrationTest {
 		assertThat(transaction)
 			.containsEntry("MARKET", "KOSPI")
 			.containsEntry("SYMBOL", "005930");
-		assertThat(transaction.get("ACCOUNT_NUMBER")).asString().doesNotContain(VIRTUAL_ACCOUNT_NUMBER);
+		assertThat(transaction.get("ACCOUNT_NUMBER")).asString()
+			.isNotEqualTo(virtualAccount.get("ACCOUNT_NUMBER"));
 
 		entityManager.clear();
 		assertThat(accountRepository.findById(brokerageAccountId.value()))
@@ -222,19 +230,20 @@ class AccountPersistenceIntegrationTest {
 		assertThat(transactionRepository.findById(TRANSACTION_ID.value()))
 			.get()
 			.extracting("accountNumber")
-			.isEqualTo(VIRTUAL_ACCOUNT_NUMBER);
+			.isEqualTo(virtualAccount.get("ACCOUNT_NUMBER").toString());
 	}
 
 	@Test
 	void 일반_증권사_실제계좌를_등록한다() {
-		final ObjectId accountId = manageAccountUseCase.registerBrokerage(ManageAccountCommand.RegisterBrokerage.builder()
-			.customerId(CUSTOMER_ID)
-			.broker("KIWOOM")
-			.accountNumber(ACCOUNT_NUMBER)
-			.accountName("키움 계좌")
-			.registeredAmount(BigDecimal.valueOf(1_000_000))
-			.currency(Currency.KRW)
-			.build());
+		final ObjectId accountId = manageAccountUseCase.registerBrokerage(
+			ManageAccountCommand.RegisterBrokerage.builder()
+				.customerId(CUSTOMER_ID)
+				.broker("KIWOOM")
+				.accountNumber(ACCOUNT_NUMBER)
+				.accountName("키움 계좌")
+				.registeredAmount(BigDecimal.valueOf(1_000_000))
+				.currency(Currency.KRW)
+				.build());
 
 		final Map<String, Object> account = jdbcTemplate.queryForMap(
 			"SELECT broker, account_number FROM ACCT.account WHERE account_id = ?",
@@ -246,14 +255,15 @@ class AccountPersistenceIntegrationTest {
 	@Test
 	void 고객별로_자신의_실제계좌만_조회한다() {
 		final ObjectId accountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
-		final ObjectId otherAccountId = manageAccountUseCase.registerTossBrokerage(ManageAccountCommand.RegisterTossBrokerage.builder()
-			.customerId(OTHER_CUSTOMER_ID)
-			.accountNumber("09876543210987654321")
-			.accountSequence(2)
-			.accountName("다른 고객 계좌")
-			.registeredAmount(BigDecimal.ZERO)
-			.currency(Currency.KRW)
-			.build());
+		final ObjectId otherAccountId = manageAccountUseCase.registerTossBrokerage(
+			ManageAccountCommand.RegisterTossBrokerage.builder()
+				.customerId(OTHER_CUSTOMER_ID)
+				.accountNumber("09876543210987654321")
+				.accountSequence(2)
+				.accountName("다른 고객 계좌")
+				.registeredAmount(BigDecimal.ZERO)
+				.currency(Currency.KRW)
+				.build());
 
 		assertThat(findAccountUseCase.findAccounts(CUSTOMER_ID))
 			.extracting(AccountResult::accountId)
@@ -286,20 +296,50 @@ class AccountPersistenceIntegrationTest {
 	}
 
 	@Test
-	void 가상계좌_번호가_20자를_초과하면_등록하지_않는다() {
-		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
-		final ManageAccountCommand.RegisterVirtual command = ManageAccountCommand.RegisterVirtual.builder()
-			.brokerageAccountId(brokerageAccountId)
-			.accountNumber("123456789012345678901")
-			.accountName("전략 계좌")
-			.registeredAmount(BigDecimal.valueOf(500_000))
-			.currency(Currency.KRW)
-			.build();
+	void 다른_고객의_실제계좌로_가상계좌를_만들지_않는다() {
+		final ObjectId otherAccountId = manageAccountUseCase.registerTossBrokerage(
+			ManageAccountCommand.RegisterTossBrokerage.builder()
+				.customerId(OTHER_CUSTOMER_ID)
+				.accountNumber("09876543210987654321")
+				.accountSequence(2)
+				.accountName("다른 고객 계좌")
+				.registeredAmount(BigDecimal.ZERO)
+				.currency(Currency.KRW)
+				.build());
 
-		assertThatThrownBy(() -> manageAccountUseCase.registerVirtual(command))
+		assertThatThrownBy(() -> manageAccountUseCase.registerVirtual(virtualCommand(otherAccountId)))
 			.isInstanceOf(AccountException.class)
 			.extracting("code")
-			.isEqualTo(AccountErrorCode.VIRTUAL_ACCOUNT_NUMBER_TOO_LONG.getCode());
+			.isEqualTo(AccountErrorCode.ACCOUNT_NOT_FOUND.getCode());
+	}
+
+	@Test
+	void 가상계좌_번호가_20자를_초과하면_등록하지_않는다() {
+		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+
+		assertThatThrownBy(() -> manageAccountUseCase.registerVirtual(
+			virtualCommand(brokerageAccountId, "001", "전략 계좌")))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.VIRTUAL_ACCOUNT_SUBJECT_CODE_INVALID.getCode());
+	}
+
+	@Test
+	void 지원하지_않는_증권사에는_가상계좌를_등록하지_않는다() {
+		final ObjectId brokerageAccountId = manageAccountUseCase.registerBrokerage(
+			ManageAccountCommand.RegisterBrokerage.builder()
+				.customerId(CUSTOMER_ID)
+				.broker("UNKNOWN")
+				.accountNumber("1234567890")
+				.accountName("미지원 계좌")
+				.registeredAmount(BigDecimal.ZERO)
+				.currency(Currency.KRW)
+				.build());
+
+		assertThatThrownBy(() -> manageAccountUseCase.registerVirtual(virtualCommand(brokerageAccountId)))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.VIRTUAL_ACCOUNT_INSTITUTION_CODE_INVALID.getCode());
 	}
 
 	@Test
@@ -385,10 +425,19 @@ class AccountPersistenceIntegrationTest {
 	}
 
 	private ManageAccountCommand.RegisterVirtual virtualCommand(final ObjectId brokerageAccountId) {
+		return virtualCommand(brokerageAccountId, "01", "전략 계좌");
+	}
+
+	private ManageAccountCommand.RegisterVirtual virtualCommand(
+		final ObjectId brokerageAccountId,
+		final String subjectCode,
+		final String accountName
+	) {
 		return ManageAccountCommand.RegisterVirtual.builder()
+			.customerId(CUSTOMER_ID)
 			.brokerageAccountId(brokerageAccountId)
-			.accountNumber(VIRTUAL_ACCOUNT_NUMBER)
-			.accountName("전략 계좌")
+			.subjectCode(subjectCode)
+			.accountName(accountName)
 			.registeredAmount(BigDecimal.valueOf(500_000))
 			.currency(Currency.KRW)
 			.build();

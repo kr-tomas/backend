@@ -66,14 +66,4 @@ public class AccountEntity extends AuditableEntity {
 		this.registeredAmount = registeredAmount;
 		this.currency = currency;
 	}
-
-	public void update(
-		final String accountName,
-		final BigDecimal registeredAmount,
-		final Currency currency
-	) {
-		this.accountName = accountName;
-		this.registeredAmount = registeredAmount;
-		this.currency = currency;
-	}
 }

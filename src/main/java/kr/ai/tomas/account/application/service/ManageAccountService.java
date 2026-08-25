@@ -37,13 +37,13 @@ public class ManageAccountService implements ManageAccountUseCase, FindAccountUs
 	}
 
 	@Override
-	public void updateBrokerage(final ManageAccountCommand.UpdateBrokerage command) {
-		accountPort.updateBrokerage(command);
+	public void updateVirtual(final ManageAccountCommand.UpdateVirtual command) {
+		accountPort.updateVirtual(command);
 	}
 
 	@Override
-	public void deleteBrokerage(final ManageAccountCommand.DeleteBrokerage command) {
-		accountPort.deleteBrokerage(command);
+	public void deleteVirtual(final ManageAccountCommand.DeleteVirtual command) {
+		accountPort.deleteVirtual(command);
 	}
 
 	@Override

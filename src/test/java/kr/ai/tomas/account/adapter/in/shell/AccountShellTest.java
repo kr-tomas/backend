@@ -23,6 +23,7 @@ import kr.ai.tomas.common.shell.ShellOutput;
 class AccountShellTest {
 	private static final ObjectId CUSTOMER_ID = ObjectId.of("CUST-CSTM-20260823000000-aaaaaaaaaaa");
 	private static final ObjectId ACCOUNT_ID = ObjectId.of("ACCT-ACNT-20260823000000-aaaaaaaaaaa");
+	private static final ObjectId VIRTUAL_ACCOUNT_ID = ObjectId.of("ACCT-VACT-20260823000000-bbbbbbbbbbb");
 	private final FindAccountUseCase findAccountUseCase = mock(FindAccountUseCase.class);
 	private final ManageAccountUseCase manageAccountUseCase = mock(ManageAccountUseCase.class);
 	private final ShellCustomerContext shellCustomerContext = new ShellCustomerContext();
@@ -58,73 +59,131 @@ class AccountShellTest {
 	}
 
 	@Test
-	void 활성_고객에게_계좌를_등록한다() {
+	void 활성_고객의_실제계좌에_가상계좌를_등록한다() {
 		shellCustomerContext.use(CUSTOMER_ID);
-		when(shellInput.required("증권사 코드")).thenReturn("KOREA_INVESTMENT");
-		when(shellInput.required("계좌번호")).thenReturn("1234567890");
+		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(account()));
+		when(shellInput.select(eq("가상계좌를 추가할 실제 계좌"), anyList())).thenReturn(ACCOUNT_ID.value());
+		when(shellInput.required("과목코드 (숫자 2자리)")).thenReturn("01");
 		when(shellInput.required("계좌명")).thenReturn("연금 계좌");
 		when(shellInput.required("등록금액")).thenReturn("1000000");
 		when(shellInput.select("통화", "KRW", "USD")).thenReturn("KRW");
-		when(manageAccountUseCase.registerBrokerage(any())).thenReturn(ACCOUNT_ID);
-		when(findAccountUseCase.findAccount(CUSTOMER_ID, ACCOUNT_ID)).thenReturn(account());
+		when(manageAccountUseCase.registerVirtual(any())).thenReturn(VIRTUAL_ACCOUNT_ID);
+		when(findAccountUseCase.findAccount(CUSTOMER_ID, VIRTUAL_ACCOUNT_ID)).thenReturn(virtualAccountResult());
 		when(shellOutput.print(any(AccountResult.class))).thenReturn("registered");
-		final ArgumentCaptor<ManageAccountCommand.RegisterBrokerage> command =
-			ArgumentCaptor.forClass(ManageAccountCommand.RegisterBrokerage.class);
+		final ArgumentCaptor<ManageAccountCommand.RegisterVirtual> command =
+			ArgumentCaptor.forClass(ManageAccountCommand.RegisterVirtual.class);
 
 		assertThat(accountShell.registerAccount()).isEqualTo("registered");
 
-		verify(manageAccountUseCase).registerBrokerage(command.capture());
+		verify(manageAccountUseCase).registerVirtual(command.capture());
 		assertThat(command.getValue().customerId()).isEqualTo(CUSTOMER_ID);
+		assertThat(command.getValue().brokerageAccountId()).isEqualTo(ACCOUNT_ID);
+		assertThat(command.getValue().subjectCode()).isEqualTo("01");
 		assertThat(command.getValue().accountName()).isEqualTo("연금 계좌");
 	}
 
 	@Test
-	void 선택한_계좌를_수정한다() {
+	void 실제계좌가_없으면_가상계좌를_등록하지_않는다() {
 		shellCustomerContext.use(CUSTOMER_ID);
-		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(account()));
-		when(shellInput.select(eq("수정할 계좌"), anyList())).thenReturn(ACCOUNT_ID.value());
+		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of());
+		when(shellOutput.print("등록된 실제 계좌가 없습니다. 증권사 OPEN API 연동을 먼저 완료해주세요."))
+			.thenReturn("empty");
+
+		assertThat(accountShell.registerAccount()).isEqualTo("empty");
+		verifyNoInteractions(manageAccountUseCase);
+	}
+
+	@Test
+	void 가상계좌_선택목록에_가상계좌명과_실제계좌정보를_표시한다() {
+		shellCustomerContext.use(CUSTOMER_ID);
+		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(accountWithVirtual()));
+		when(shellInput.select(eq("수정할 가상계좌"), anyList())).thenReturn(VIRTUAL_ACCOUNT_ID.value());
+		when(shellInput.required("계좌명")).thenReturn("수정 계좌");
+		when(shellInput.required("등록금액")).thenReturn("2000000");
+		when(shellInput.select("통화", "KRW", "USD")).thenReturn("KRW");
+		when(findAccountUseCase.findAccount(CUSTOMER_ID, VIRTUAL_ACCOUNT_ID)).thenReturn(virtualAccountResult());
+		when(shellOutput.print(any(AccountResult.class))).thenReturn("updated");
+		final ArgumentCaptor<List<SelectItem>> items = ArgumentCaptor.forClass(List.class);
+
+		accountShell.updateAccount();
+
+		verify(shellInput).select(eq("수정할 가상계좌"), items.capture());
+		assertThat(items.getValue()).extracting(SelectItem::name)
+			.containsExactly("1. 연금 계좌 / 주식 계좌 / TOSS");
+	}
+
+	@Test
+	void 선택한_가상계좌를_수정한다() {
+		shellCustomerContext.use(CUSTOMER_ID);
+		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(accountWithVirtual()));
+		when(shellInput.select(eq("수정할 가상계좌"), anyList())).thenReturn(VIRTUAL_ACCOUNT_ID.value());
 		when(shellInput.required("계좌명")).thenReturn("수정 계좌");
 		when(shellInput.required("등록금액")).thenReturn("2000000");
 		when(shellInput.select("통화", "KRW", "USD")).thenReturn("USD");
-		when(findAccountUseCase.findAccount(CUSTOMER_ID, ACCOUNT_ID)).thenReturn(account());
+		when(findAccountUseCase.findAccount(CUSTOMER_ID, VIRTUAL_ACCOUNT_ID)).thenReturn(virtualAccountResult());
 		when(shellOutput.print(any(AccountResult.class))).thenReturn("updated");
 
 		assertThat(accountShell.updateAccount()).isEqualTo("updated");
 
-		verify(manageAccountUseCase).updateBrokerage(argThat(command -> command.customerId().equals(CUSTOMER_ID)
-			&& command.accountId().equals(ACCOUNT_ID)
+		verify(manageAccountUseCase).updateVirtual(argThat(command -> command.customerId().equals(CUSTOMER_ID)
+			&& command.accountId().equals(VIRTUAL_ACCOUNT_ID)
 			&& command.accountName().equals("수정 계좌")
 			&& command.currency() == Currency.USD));
 	}
 
 	@Test
-	void 선택한_계좌를_제거한다() {
+	void 선택한_가상계좌를_제거한다() {
 		shellCustomerContext.use(CUSTOMER_ID);
-		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(account()));
-		when(shellInput.select(eq("제거할 계좌"), anyList())).thenReturn(ACCOUNT_ID.value());
-		when(shellInput.select("계좌를 제거할까요?", "취소", "제거")).thenReturn("제거");
-		when(shellOutput.print("계좌를 제거했습니다.")).thenReturn("deleted");
+		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(accountWithVirtual()));
+		when(shellInput.select(eq("제거할 가상계좌"), anyList())).thenReturn(VIRTUAL_ACCOUNT_ID.value());
+		when(shellInput.select("가상계좌를 제거할까요?", "취소", "제거")).thenReturn("제거");
+		when(shellOutput.print("가상계좌를 제거했습니다.")).thenReturn("deleted");
 
 		assertThat(accountShell.deleteAccount()).isEqualTo("deleted");
 
-		verify(manageAccountUseCase).deleteBrokerage(argThat(command -> command.customerId().equals(CUSTOMER_ID)
-			&& command.accountId().equals(ACCOUNT_ID)));
+		verify(manageAccountUseCase).deleteVirtual(argThat(command -> command.customerId().equals(CUSTOMER_ID)
+			&& command.accountId().equals(VIRTUAL_ACCOUNT_ID)));
 	}
 
 	@Test
-	void 계좌_제거를_취소한다() {
+	void 가상계좌_제거를_취소한다() {
 		shellCustomerContext.use(CUSTOMER_ID);
-		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(account()));
-		when(shellInput.select(eq("제거할 계좌"), anyList())).thenReturn(ACCOUNT_ID.value());
-		when(shellInput.select("계좌를 제거할까요?", "취소", "제거")).thenReturn("취소");
-		when(shellOutput.print("계좌 제거를 취소했습니다.")).thenReturn("cancelled");
+		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(accountWithVirtual()));
+		when(shellInput.select(eq("제거할 가상계좌"), anyList())).thenReturn(VIRTUAL_ACCOUNT_ID.value());
+		when(shellInput.select("가상계좌를 제거할까요?", "취소", "제거")).thenReturn("취소");
+		when(shellOutput.print("가상계좌 제거를 취소했습니다.")).thenReturn("cancelled");
 
 		assertThat(accountShell.deleteAccount()).isEqualTo("cancelled");
-		verify(manageAccountUseCase, never()).deleteBrokerage(any());
+		verify(manageAccountUseCase, never()).deleteVirtual(any());
+	}
+
+	@Test
+	void 가상계좌가_없으면_수정하지_않는다() {
+		shellCustomerContext.use(CUSTOMER_ID);
+		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(account()));
+		when(shellOutput.print("등록된 가상계좌가 없습니다.")).thenReturn("empty");
+
+		assertThat(accountShell.updateAccount()).isEqualTo("empty");
+		verifyNoInteractions(manageAccountUseCase);
 	}
 
 	private AccountResult account() {
 		return new AccountResult(ACCOUNT_ID, "TOSS", "1234567890", "주식 계좌", 1,
 			BigDecimal.ZERO, Currency.KRW, List.of(), List.of());
+	}
+
+	private AccountResult accountWithVirtual() {
+		return new AccountResult(ACCOUNT_ID, "TOSS", "1234567890", "주식 계좌", 1,
+			BigDecimal.ZERO, Currency.KRW, List.of(virtualAccount()), List.of());
+	}
+
+	private AccountResult virtualAccountResult() {
+		return new AccountResult(VIRTUAL_ACCOUNT_ID, "TOSS", "271-01-12345678-0", "연금 계좌", 1,
+			BigDecimal.ZERO, Currency.KRW, List.of(), List.of());
+	}
+
+	private AccountResult.VirtualAccount virtualAccount() {
+		return new AccountResult.VirtualAccount(VIRTUAL_ACCOUNT_ID, "271-01-12345678-0", "연금 계좌",
+			BigDecimal.ZERO, Currency.KRW);
 	}
 }

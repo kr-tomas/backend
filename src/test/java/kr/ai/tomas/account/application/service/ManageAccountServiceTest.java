@@ -21,16 +21,16 @@ class ManageAccountServiceTest {
 	}
 
 	@Test
-	void 계좌_수정과_제거를_저장소에_위임한다() {
+	void 가상계좌_수정과_제거를_저장소에_위임한다() {
 		final AccountPort accountPort = mock(AccountPort.class);
 		final ManageAccountService service = new ManageAccountService(accountPort);
-		final ManageAccountCommand.UpdateBrokerage update = ManageAccountCommand.UpdateBrokerage.builder().build();
-		final ManageAccountCommand.DeleteBrokerage delete = ManageAccountCommand.DeleteBrokerage.builder().build();
+		final ManageAccountCommand.UpdateVirtual update = ManageAccountCommand.UpdateVirtual.builder().build();
+		final ManageAccountCommand.DeleteVirtual delete = ManageAccountCommand.DeleteVirtual.builder().build();
 
-		service.updateBrokerage(update);
-		service.deleteBrokerage(delete);
+		service.updateVirtual(update);
+		service.deleteVirtual(delete);
 
-		verify(accountPort).updateBrokerage(update);
-		verify(accountPort).deleteBrokerage(delete);
+		verify(accountPort).updateVirtual(update);
+		verify(accountPort).deleteVirtual(delete);
 	}
 }

@@ -20,6 +20,8 @@ import kr.ai.tomas.account.application.port.out.AccountPort;
 import kr.ai.tomas.account.application.result.AccountResult;
 import kr.ai.tomas.account.domain.exception.AccountException;
 import kr.ai.tomas.account.domain.type.AccountObjectIdCode;
+import kr.ai.tomas.account.domain.type.InstitutionCode;
+import kr.ai.tomas.account.domain.virtualaccount.VirtualAccountNumberGenerator;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.persistence.ObjectId;
@@ -78,15 +80,19 @@ public class AccountPersistenceAdapter implements AccountPort {
 
 	@Override
 	public ObjectId registerVirtual(final ManageAccountCommand.RegisterVirtual command) {
-		final AccountEntity brokerageAccount = accountRepository
-			.findById(command.brokerageAccountId().value())
-			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
+		final AccountEntity brokerageAccount = findOwnedBrokerage(command.customerId(), command.brokerageAccountId());
+		final InstitutionCode institutionCode;
+		try {
+			institutionCode = InstitutionCode.fromBroker(brokerageAccount.getBroker());
+		} catch (final IllegalArgumentException exception) {
+			throw new AccountException(VIRTUAL_ACCOUNT_INSTITUTION_CODE_INVALID);
+		}
 		final ObjectId accountId = objectIdGenerator.generate(
 			AccountObjectIdCode.VIRTUAL_ACCOUNT, TimestampMode.VISIBLE);
 		virtualAccountRepository.save(VirtualAccountEntity.builder()
 			.accountId(accountId)
 			.account(brokerageAccount)
-			.accountNumber(command.accountNumber())
+			.accountNumber(VirtualAccountNumberGenerator.generate(institutionCode, command.subjectCode()))
 			.accountName(command.accountName())
 			.registeredAmount(command.registeredAmount())
 			.currency(command.currency())
@@ -95,22 +101,17 @@ public class AccountPersistenceAdapter implements AccountPort {
 	}
 
 	@Override
-	public void updateBrokerage(final ManageAccountCommand.UpdateBrokerage command) {
-		final AccountEntity account = findOwnedBrokerage(command.customerId(), command.accountId());
+	public void updateVirtual(final ManageAccountCommand.UpdateVirtual command) {
+		final VirtualAccountEntity account = findOwnedVirtual(command.customerId(), command.accountId());
 		account.update(command.accountName(), command.registeredAmount(), command.currency());
-		accountRepository.saveAndFlush(account);
+		virtualAccountRepository.saveAndFlush(account);
 	}
 
 	@Override
-	public void deleteBrokerage(final ManageAccountCommand.DeleteBrokerage command) {
-		final AccountEntity account = findOwnedBrokerage(command.customerId(), command.accountId());
-		final List<VirtualAccountEntity> virtualAccounts =
-			virtualAccountRepository.findByAccountAccountId(account.getAccountId());
-		virtualAccounts.forEach(virtualAccount -> deleteAccountHistory(virtualAccount.getAccountId()));
-		virtualAccountRepository.deleteAll(virtualAccounts);
+	public void deleteVirtual(final ManageAccountCommand.DeleteVirtual command) {
+		final VirtualAccountEntity account = findOwnedVirtual(command.customerId(), command.accountId());
 		deleteAccountHistory(account.getAccountId());
-		tossAccountRepository.deleteById(account.getAccountId());
-		accountRepository.delete(account);
+		virtualAccountRepository.delete(account);
 	}
 
 	@Override
@@ -167,6 +168,8 @@ public class AccountPersistenceAdapter implements AccountPort {
 	public AccountResult findAccount(final ObjectId customerId, final ObjectId accountId) {
 		return accountRepository.findByAccountIdAndCustomerId(accountId.value(), customerId.value())
 			.map(this::toResult)
+			.or(() -> virtualAccountRepository.findByAccountIdAndAccountCustomerId(
+				accountId.value(), customerId.value()).map(this::toResult))
 			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
 	}
 
@@ -248,6 +251,12 @@ public class AccountPersistenceAdapter implements AccountPort {
 
 	private AccountEntity findOwnedBrokerage(final ObjectId customerId, final ObjectId accountId) {
 		return accountRepository.findByAccountIdAndCustomerId(accountId.value(), customerId.value())
+			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
+	}
+
+	private VirtualAccountEntity findOwnedVirtual(final ObjectId customerId, final ObjectId accountId) {
+		return virtualAccountRepository.findByAccountIdAndAccountCustomerId(
+				accountId.value(), customerId.value())
 			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
 	}
 

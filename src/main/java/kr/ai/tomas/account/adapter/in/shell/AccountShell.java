@@ -41,51 +41,55 @@ public class AccountShell {
 		return shellOutput.print(findAccountUseCase.findAccount(shellCustomerContext.customerId(), accountId));
 	}
 
-	@Command(name = "account register", description = "현재 고객의 계좌를 등록합니다.")
+	@Command(name = "account register", description = "현재 고객의 실제 계좌에 가상계좌를 추가합니다.")
 	public String registerAccount() {
-		final ObjectId accountId = manageAccountUseCase.registerBrokerage(ManageAccountCommand.RegisterBrokerage.builder()
+		final List<AccountResult> accounts = findAccountUseCase.findAccounts(shellCustomerContext.customerId());
+		if (accounts.isEmpty()) {
+			return shellOutput.print("등록된 실제 계좌가 없습니다. 증권사 OPEN API 연동을 먼저 완료해주세요.");
+		}
+		final ObjectId accountId = manageAccountUseCase.registerVirtual(ManageAccountCommand.RegisterVirtual.builder()
 			.customerId(shellCustomerContext.customerId())
-			.broker(shellInput.required("증권사 코드"))
-			.accountNumber(shellInput.required("계좌번호"))
+			.brokerageAccountId(selectAccount("가상계좌를 추가할 실제 계좌", accounts))
+			.subjectCode(shellInput.required("과목코드 (숫자 2자리)"))
 			.accountName(shellInput.required("계좌명"))
 			.registeredAmount(new BigDecimal(shellInput.required("등록금액")))
-			.currency(currency("통화"))
+			.currency(currency())
 			.build());
 		return shellOutput.print(findAccountUseCase.findAccount(shellCustomerContext.customerId(), accountId));
 	}
 
-	@Command(name = "account update", description = "현재 고객의 계좌를 수정합니다.")
+	@Command(name = "account update", description = "현재 고객의 가상계좌를 수정합니다.")
 	public String updateAccount() {
 		final List<AccountResult> accounts = findAccountUseCase.findAccounts(shellCustomerContext.customerId());
-		if (accounts.isEmpty()) {
-			return shellOutput.print("등록된 계좌가 없습니다.");
+		if (virtualAccounts(accounts).isEmpty()) {
+			return shellOutput.print("등록된 가상계좌가 없습니다.");
 		}
-		final ObjectId accountId = selectAccount("수정할 계좌", accounts);
-		manageAccountUseCase.updateBrokerage(ManageAccountCommand.UpdateBrokerage.builder()
+		final ObjectId accountId = selectVirtualAccount("수정할 가상계좌", accounts);
+		manageAccountUseCase.updateVirtual(ManageAccountCommand.UpdateVirtual.builder()
 			.customerId(shellCustomerContext.customerId())
 			.accountId(accountId)
 			.accountName(shellInput.required("계좌명"))
 			.registeredAmount(new BigDecimal(shellInput.required("등록금액")))
-			.currency(currency("통화"))
+			.currency(currency())
 			.build());
 		return shellOutput.print(findAccountUseCase.findAccount(shellCustomerContext.customerId(), accountId));
 	}
 
-	@Command(name = "account delete", description = "현재 고객의 계좌를 제거합니다.")
+	@Command(name = "account delete", description = "현재 고객의 가상계좌를 제거합니다.")
 	public String deleteAccount() {
 		final List<AccountResult> accounts = findAccountUseCase.findAccounts(shellCustomerContext.customerId());
-		if (accounts.isEmpty()) {
-			return shellOutput.print("등록된 계좌가 없습니다.");
+		if (virtualAccounts(accounts).isEmpty()) {
+			return shellOutput.print("등록된 가상계좌가 없습니다.");
 		}
-		final ObjectId accountId = selectAccount("제거할 계좌", accounts);
-		if (!"제거".equals(shellInput.select("계좌를 제거할까요?", "취소", "제거"))) {
-			return shellOutput.print("계좌 제거를 취소했습니다.");
+		final ObjectId accountId = selectVirtualAccount("제거할 가상계좌", accounts);
+		if (!"제거".equals(shellInput.select("가상계좌를 제거할까요?", "취소", "제거"))) {
+			return shellOutput.print("가상계좌 제거를 취소했습니다.");
 		}
-		manageAccountUseCase.deleteBrokerage(ManageAccountCommand.DeleteBrokerage.builder()
+		manageAccountUseCase.deleteVirtual(ManageAccountCommand.DeleteVirtual.builder()
 			.customerId(shellCustomerContext.customerId())
 			.accountId(accountId)
 			.build());
-		return shellOutput.print("계좌를 제거했습니다.");
+		return shellOutput.print("가상계좌를 제거했습니다.");
 	}
 
 	private ObjectId selectAccount(final String label, final List<AccountResult> accounts) {
@@ -95,7 +99,34 @@ public class AccountShell {
 			.toList()));
 	}
 
-	private Currency currency(final String label) {
-		return Currency.valueOf(shellInput.select(label, Currency.KRW.name(), Currency.USD.name()));
+	private ObjectId selectVirtualAccount(final String label, final List<AccountResult> accounts) {
+		final List<VirtualAccountSelection> virtualAccounts = accounts.stream()
+			.flatMap(account -> account.virtualAccounts().stream()
+				.map(virtualAccount -> new VirtualAccountSelection(account, virtualAccount)))
+			.toList();
+		return ObjectId.of(shellInput.select(label, IntStream.range(0, virtualAccounts.size())
+			.mapToObj(index -> SelectItem.of((index + 1) + ". " + virtualAccounts.get(index).label(),
+				virtualAccounts.get(index).accountId().value()))
+			.toList()));
+	}
+
+	private List<AccountResult.VirtualAccount> virtualAccounts(final List<AccountResult> accounts) {
+		return accounts.stream()
+			.flatMap(account -> account.virtualAccounts().stream())
+			.toList();
+	}
+
+	private Currency currency() {
+		return Currency.valueOf(shellInput.select("통화", Currency.KRW.name(), Currency.USD.name()));
+	}
+
+	private record VirtualAccountSelection(AccountResult account, AccountResult.VirtualAccount virtualAccount) {
+		private String label() {
+			return virtualAccount.accountName() + " / " + account.accountName() + " / " + account.broker();
+		}
+
+		private ObjectId accountId() {
+			return virtualAccount.accountId();
+		}
 	}
 }

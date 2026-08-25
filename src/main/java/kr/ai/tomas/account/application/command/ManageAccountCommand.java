@@ -37,8 +37,9 @@ public final class ManageAccountCommand {
 
 	@Builder
 	public record RegisterVirtual(
+		ObjectId customerId,
 		ObjectId brokerageAccountId,
-		String accountNumber,
+		String subjectCode,
 		String accountName,
 		BigDecimal registeredAmount,
 		Currency currency
@@ -46,7 +47,7 @@ public final class ManageAccountCommand {
 	}
 
 	@Builder
-	public record UpdateBrokerage(
+	public record UpdateVirtual(
 		ObjectId customerId,
 		ObjectId accountId,
 		String accountName,
@@ -56,7 +57,7 @@ public final class ManageAccountCommand {
 	}
 
 	@Builder
-	public record DeleteBrokerage(
+	public record DeleteVirtual(
 		ObjectId customerId,
 		ObjectId accountId
 	) {

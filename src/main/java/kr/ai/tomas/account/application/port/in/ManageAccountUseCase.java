@@ -11,9 +11,9 @@ public interface ManageAccountUseCase {
 
 	ObjectId registerVirtual(ManageAccountCommand.RegisterVirtual command);
 
-	void updateBrokerage(ManageAccountCommand.UpdateBrokerage command);
+	void updateVirtual(ManageAccountCommand.UpdateVirtual command);
 
-	void deleteBrokerage(ManageAccountCommand.DeleteBrokerage command);
+	void deleteVirtual(ManageAccountCommand.DeleteVirtual command);
 
 	void saveHolding(ManageAccountCommand.SaveHolding command);
 
