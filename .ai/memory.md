@@ -82,7 +82,7 @@
 - [decision] 첫 Shell 기동 시 `CUST.customer`가 없으면 닉네임과 이메일을 필수 입력받아 기본 고객을 생성하고, 이후 기동에는 저장된 닉네임으로 설정 상태 환영 패널을 출력한다. 증권사/LLM 비밀 설정은 기존 Shell 명령으로 등록한다. — @codex, 2026-08-23
 - [decision] 고객의 증권사 인증정보 등록 후 `BrokerCredentialRegisteredEvent`를 동기 발행하며, Trading 리스너가 토스 계좌를 조회해 Account에 저장한다. `registerTossBrokerage`는 `(customer_id, broker, account_number)` 기존 행을 반환해 재등록을 멱등 처리한다. — @codex, 2026-08-23
 - [decision] 모든 Spring Shell 명령은 명령어 실행 후 `ComponentFlow`로 값을 순차 입력받으며, enum·증권사·LLM 선택은 방향키와 Enter를 사용하는 단일 선택 UI로 제공한다. 미지원 증권사는 준비중으로 표시하고 선택을 비활성화한다. — @codex, 2026-08-23
-- [gotcha] Gradle `bootRun`은 표준입력을 연결해도 자식 JVM에 실제 TTY를 전달하지 않아 Spring Shell 방향키 선택 결과가 비어버린다. 로컬 Shell은 `run.sh`에서 `bootJar` 후 `java -jar`로 직접 실행한다. — @codex, 2026-08-24
+- [gotcha] Gradle `bootRun`은 표준입력을 연결해도 자식 JVM에 실제 TTY를 전달하지 않아 Spring Shell 방향키 선택 결과가 비어버린다. 로컬 Shell은 `run.sh`가 `screen` 백그라운드 세션에서 실행 JAR을 시작하고 접속하며, 종료는 `stop.sh`를 사용한다. — @codex, 2026-08-26
 - [decision] `BrokerCredentialRegisteredEvent`의 `AFTER_COMMIT` 계좌 동기화는 종료된 원 트랜잭션에 참여하지 않도록 이벤트 리스너에서 `REQUIRES_NEW` 트랜잭션으로 처리한다. — @codex, 2026-08-23
 - [decision] 실제 증권사 계좌는 `ACCT.account.customer_id`로 소유 고객을 저장하며, Shell의 `account find`는 활성 고객의 실제 계좌를 `증권사 / 계좌번호 / 계좌명`으로 표시하고 하위 가상계좌를 `1.1` 형식의 트리로 함께 표시해 상세 조회한다. 고객·에이전트 세션 선택도 ObjectId 직접 입력 대신 선택 UI를 사용한다. — @codex, 2026-08-25
 - [decision] 이슈 #88 실제 증권사 계좌는 OPEN API 동기화로만 생성한다. Shell의 `account register`, `account update`, `account delete`는 활성 고객의 실제 계좌 하위 가상계좌만 생성·수정·제거하며, 제거 시 해당 가상계좌의 보유·거래 이력만 정리한다. — @codex, 2026-08-25
