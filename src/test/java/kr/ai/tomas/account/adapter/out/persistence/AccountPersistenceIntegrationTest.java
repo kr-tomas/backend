@@ -68,11 +68,106 @@ class AccountPersistenceIntegrationTest {
 	void 같은_토스계좌를_다시_등록하면_기존_계좌를_반환한다() {
 		final ObjectId accountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
 
-		final ObjectId registeredAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+		final ObjectId registeredAccountId = manageAccountUseCase.registerTossBrokerage(
+			ManageAccountCommand.RegisterTossBrokerage.builder()
+				.customerId(CUSTOMER_ID)
+				.accountNumber(ACCOUNT_NUMBER)
+				.accountSequence(1)
+				.accountName("실제 계좌")
+				.registeredAmount(BigDecimal.valueOf(2_000_000))
+				.currency(Currency.KRW)
+				.build());
 
 		assertThat(registeredAccountId).isEqualTo(accountId);
 		assertThat(accountRepository.count()).isEqualTo(1);
 		assertThat(countAccountUseCase.countBrokerageAccounts(CUSTOMER_ID)).isEqualTo(1);
+		assertThat(findAccountUseCase.findAccount(accountId).registeredAmount()).isEqualByComparingTo("2000000");
+	}
+
+	@Test
+	void 가상계좌는_항상_0원으로_등록한다() {
+		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+
+		final ObjectId virtualAccountId = manageAccountUseCase.registerVirtual(virtualCommand(brokerageAccountId));
+
+		assertThat(findAccountUseCase.findAccount(virtualAccountId).registeredAmount()).isZero();
+	}
+
+	@Test
+	void 같은_실제계좌_계층_안에서_금액을_이체한다() {
+		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+		final ObjectId firstVirtualAccountId = manageAccountUseCase.registerVirtual(
+			virtualCommand(brokerageAccountId, "01", "첫 번째 계좌"));
+		final ObjectId secondVirtualAccountId = manageAccountUseCase.registerVirtual(
+			virtualCommand(brokerageAccountId, "01", "두 번째 계좌"));
+
+		transfer(brokerageAccountId, firstVirtualAccountId, BigDecimal.valueOf(300_000));
+		transfer(firstVirtualAccountId, secondVirtualAccountId, BigDecimal.valueOf(100_000));
+		transfer(secondVirtualAccountId, brokerageAccountId, BigDecimal.valueOf(50_000));
+
+		assertThat(findAccountUseCase.findAccount(brokerageAccountId).registeredAmount())
+			.isEqualByComparingTo("750000");
+		assertThat(findAccountUseCase.findAccount(firstVirtualAccountId).registeredAmount())
+			.isEqualByComparingTo("200000");
+		assertThat(findAccountUseCase.findAccount(secondVirtualAccountId).registeredAmount())
+			.isEqualByComparingTo("50000");
+	}
+
+	@Test
+	void 다른_실제계좌_계층으로는_이체하지_않는다() {
+		final ObjectId sourceAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+		final ObjectId targetAccountId = manageAccountUseCase.registerTossBrokerage(
+			ManageAccountCommand.RegisterTossBrokerage.builder()
+				.customerId(CUSTOMER_ID)
+				.accountNumber("09876543210987654321")
+				.accountSequence(2)
+				.accountName("다른 계좌")
+				.registeredAmount(BigDecimal.valueOf(1_000_000))
+				.currency(Currency.KRW)
+				.build());
+
+		assertThatThrownBy(() -> transfer(sourceAccountId, targetAccountId, BigDecimal.ONE))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.TRANSFER_ACCOUNT_HIERARCHY_INVALID.getCode());
+	}
+
+	@Test
+	void 잔액을_초과하거나_0원_이하를_이체하지_않는다() {
+		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+		final ObjectId virtualAccountId = manageAccountUseCase.registerVirtual(virtualCommand(brokerageAccountId));
+
+		assertThatThrownBy(() -> transfer(brokerageAccountId, virtualAccountId, BigDecimal.ZERO))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.TRANSFER_AMOUNT_INVALID.getCode());
+		assertThatThrownBy(() -> transfer(virtualAccountId, brokerageAccountId, BigDecimal.ONE))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.TRANSFER_BALANCE_INSUFFICIENT.getCode());
+		assertThatThrownBy(() -> transfer(brokerageAccountId, brokerageAccountId, BigDecimal.ONE))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.TRANSFER_ACCOUNT_SAME.getCode());
+		assertThatThrownBy(() -> transfer(brokerageAccountId, UNKNOWN_ACCOUNT_ID, BigDecimal.ONE))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.ACCOUNT_NOT_FOUND.getCode());
+	}
+
+	@Test
+	void 통화가_다른_가상계좌로는_이체하지_않는다() {
+		final ObjectId brokerageAccountId = manageAccountUseCase.registerTossBrokerage(tossBrokerageCommand());
+		final ObjectId virtualAccountId = manageAccountUseCase.registerVirtual(virtualCommand(brokerageAccountId));
+		entityManager.flush();
+		jdbcTemplate.update("UPDATE ACCT.virtual_account SET currency = 'USD' WHERE account_id = ?",
+			virtualAccountId.value());
+		entityManager.clear();
+
+		assertThatThrownBy(() -> transfer(brokerageAccountId, virtualAccountId, BigDecimal.ONE))
+			.isInstanceOf(AccountException.class)
+			.extracting("code")
+			.isEqualTo(AccountErrorCode.TRANSFER_CURRENCY_MISMATCH.getCode());
 	}
 
 	@Test
@@ -84,16 +179,14 @@ class AccountPersistenceIntegrationTest {
 			.customerId(CUSTOMER_ID)
 			.accountId(accountId)
 			.accountName("수정 계좌")
-			.registeredAmount(BigDecimal.valueOf(2_000_000))
-			.currency(Currency.USD)
 			.build());
 		entityManager.flush();
 		entityManager.clear();
 
 		final AccountResult result = findAccountUseCase.findAccount(CUSTOMER_ID, accountId);
 		assertThat(result.accountName()).isEqualTo("수정 계좌");
-		assertThat(result.registeredAmount()).isEqualByComparingTo("2000000");
-		assertThat(result.currency()).isEqualTo(Currency.USD);
+		assertThat(result.registeredAmount()).isZero();
+		assertThat(result.currency()).isEqualTo(Currency.KRW);
 	}
 
 	@Test
@@ -105,8 +198,6 @@ class AccountPersistenceIntegrationTest {
 			.customerId(OTHER_CUSTOMER_ID)
 			.accountId(accountId)
 			.accountName("수정 계좌")
-			.registeredAmount(BigDecimal.ZERO)
-			.currency(Currency.KRW)
 			.build()))
 			.isInstanceOf(AccountException.class)
 			.extracting("code")
@@ -438,8 +529,15 @@ class AccountPersistenceIntegrationTest {
 			.brokerageAccountId(brokerageAccountId)
 			.subjectCode(subjectCode)
 			.accountName(accountName)
-			.registeredAmount(BigDecimal.valueOf(500_000))
-			.currency(Currency.KRW)
 			.build();
+	}
+
+	private void transfer(final ObjectId sourceAccountId, final ObjectId targetAccountId, final BigDecimal amount) {
+		manageAccountUseCase.transfer(ManageAccountCommand.Transfer.builder()
+			.customerId(CUSTOMER_ID)
+			.sourceAccountId(sourceAccountId)
+			.targetAccountId(targetAccountId)
+			.amount(amount)
+			.build());
 	}
 }

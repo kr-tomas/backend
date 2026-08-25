@@ -15,7 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 class ShellCommandRegistrationTest {
 	private static final Set<String> API_COMMANDS = Set.of(
 		"status",
-		"account find", "account register", "account update", "account delete",
+		"account find", "account register", "account update", "account delete", "account transfer",
 		"agent start", "agent send", "agent find",
 		"analysis fear-greed", "analysis reference-rates",
 		"customer register", "customer find", "customer use", "customer current",

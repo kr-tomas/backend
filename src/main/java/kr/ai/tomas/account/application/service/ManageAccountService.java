@@ -47,6 +47,11 @@ public class ManageAccountService implements ManageAccountUseCase, FindAccountUs
 	}
 
 	@Override
+	public void transfer(final ManageAccountCommand.Transfer command) {
+		accountPort.transfer(command);
+	}
+
+	@Override
 	public void saveHolding(final ManageAccountCommand.SaveHolding command) {
 		accountPort.saveHolding(command);
 	}

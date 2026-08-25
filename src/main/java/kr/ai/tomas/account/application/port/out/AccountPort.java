@@ -18,6 +18,8 @@ public interface AccountPort {
 
 	void deleteVirtual(ManageAccountCommand.DeleteVirtual command);
 
+	void transfer(ManageAccountCommand.Transfer command);
+
 	void saveHolding(ManageAccountCommand.SaveHolding command);
 
 	void recordTransaction(ManageAccountCommand.RecordTransaction command);

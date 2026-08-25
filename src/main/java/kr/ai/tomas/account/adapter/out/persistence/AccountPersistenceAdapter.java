@@ -2,6 +2,7 @@ package kr.ai.tomas.account.adapter.out.persistence;
 
 import static kr.ai.tomas.account.domain.exception.AccountErrorCode.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import kr.ai.tomas.account.adapter.out.persistence.entity.AccountEntity;
@@ -24,6 +25,7 @@ import kr.ai.tomas.account.domain.type.InstitutionCode;
 import kr.ai.tomas.account.domain.virtualaccount.VirtualAccountNumberGenerator;
 import kr.ai.tomas.common.annotation.Adapter;
 import kr.ai.tomas.common.annotation.AdapterType;
+import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.common.persistence.ObjectId;
 import kr.ai.tomas.common.persistence.ObjectIdGenerator;
 import kr.ai.tomas.common.persistence.TimestampMode;
@@ -61,7 +63,10 @@ public class AccountPersistenceAdapter implements AccountPort {
 		final var registeredAccount = accountRepository.findByCustomerIdAndBrokerAndAccountNumber(
 			command.customerId().value(), "TOSS", command.accountNumber());
 		if (registeredAccount.isPresent()) {
-			return ObjectId.of(registeredAccount.get().getAccountId());
+			final AccountEntity account = registeredAccount.get();
+			account.updateBalance(command.registeredAmount(), command.currency());
+			accountRepository.saveAndFlush(account);
+			return ObjectId.of(account.getAccountId());
 		}
 		final ObjectId accountId = objectIdGenerator.generate(
 			AccountObjectIdCode.BROKERAGE_ACCOUNT, TimestampMode.VISIBLE);
@@ -94,8 +99,8 @@ public class AccountPersistenceAdapter implements AccountPort {
 			.account(brokerageAccount)
 			.accountNumber(VirtualAccountNumberGenerator.generate(institutionCode, command.subjectCode()))
 			.accountName(command.accountName())
-			.registeredAmount(command.registeredAmount())
-			.currency(command.currency())
+			.registeredAmount(BigDecimal.ZERO)
+			.currency(brokerageAccount.getCurrency())
 			.build());
 		return accountId;
 	}
@@ -103,7 +108,7 @@ public class AccountPersistenceAdapter implements AccountPort {
 	@Override
 	public void updateVirtual(final ManageAccountCommand.UpdateVirtual command) {
 		final VirtualAccountEntity account = findOwnedVirtual(command.customerId(), command.accountId());
-		account.update(command.accountName(), command.registeredAmount(), command.currency());
+		account.update(command.accountName());
 		virtualAccountRepository.saveAndFlush(account);
 	}
 
@@ -112,6 +117,29 @@ public class AccountPersistenceAdapter implements AccountPort {
 		final VirtualAccountEntity account = findOwnedVirtual(command.customerId(), command.accountId());
 		deleteAccountHistory(account.getAccountId());
 		virtualAccountRepository.delete(account);
+	}
+
+	@Override
+	public void transfer(final ManageAccountCommand.Transfer command) {
+		if (command.sourceAccountId().equals(command.targetAccountId())) {
+			throw new AccountException(TRANSFER_ACCOUNT_SAME);
+		}
+		if (command.amount() == null || command.amount().signum() <= 0) {
+			throw new AccountException(TRANSFER_AMOUNT_INVALID);
+		}
+		final OwnedAccount source = findOwnedAccount(command.customerId(), command.sourceAccountId());
+		final OwnedAccount target = findOwnedAccount(command.customerId(), command.targetAccountId());
+		if (!source.brokerageAccountId().equals(target.brokerageAccountId())) {
+			throw new AccountException(TRANSFER_ACCOUNT_HIERARCHY_INVALID);
+		}
+		if (source.currency() != target.currency()) {
+			throw new AccountException(TRANSFER_CURRENCY_MISMATCH);
+		}
+		if (source.balance().compareTo(command.amount()) < 0) {
+			throw new AccountException(TRANSFER_BALANCE_INSUFFICIENT);
+		}
+		source.withdraw(command.amount());
+		target.deposit(command.amount());
 	}
 
 	@Override
@@ -260,8 +288,47 @@ public class AccountPersistenceAdapter implements AccountPort {
 			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
 	}
 
+	private OwnedAccount findOwnedAccount(final ObjectId customerId, final ObjectId accountId) {
+		return accountRepository.findByAccountIdAndCustomerId(accountId.value(), customerId.value())
+			.map(account -> new OwnedAccount(account, null))
+			.or(() -> virtualAccountRepository.findByAccountIdAndAccountCustomerId(
+				accountId.value(), customerId.value()).map(account -> new OwnedAccount(account.getAccount(), account)))
+			.orElseThrow(() -> new AccountException(ACCOUNT_NOT_FOUND));
+	}
+
 	private void deleteAccountHistory(final String accountId) {
 		holdingRepository.deleteByIdAccountId(accountId);
 		transactionRepository.deleteByAccountId(accountId);
+	}
+
+	private record OwnedAccount(AccountEntity brokerageAccount, VirtualAccountEntity virtualAccount) {
+		private String brokerageAccountId() {
+			return brokerageAccount.getAccountId();
+		}
+
+		private BigDecimal balance() {
+			return virtualAccount == null ? brokerageAccount.getRegisteredAmount() :
+				virtualAccount.getRegisteredAmount();
+		}
+
+		private Currency currency() {
+			return virtualAccount == null ? brokerageAccount.getCurrency() : virtualAccount.getCurrency();
+		}
+
+		private void withdraw(final BigDecimal amount) {
+			if (virtualAccount == null) {
+				brokerageAccount.withdraw(amount);
+			} else {
+				virtualAccount.withdraw(amount);
+			}
+		}
+
+		private void deposit(final BigDecimal amount) {
+			if (virtualAccount == null) {
+				brokerageAccount.deposit(amount);
+			} else {
+				virtualAccount.deposit(amount);
+			}
+		}
 	}
 }

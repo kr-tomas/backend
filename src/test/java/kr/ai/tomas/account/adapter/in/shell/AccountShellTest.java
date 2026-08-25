@@ -39,7 +39,7 @@ class AccountShellTest {
 		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(account));
 		when(shellInput.select(eq("조회할 계좌"), anyList())).thenReturn(ACCOUNT_ID.value());
 		when(findAccountUseCase.findAccount(CUSTOMER_ID, ACCOUNT_ID)).thenReturn(account);
-		when(shellOutput.print(account)).thenReturn("account");
+		when(shellOutput.print(anyString())).thenReturn("account");
 		final ArgumentCaptor<List<SelectItem>> items = ArgumentCaptor.forClass(List.class);
 
 		assertThat(accountShell.findAccount()).isEqualTo("account");
@@ -47,7 +47,7 @@ class AccountShellTest {
 		verify(shellInput).select(eq("조회할 계좌"), items.capture());
 		assertThat(items.getValue()).extracting(SelectItem::name).containsExactly(
 			"1. 토스증권 / 1234567890 / 주식 계좌",
-			"     ├─── 1.1. 토스증권 / 271-0... / 연금 계좌");
+			"     ├─── 1.1. 토스증권 / 271-01-12345678-0 / 연금 계좌");
 		assertThat(items.getValue()).extracting(SelectItem::item)
 			.containsExactly(ACCOUNT_ID.value(), VIRTUAL_ACCOUNT_ID.value());
 	}
@@ -59,7 +59,7 @@ class AccountShellTest {
 		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(accountWithVirtual()));
 		when(shellInput.select(eq("조회할 계좌"), anyList())).thenReturn(VIRTUAL_ACCOUNT_ID.value());
 		when(findAccountUseCase.findAccount(CUSTOMER_ID, VIRTUAL_ACCOUNT_ID)).thenReturn(virtualAccount);
-		when(shellOutput.print(virtualAccount)).thenReturn("virtual-account");
+		when(shellOutput.print(anyString())).thenReturn("virtual-account");
 
 		assertThat(accountShell.findAccount()).isEqualTo("virtual-account");
 	}
@@ -79,13 +79,11 @@ class AccountShellTest {
 		shellCustomerContext.use(CUSTOMER_ID);
 		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(account()));
 		when(shellInput.select(eq("가상계좌를 추가할 실제 계좌"), anyList())).thenReturn(ACCOUNT_ID.value());
-		when(shellInput.required("과목코드 (숫자 2자리)")).thenReturn("01");
+		when(shellInput.select(eq("계좌 종류"), anyList())).thenReturn("01");
 		when(shellInput.required("계좌명")).thenReturn("연금 계좌");
-		when(shellInput.required("등록금액")).thenReturn("1000000");
-		when(shellInput.select("통화", "KRW", "USD")).thenReturn("KRW");
 		when(manageAccountUseCase.registerVirtual(any())).thenReturn(VIRTUAL_ACCOUNT_ID);
 		when(findAccountUseCase.findAccount(CUSTOMER_ID, VIRTUAL_ACCOUNT_ID)).thenReturn(virtualAccountResult());
-		when(shellOutput.print(any(AccountResult.class))).thenReturn("registered");
+		when(shellOutput.print(anyString())).thenReturn("registered");
 		final ArgumentCaptor<ManageAccountCommand.RegisterVirtual> command =
 			ArgumentCaptor.forClass(ManageAccountCommand.RegisterVirtual.class);
 
@@ -115,10 +113,8 @@ class AccountShellTest {
 		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(accountWithVirtual()));
 		when(shellInput.select(eq("수정할 가상계좌"), anyList())).thenReturn(VIRTUAL_ACCOUNT_ID.value());
 		when(shellInput.required("계좌명")).thenReturn("수정 계좌");
-		when(shellInput.required("등록금액")).thenReturn("2000000");
-		when(shellInput.select("통화", "KRW", "USD")).thenReturn("KRW");
 		when(findAccountUseCase.findAccount(CUSTOMER_ID, VIRTUAL_ACCOUNT_ID)).thenReturn(virtualAccountResult());
-		when(shellOutput.print(any(AccountResult.class))).thenReturn("updated");
+		when(shellOutput.print(anyString())).thenReturn("updated");
 		final ArgumentCaptor<List<SelectItem>> items = ArgumentCaptor.forClass(List.class);
 
 		accountShell.updateAccount();
@@ -134,17 +130,14 @@ class AccountShellTest {
 		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(accountWithVirtual()));
 		when(shellInput.select(eq("수정할 가상계좌"), anyList())).thenReturn(VIRTUAL_ACCOUNT_ID.value());
 		when(shellInput.required("계좌명")).thenReturn("수정 계좌");
-		when(shellInput.required("등록금액")).thenReturn("2000000");
-		when(shellInput.select("통화", "KRW", "USD")).thenReturn("USD");
 		when(findAccountUseCase.findAccount(CUSTOMER_ID, VIRTUAL_ACCOUNT_ID)).thenReturn(virtualAccountResult());
-		when(shellOutput.print(any(AccountResult.class))).thenReturn("updated");
+		when(shellOutput.print(anyString())).thenReturn("updated");
 
 		assertThat(accountShell.updateAccount()).isEqualTo("updated");
 
 		verify(manageAccountUseCase).updateVirtual(argThat(command -> command.customerId().equals(CUSTOMER_ID)
 			&& command.accountId().equals(VIRTUAL_ACCOUNT_ID)
-			&& command.accountName().equals("수정 계좌")
-			&& command.currency() == Currency.USD));
+			&& command.accountName().equals("수정 계좌")));
 	}
 
 	@Test
@@ -181,6 +174,23 @@ class AccountShellTest {
 
 		assertThat(accountShell.updateAccount()).isEqualTo("empty");
 		verifyNoInteractions(manageAccountUseCase);
+	}
+
+	@Test
+	void 계좌를_선택해_금액을_이체한다() {
+		shellCustomerContext.use(CUSTOMER_ID);
+		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(accountWithVirtual()));
+		when(shellInput.select(eq("출금 계좌"), anyList())).thenReturn(ACCOUNT_ID.value());
+		when(shellInput.select(eq("입금 계좌"), anyList())).thenReturn(VIRTUAL_ACCOUNT_ID.value());
+		when(shellInput.required("이체 금액")).thenReturn("100000");
+		when(shellOutput.print("계좌 이체를 완료했습니다.")).thenReturn("transferred");
+
+		assertThat(accountShell.transfer()).isEqualTo("transferred");
+
+		verify(manageAccountUseCase).transfer(argThat(command -> command.customerId().equals(CUSTOMER_ID)
+			&& command.sourceAccountId().equals(ACCOUNT_ID)
+			&& command.targetAccountId().equals(VIRTUAL_ACCOUNT_ID)
+			&& command.amount().compareTo(BigDecimal.valueOf(100_000)) == 0));
 	}
 
 	private AccountResult account() {

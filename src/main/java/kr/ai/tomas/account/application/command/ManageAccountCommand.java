@@ -40,9 +40,7 @@ public final class ManageAccountCommand {
 		ObjectId customerId,
 		ObjectId brokerageAccountId,
 		String subjectCode,
-		String accountName,
-		BigDecimal registeredAmount,
-		Currency currency
+		String accountName
 	) {
 	}
 
@@ -50,9 +48,7 @@ public final class ManageAccountCommand {
 	public record UpdateVirtual(
 		ObjectId customerId,
 		ObjectId accountId,
-		String accountName,
-		BigDecimal registeredAmount,
-		Currency currency
+		String accountName
 	) {
 	}
 
@@ -60,6 +56,15 @@ public final class ManageAccountCommand {
 	public record DeleteVirtual(
 		ObjectId customerId,
 		ObjectId accountId
+	) {
+	}
+
+	@Builder
+	public record Transfer(
+		ObjectId customerId,
+		ObjectId sourceAccountId,
+		ObjectId targetAccountId,
+		BigDecimal amount
 	) {
 	}
 
