@@ -1,6 +1,7 @@
 package kr.ai.tomas.account.adapter.in.shell;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -37,7 +38,7 @@ public class AccountShell {
 		if (accounts.isEmpty()) {
 			return shellOutput.print("등록된 계좌가 없습니다.");
 		}
-		final ObjectId accountId = selectAccount("조회할 계좌", accounts);
+		final ObjectId accountId = selectAccountTree(accounts);
 		return shellOutput.print(findAccountUseCase.findAccount(shellCustomerContext.customerId(), accountId));
 	}
 
@@ -49,7 +50,7 @@ public class AccountShell {
 		}
 		final ObjectId accountId = manageAccountUseCase.registerVirtual(ManageAccountCommand.RegisterVirtual.builder()
 			.customerId(shellCustomerContext.customerId())
-			.brokerageAccountId(selectAccount("가상계좌를 추가할 실제 계좌", accounts))
+			.brokerageAccountId(selectBrokerageAccount(accounts))
 			.subjectCode(shellInput.required("과목코드 (숫자 2자리)"))
 			.accountName(shellInput.required("계좌명"))
 			.registeredAmount(new BigDecimal(shellInput.required("등록금액")))
@@ -92,11 +93,52 @@ public class AccountShell {
 		return shellOutput.print("가상계좌를 제거했습니다.");
 	}
 
-	private ObjectId selectAccount(final String label, final List<AccountResult> accounts) {
-		return ObjectId.of(shellInput.select(label, IntStream.range(0, accounts.size())
-			.mapToObj(index -> SelectItem.of((index + 1) + ". " + accounts.get(index).accountName()
-				+ " / " + accounts.get(index).broker(), accounts.get(index).accountId().value()))
+	private ObjectId selectBrokerageAccount(final List<AccountResult> accounts) {
+		return ObjectId.of(shellInput.select("가상계좌를 추가할 실제 계좌", IntStream.range(0, accounts.size())
+			.mapToObj(index -> SelectItem.of(accountLabel(index + 1, accounts.get(index)),
+				accounts.get(index).accountId().value()))
 			.toList()));
+	}
+
+	private ObjectId selectAccountTree(final List<AccountResult> accounts) {
+		final List<SelectItem> items = IntStream.range(0, accounts.size())
+			.mapToObj(index -> accountTree(index + 1, accounts.get(index)))
+			.flatMap(List::stream)
+			.toList();
+		return ObjectId.of(shellInput.select("조회할 계좌", items));
+	}
+
+	private List<SelectItem> accountTree(final int accountNumber, final AccountResult account) {
+		final List<SelectItem> items = new ArrayList<>();
+		items.add(SelectItem.of(accountLabel(accountNumber, account), account.accountId().value()));
+		IntStream.range(0, account.virtualAccounts().size())
+			.mapToObj(index -> SelectItem.of("     ├─── " + accountNumber + "." + (index + 1) + ". "
+					+ accountDetails(account.broker(), abbreviate(account.virtualAccounts().get(index).accountNumber()),
+					account.virtualAccounts().get(index).accountName()),
+				account.virtualAccounts().get(index).accountId().value()))
+			.forEach(items::add);
+		return items;
+	}
+
+	private String accountLabel(final int number, final AccountResult account) {
+		return number + ". " + accountDetails(account.broker(), account.accountNumber(), account.accountName());
+	}
+
+	private String accountDetails(final String broker, final String accountNumber, final String accountName) {
+		return brokerName(broker) + " / " + accountNumber + " / " + accountName;
+	}
+
+	private String brokerName(final String broker) {
+		return switch (broker) {
+			case "TOSS" -> "토스증권";
+			case "KIWOOM" -> "키움증권";
+			case "KOREA_INVESTMENT" -> "한국투자증권";
+			default -> broker;
+		};
+	}
+
+	private String abbreviate(final String accountNumber) {
+		return accountNumber.length() > 8 ? accountNumber.substring(0, 5) + "..." : accountNumber;
 	}
 
 	private ObjectId selectVirtualAccount(final String label, final List<AccountResult> accounts) {

@@ -35,7 +35,7 @@ class AccountShellTest {
 	@Test
 	void 활성_고객의_계좌를_선택해_상세정보를_조회한다() {
 		shellCustomerContext.use(CUSTOMER_ID);
-		final AccountResult account = account();
+		final AccountResult account = accountWithVirtual();
 		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(account));
 		when(shellInput.select(eq("조회할 계좌"), anyList())).thenReturn(ACCOUNT_ID.value());
 		when(findAccountUseCase.findAccount(CUSTOMER_ID, ACCOUNT_ID)).thenReturn(account);
@@ -45,7 +45,23 @@ class AccountShellTest {
 		assertThat(accountShell.findAccount()).isEqualTo("account");
 
 		verify(shellInput).select(eq("조회할 계좌"), items.capture());
-		assertThat(items.getValue()).extracting(SelectItem::name).containsExactly("1. 주식 계좌 / TOSS");
+		assertThat(items.getValue()).extracting(SelectItem::name).containsExactly(
+			"1. 토스증권 / 1234567890 / 주식 계좌",
+			"     ├─── 1.1. 토스증권 / 271-0... / 연금 계좌");
+		assertThat(items.getValue()).extracting(SelectItem::item)
+			.containsExactly(ACCOUNT_ID.value(), VIRTUAL_ACCOUNT_ID.value());
+	}
+
+	@Test
+	void 트리에서_가상계좌를_선택해_상세정보를_조회한다() {
+		shellCustomerContext.use(CUSTOMER_ID);
+		final AccountResult virtualAccount = virtualAccountResult();
+		when(findAccountUseCase.findAccounts(CUSTOMER_ID)).thenReturn(List.of(accountWithVirtual()));
+		when(shellInput.select(eq("조회할 계좌"), anyList())).thenReturn(VIRTUAL_ACCOUNT_ID.value());
+		when(findAccountUseCase.findAccount(CUSTOMER_ID, VIRTUAL_ACCOUNT_ID)).thenReturn(virtualAccount);
+		when(shellOutput.print(virtualAccount)).thenReturn("virtual-account");
+
+		assertThat(accountShell.findAccount()).isEqualTo("virtual-account");
 	}
 
 	@Test
