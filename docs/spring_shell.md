@@ -9,7 +9,7 @@ REST API와 같은 Application UseCase를 `local`, `dev` 프로필의 터미널�
 ./run.sh shell
 ```
 
-`./run.sh local`은 애플리케이션을 UTF-8 `screen` 세션에서 백그라운드로 실행한다. `./run.sh shell`로 Shell에 접속하고 `Ctrl+A`, `D`로 분리한다. 애플리케이션 종료는 `./stop.sh`를 사용한다.
+`./run.sh local`은 애플리케이션을 UTF-8 `screen` 세션에서 백그라운드로 실행한다. `./run.sh shell`로 Shell에 접속하고 `Ctrl+A`, `D`로 분리한다. 애플리케이션 종료는 `./stop.sh`, 기동 실패 확인은 `build/tomas.log`를 사용한다.
 
 방향키 선택 UI에는 실제 TTY가 필요하므로 Gradle `bootRun`이나 IDE 일반 출력 콘솔 대신 `./run.sh shell`을 사용한다.
 

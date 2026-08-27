@@ -3,6 +3,8 @@ set -euo pipefail
 
 COMMAND="${1:-local}"
 SESSION="tomas"
+LOG_FILE="build/tomas.log"
+SCREEN_CONFIG="build/tomas.screenrc"
 
 case "$COMMAND" in
 	local|dev|prod) PROFILE="$COMMAND" ;;
@@ -43,11 +45,18 @@ fi
 if [ -z "$SCREEN_SESSION" ]; then
 	echo "SPRING_PROFILES_ACTIVE=$PROFILE 로 애플리케이션을 백그라운드에서 실행합니다."
 	./gradlew --quiet bootJar
-	screen -T xterm-256color -dmS "$SESSION" java -Dspring.profiles.active="$PROFILE" -jar build/libs/tomas-0.0.1-SNAPSHOT.jar
+	: > "$LOG_FILE"
+	SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+	printf 'logfile %s\nlogfile flush 0\ndeflog on\n' "$SCRIPT_DIR/$LOG_FILE" > "$SCREEN_CONFIG"
+	screen -c "$SCREEN_CONFIG" -T xterm-256color -dmS "$SESSION" java -Dspring.profiles.active="$PROFILE" -jar build/libs/tomas-0.0.1-SNAPSHOT.jar
 	SECONDS=0
-	until [[ "$(screen -list 2>&1 || true)" == *".$SESSION"* ]]; do
-		if [ "$SECONDS" -ge 10 ]; then
-			echo "TOMAS 시작에 실패했습니다." >&2
+	until grep -q "Started TomasApplication" "$LOG_FILE"; do
+		if [[ "$(screen -list 2>&1 || true)" != *".$SESSION"* ]]; then
+			echo "TOMAS가 종료되었습니다. 로그: $LOG_FILE" >&2
+			exit 1
+		fi
+		if [ "$SECONDS" -ge 30 ]; then
+			echo "TOMAS 시작 시간이 초과되었습니다. 로그: $LOG_FILE" >&2
 			exit 1
 		fi
 		sleep 1
