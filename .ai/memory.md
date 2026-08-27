@@ -82,8 +82,8 @@
 - [decision] 첫 Shell 기동 시 `CUST.customer`가 없으면 닉네임과 이메일을 필수 입력받아 기본 고객을 생성하고, 이후 기동에는 저장된 닉네임으로 설정 상태 환영 패널을 출력한다. 증권사/LLM 비밀 설정은 기존 Shell 명령으로 등록한다. — @codex, 2026-08-23
 - [decision] 고객의 증권사 인증정보 등록 후 `BrokerCredentialRegisteredEvent`를 동기 발행하며, Trading 리스너가 토스 계좌를 조회해 Account에 저장한다. `registerTossBrokerage`는 `(customer_id, broker, account_number)` 기존 행을 반환해 재등록을 멱등 처리한다. — @codex, 2026-08-23
 - [decision] 모든 Spring Shell 명령은 명령어 실행 후 `ComponentFlow`로 값을 순차 입력받으며, enum·증권사·LLM 선택은 방향키와 Enter를 사용하는 단일 선택 UI로 제공한다. 미지원 증권사는 준비중으로 표시하고 선택을 비활성화한다. — @codex, 2026-08-23
-- [gotcha] Gradle `bootRun`은 자식 JVM에 실제 TTY를 전달하지 않고 기본 `screen` 인코딩은 박스 문자를 깨뜨린다. `./run.sh local`은 `xterm-256color` `screen` 세션을 시작해 `Started TomasApplication` 로그를 확인하고 `build/tomas.log`를 남기며, `./run.sh shell`로 접속하고 `stop.sh`로 종료한다. — @codex, 2026-08-27
-- [decision] Spring Shell의 `exit`는 현재 `screen` 접속만 분리하며, `stop.sh`는 `lsof`로 서버 포트(기본 8080)의 PID를 확인해 `kill -9`로 전체 애플리케이션을 종료하고 실행 내용을 출력한다. — @codex, 2026-08-27
+- [gotcha] Gradle `bootRun`은 자식 JVM에 실제 TTY를 전달하지 않고 기본 `screen` 인코딩은 박스 문자를 깨뜨린다. `./run.sh local`은 현재 터미널에서 실행하고, `./run.sh -b local`은 `xterm-256color` `screen` 세션에서 실행해 `build/tomas.log`를 남긴다. — @codex, 2026-08-27
+- [decision] Spring Shell의 `exit`는 현재 `screen` 접속만 분리하며, `run.sh`는 실행 PID를 `build/tomas.pid`에 저장한다. `stop.sh`는 해당 PID의 실제 리스닝 포트를 `lsof`로 출력하고 `kill -9`로 종료하므로 서버 포트에 의존하지 않는다. — @codex, 2026-08-27
 - [decision] `BrokerCredentialRegisteredEvent`의 `AFTER_COMMIT` 계좌 동기화는 종료된 원 트랜잭션에 참여하지 않도록 이벤트 리스너에서 `REQUIRES_NEW` 트랜잭션으로 처리한다. — @codex, 2026-08-23
 - [decision] 실제 증권사 계좌는 `ACCT.account.customer_id`로 소유 고객을 저장하며, Shell의 `account find`는 활성 고객의 실제 계좌를 `증권사 / 계좌번호 / 계좌명`으로 표시하고 하위 가상계좌를 `1.1` 형식의 트리로 함께 표시해 상세 조회한다. 고객·에이전트 세션 선택도 ObjectId 직접 입력 대신 선택 UI를 사용한다. — @codex, 2026-08-25
 - [decision] 이슈 #88 실제 증권사 계좌는 OPEN API 동기화로만 생성한다. Shell의 `account register`, `account update`, `account delete`는 활성 고객의 실제 계좌 하위 가상계좌만 생성·수정·제거하며, 제거 시 해당 가상계좌의 보유·거래 이력만 정리한다. — @codex, 2026-08-25

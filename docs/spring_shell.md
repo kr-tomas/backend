@@ -6,10 +6,12 @@ REST API와 같은 Application UseCase를 `local`, `dev` 프로필의 터미널�
 
 ```bash
 ./run.sh local
+./run.sh -b local
 ./run.sh shell
+./stop.sh
 ```
 
-`./run.sh local`은 애플리케이션을 UTF-8 `screen` 세션에서 백그라운드로 실행한다. `./run.sh shell`로 Shell에 접속하고 `exit` 또는 `Ctrl+A`, `D`로 현재 접속만 분리한다. 애플리케이션 종료는 `./stop.sh`, 기동 실패 확인은 `build/tomas.log`를 사용한다.
+`./run.sh local`은 현재 터미널에서 실행하고, `./run.sh -b local`은 UTF-8 `screen` 세션에서 백그라운드로 실행한다. 백그라운드 실행은 `./run.sh shell`로 Shell에 접속하고 `exit` 또는 `Ctrl+A`, `D`로 현재 접속만 분리한다. `./stop.sh`는 저장된 PID에서 실제 리스닝 포트를 찾아 출력한 뒤 애플리케이션을 종료하며, 기동 실패 확인은 `build/tomas.log`를 사용한다.
 
 방향키 선택 UI에는 실제 TTY가 필요하므로 Gradle `bootRun`이나 IDE 일반 출력 콘솔 대신 `./run.sh shell`을 사용한다.
 

@@ -52,10 +52,12 @@ Spring Boot 애플리케이션 한 프로세스 안에서 업무를 모듈로 �
 
 ```bash
 ./run.sh local
+./run.sh -b local
 ./run.sh shell
+./stop.sh
 ```
 
-`./run.sh local`은 애플리케이션을 UTF-8 `screen` 세션에서 백그라운드로 실행합니다. `./run.sh shell`로 Spring Shell에 접속하고 `exit` 또는 `Ctrl+A`, `D`로 현재 접속만 분리합니다. 종료는 `./stop.sh`, 기동 실패 로그는 `build/tomas.log`를 사용합니다.
+`./run.sh local`은 현재 터미널에서 실행하고, `./run.sh -b local`은 UTF-8 `screen` 세션에서 백그라운드로 실행합니다. 백그라운드 실행은 `./run.sh shell`로 접속하고 `exit` 또는 `Ctrl+A`, `D`로 현재 접속만 분리합니다. `./stop.sh`는 저장된 PID의 실제 리스닝 포트를 `lsof`로 출력한 뒤 종료하며, 기동 실패 로그는 `build/tomas.log`를 사용합니다.
 
 첫 실행 시 닉네임과 이메일을 입력해 기본 고객을 생성합니다. 이후 필요한 외부 설정을 Shell에서 등록합니다.
 
