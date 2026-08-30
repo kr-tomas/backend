@@ -3,6 +3,8 @@ package kr.ai.tomas.infrastructure.config;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+import org.springframework.shell.jline.JLineInputProvider;
 import org.springframework.shell.jline.PromptProvider;
 import org.springframework.shell.core.command.Command;
 import org.springframework.shell.core.command.CommandContext;
@@ -43,6 +45,14 @@ public class ShellConfig {
 	@Bean
 	LineReader setupLineReader(final Terminal terminal) {
 		return LineReaderBuilder.builder().terminal(terminal).build();
+	}
+
+	@Bean
+	@Primary
+	JLineInputProvider shellInputProvider(final LineReader lineReader, final PromptProvider promptProvider) {
+		final JLineInputProvider inputProvider = new DetachingJLineInputProvider(lineReader);
+		inputProvider.setPromptProvider(promptProvider);
+		return inputProvider;
 	}
 
 	@Bean

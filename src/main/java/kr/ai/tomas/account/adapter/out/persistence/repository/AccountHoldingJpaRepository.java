@@ -9,4 +9,6 @@ import kr.ai.tomas.account.adapter.out.persistence.entity.AccountHoldingId;
 
 public interface AccountHoldingJpaRepository extends JpaRepository<AccountHoldingEntity, AccountHoldingId> {
 	List<AccountHoldingEntity> findByIdAccountId(String accountId);
+
+	void deleteByIdAccountId(String accountId);
 }

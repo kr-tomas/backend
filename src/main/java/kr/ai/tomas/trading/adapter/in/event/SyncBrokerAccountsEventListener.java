@@ -1,7 +1,5 @@
 package kr.ai.tomas.trading.adapter.in.event;
 
-import java.math.BigDecimal;
-
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
@@ -14,7 +12,9 @@ import kr.ai.tomas.common.annotation.AdapterType;
 import kr.ai.tomas.common.currency.Currency;
 import kr.ai.tomas.customer.event.BrokerCredentialRegisteredEvent;
 import kr.ai.tomas.trading.application.command.FindAccountsCommand;
+import kr.ai.tomas.trading.application.command.FindBalanceCommand;
 import kr.ai.tomas.trading.application.port.in.FindAccountsUseCase;
+import kr.ai.tomas.trading.application.port.in.FindBalanceUseCase;
 import kr.ai.tomas.trading.domain.type.Broker;
 import lombok.RequiredArgsConstructor;
 
@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SyncBrokerAccountsEventListener {
 	private final FindAccountsUseCase findAccountsUseCase;
+	private final FindBalanceUseCase findBalanceUseCase;
 	private final ManageAccountUseCase manageAccountUseCase;
 
 	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -36,7 +37,8 @@ public class SyncBrokerAccountsEventListener {
 					.accountNumber(account.accountNumber())
 					.accountSequence(account.accountSequence())
 					.accountName("Toss 계좌 " + account.accountSequence())
-					.registeredAmount(BigDecimal.ZERO)
+					.registeredAmount(findBalanceUseCase.findBalance(
+						new FindBalanceCommand(broker, account.accountSequence(), Currency.KRW)).cashBuyingPower())
 					.currency(Currency.KRW)
 					.build()));
 	}
