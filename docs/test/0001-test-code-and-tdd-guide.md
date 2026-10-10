@@ -1354,13 +1354,13 @@ isTrue();
 
 ```java
 
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest
 class StockOrderPersistenceIntegrationTest {
 
 	@Container
-	static PostgreSQLContainer<?> postgresql =
-		new PostgreSQLContainer<>("postgres:16-alpine");
+	static PostgreSQLContainer postgresql =
+		new PostgreSQLContainer("postgres:17-alpine");
 
 	@DynamicPropertySource
 	static void configureProperties(
