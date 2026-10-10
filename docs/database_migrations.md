@@ -26,4 +26,4 @@ TOMAS의 데이터베이스 스키마는 Flyway 버전 마이그레이션으로 
 ./gradlew --no-daemon test
 ```
 
-PostgreSQL 호환성 검증은 Testcontainers 기반 통합 테스트 이슈 #81에서 추가한다.
+`PostgreSqlPersistenceIntegrationTest`는 Docker가 있는 환경과 CI에서 PostgreSQL 17 컨테이너를 실행해 Flyway, Hibernate 검증, 핵심 타입·제약·암호화 영속성을 확인한다. Docker가 없는 로컬 환경에서는 해당 테스트만 건너뛴다.
