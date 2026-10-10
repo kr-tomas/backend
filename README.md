@@ -247,7 +247,7 @@ adapter.in(api, shell, scheduler, event)
 
 ## 데이터 저장
 
-`src/main/resources/schema.sql`이 데이터베이스 스키마의 기준이며 Hibernate는 시작 시 Entity와 스키마 일치 여부를 검증합니다.
+`src/main/resources/db/migration/`의 Flyway 마이그레이션이 데이터베이스 스키마의 기준이며 Hibernate는 적용 후 Entity와 스키마 일치 여부를 검증합니다.
 
 | Schema | 저장 데이터 |
 | --- | --- |
@@ -260,7 +260,7 @@ adapter.in(api, shell, scheduler, event)
 
 계좌번호, 이메일, 증권사 Secret, LLM API Key 등 민감 데이터는 JPA Converter를 통해 암호화합니다. 검색이 필요한 값만 별도의 결정적 암호화 방식을 사용합니다.
 
-전체 관계와 컬럼은 [`docs/database_erd.md`](docs/database_erd.md), [`docs/database_schema.md`](docs/database_schema.md)를 참고합니다.
+전체 관계와 컬럼은 [`docs/database_erd.md`](docs/database_erd.md), [`docs/database_schema.md`](docs/database_schema.md)를 참고합니다. 변경 절차는 [`docs/database_migrations.md`](docs/database_migrations.md)에 정리되어 있습니다.
 
 ## 주요 설정
 
@@ -314,7 +314,7 @@ src/main/java/kr/ai/tomas/
 src/test/java/kr/ai/tomas/   # 운영 코드 패키지를 미러링한 테스트
 docs/                       # ADR, DB, 이벤트, 기능 문서
 http-client/                # IntelliJ HTTP Client 요청
-src/main/resources/         # 프로필 설정, schema.sql, 프롬프트, 폰트, 이미지
+src/main/resources/         # 프로필 설정, Flyway 마이그레이션, 프롬프트, 폰트, 이미지
 reports/                    # 로컬 생성 Markdown/PDF
 ```
 
@@ -333,6 +333,7 @@ reports/                    # 로컬 생성 Markdown/PDF
 - [`docs/stock_order_query.md`](docs/stock_order_query.md): 주문 조회
 - [`docs/database_erd.md`](docs/database_erd.md): 데이터베이스 ERD
 - [`docs/database_schema.md`](docs/database_schema.md): 테이블 명세
+- [`docs/database_migrations.md`](docs/database_migrations.md): Flyway 스키마 변경 절차
 - [`docs/test/0001-test-code-and-tdd-guide.md`](docs/test/0001-test-code-and-tdd-guide.md): 테스트·TDD 가이드
 - [`docs/test/0002-jacoco-report-guide.md`](docs/test/0002-jacoco-report-guide.md): JaCoCo 가이드
 - [`docs/draft/README.md`](docs/draft/README.md): 검토가 필요한 운영·확장 문서 초안
@@ -342,7 +343,7 @@ reports/                    # 로컬 생성 Markdown/PDF
 - 코드 스타일은 [`docs/Convetion.md`](docs/Convetion.md)를 따릅니다.
 - 새로운 기능은 `Port In → Application Service → Port Out → Adapter` 경계를 유지합니다.
 - 이벤트는 `ApplicationEventPublisher`를 직접 사용하지 않고 `ReliableEventPublisher`로 발행합니다.
-- 스키마 변경은 Entity, `schema.sql`, DB 문서, 테스트를 함께 수정합니다.
+- 스키마 변경은 신규 Flyway 마이그레이션, Entity, DB 문서, 테스트를 함께 수정합니다.
 - 현재 시각은 `Instant.now()` 대신 주입된 `Asia/Seoul` 기준 `Clock`을 사용합니다.
 - 민감정보와 전체 계좌번호를 코드, 로그, 문서, Git에 저장하지 않습니다.
 

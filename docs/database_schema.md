@@ -1,6 +1,6 @@
 # 데이터베이스 테이블 명세
 
-`src/main/resources/schema.sql`을 기준으로 TOMAS가 직접 관리하는 테이블을 설명한다. `ObjectId`와 업무 식별자는 하이픈 포함 36자 `VARCHAR(36)`으로 저장하고, 이벤트 로그의 span UUID만 하이픈 없는 32자 `VARCHAR(32)`로 저장한다.
+`src/main/resources/db/migration/`의 Flyway 마이그레이션을 기준으로 TOMAS가 직접 관리하는 테이블을 설명한다. `ObjectId`와 업무 식별자는 하이픈 포함 36자 `VARCHAR(36)`으로 저장하고, 이벤트 로그의 span UUID만 하이픈 없는 32자 `VARCHAR(32)`로 저장한다.
 
 테이블 관계는 [데이터베이스 ERD](database_erd.md)를 참고한다.
 
@@ -321,6 +321,6 @@ AI 에이전트 대화 세션을 저장한다.
 
 ## 변경 규칙
 
-- 테이블 변경은 `src/main/resources/schema.sql`, JPA Entity, 이 문서를 함께 수정한다.
+- 테이블 변경은 신규 Flyway 마이그레이션, JPA Entity, 이 문서를 함께 수정한다.
 - enum 값 변경 시 Java enum과 데이터베이스 `CHECK` 제약을 함께 수정한다.
 - 전체 계좌번호는 로그에 남기지 않는다. 이력 테이블 저장은 업무상 추적이 필요한 경우로 제한한다.

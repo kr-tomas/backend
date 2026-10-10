@@ -1,3 +1,4 @@
+-- TOMAS baseline schema for empty databases.
 CREATE SCHEMA IF NOT EXISTS EVLG;
 
 CREATE TABLE IF NOT EXISTS EVLG.org_event_log (

@@ -97,7 +97,7 @@ CreatePortfolioReportService → PortfolioDataRequestedEvent
 
 ### 영속성 및 캐시
 
-- `local`은 H2 인메모리, `dev`·`prod`는 PostgreSQL을 사용하며 모두 `schema.sql`(`spring.jpa.hibernate.ddl-auto=validate`)을 기준으로 검증한다. 스키마 변경 시 `src/main/resources/schema.sql`을 직접 수정한다.
+- `local`은 H2 인메모리, `dev`·`prod`는 PostgreSQL을 사용하며 모두 Flyway 마이그레이션 적용 후 `spring.jpa.hibernate.ddl-auto=validate`로 검증한다. 적용된 마이그레이션은 수정하지 않고 신규 버전 파일을 추가한다.
 - 업무 이력 테이블은 소유 서비스의 4자리 서비스 코드를 스키마명으로 쓴다 (`EVLG` 이벤트 로그, `NOTI` 이메일 발송 이력). Entity에 `@Table(schema = "...")` 명시.
 - `ObjectId`와 업무 식별자는 하이픈 포함 36자 문자열로 저장하고, 이벤트 span UUID만 `UuidWithoutHyphenConverter`로 하이픈 없는 32자 문자열에 저장한다.
 - 상태가 변하는 이력 테이블은 `AuditableEntity`를 상속해 `created_at`/`updated_at`을 관리한다 (이벤트 로그처럼 자체 시각 컬럼을 가진 INSERT 위주 테이블은 제외).

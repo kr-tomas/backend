@@ -481,7 +481,7 @@ Repository는 DB 접근만 담당한다.
 - `ObjectId`와 업무 식별자는 하이픈 포함 36자 문자열로 저장한다.
 - 이벤트 로그 span UUID만 `UuidWithoutHyphenConverter`를 사용해 하이픈 없는 32자 문자열로 저장한다.
 - 애플리케이션과 도메인 계층에 DB 저장 형식 변환 로직을 두지 않는다.
-- Entity와 `schema.sql`의 컬럼 길이는 항상 함께 변경한다.
+- Entity와 신규 Flyway 마이그레이션의 컬럼 길이는 항상 함께 변경한다.
 
 ```java
 public interface StockOrderRepository extends JpaRepository<StockOrder, Long> {

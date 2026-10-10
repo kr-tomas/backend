@@ -19,7 +19,7 @@ TOMAS 운영 환경의 배포, 정상 여부 확인, 장애 대응, 복구 절�
 
 - [ ] 배포 대상 commit SHA와 승인된 PR을 확인한다.
 - [ ] `./gradlew --no-daemon test`가 성공했는지 확인한다.
-- [ ] DB 스키마 변경과 `schema.sql`, Entity, DB 문서가 함께 반영됐는지 확인한다.
+- [ ] DB 스키마 변경과 Flyway 마이그레이션, Entity, DB 문서가 함께 반영됐는지 확인한다.
 - [ ] 운영 DB 백업 또는 복구 지점을 확보한다.
 - [ ] `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`를 Secret 저장소에서 주입한다.
 - [ ] `DATABASE_ENCRYPTION_KEY`가 기존 데이터 암호화에 사용한 키와 같은지 확인한다.

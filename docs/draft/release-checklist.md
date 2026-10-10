@@ -20,7 +20,7 @@
 
 ## 데이터베이스
 
-- [ ] Entity 변경과 `src/main/resources/schema.sql`이 일치한다.
+- [ ] Entity 변경과 Flyway 마이그레이션이 일치한다.
 - [ ] `docs/database_schema.md`와 `docs/database_erd.md`를 갱신했다.
 - [ ] enum 변경과 DB `CHECK` 제약이 일치한다.
 - [ ] 암호화 Converter 적용 여부를 확인했다.

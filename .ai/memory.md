@@ -92,3 +92,4 @@
 - [gotcha] Spring Shell 기본 `clear`는 커서를 화면 상단으로 이동하므로 비활성화한다. TOMAS `clear`는 JLine `Status`를 한 번만 reset한 뒤 상태바를 다시 그리고 입력 커서를 상태바 바로 위 하단으로 이동한다. 일반 프롬프트 갱신에서는 reset하지 않아 구분선과 사용자 정보가 누적되지 않게 한다. — @codex, 2026-08-24
 - [decision] 구현 또는 운영 합의가 끝나지 않은 제안 문서는 `docs/draft/`에서 관리하고, 확정되면 ADR 또는 정식 문서로 이동한 뒤 draft를 삭제한다. — @codex, 2026-08-23
 - [decision] 이슈 #75 Spring Shell 4.0에는 `CommandExceptionResolver` 확장점이 없어, `@Command` 어노테이션을 대상으로 하는 Spring AOP `ShellCommandErrorAspect`를 Shell 공통 예외 처리 지점으로 사용한다. `ShellErrorPresenter`가 오류 코드·사용자 메시지·다음 조치를 `ShellPanel`로 출력하며, 사용자 화면에는 미리 정의된 메시지만 노출하고(예외 원본 메시지·스택 트레이스 미출력) 원인 예외는 DEBUG 로그로만 남긴다. — @claude, 2026-08-30
+- [decision] 이슈 #77부터 DB 스키마는 Flyway `db/migration` 버전 파일로 관리하며 V1은 기존 `schema.sql`의 기준선이다. 적용된 파일은 수정하지 않고 후속 버전을 추가하며, 마이그레이션 후 Hibernate `validate`로 Entity 일치를 검증한다. 기존 DB 전환을 위해 `baseline-on-migrate`를 사용하고 PostgreSQL Testcontainers 검증은 #81에서 추가한다. — @codex, 2026-10-10
