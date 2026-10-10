@@ -64,4 +64,18 @@ public class VirtualAccountEntity extends AuditableEntity {
 		this.registeredAmount = registeredAmount;
 		this.currency = currency;
 	}
+
+	public void update(
+		final String accountName
+	) {
+		this.accountName = accountName;
+	}
+
+	public void withdraw(final BigDecimal amount) {
+		registeredAmount = registeredAmount.subtract(amount);
+	}
+
+	public void deposit(final BigDecimal amount) {
+		registeredAmount = registeredAmount.add(amount);
+	}
 }

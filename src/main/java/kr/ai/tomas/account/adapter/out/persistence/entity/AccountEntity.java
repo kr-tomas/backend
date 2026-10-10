@@ -66,4 +66,17 @@ public class AccountEntity extends AuditableEntity {
 		this.registeredAmount = registeredAmount;
 		this.currency = currency;
 	}
+
+	public void withdraw(final BigDecimal amount) {
+		registeredAmount = registeredAmount.subtract(amount);
+	}
+
+	public void deposit(final BigDecimal amount) {
+		registeredAmount = registeredAmount.add(amount);
+	}
+
+	public void updateBalance(final BigDecimal amount, final Currency currency) {
+		registeredAmount = amount;
+		this.currency = currency;
+	}
 }

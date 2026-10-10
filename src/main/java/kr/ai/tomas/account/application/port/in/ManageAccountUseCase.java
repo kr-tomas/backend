@@ -11,6 +11,12 @@ public interface ManageAccountUseCase {
 
 	ObjectId registerVirtual(ManageAccountCommand.RegisterVirtual command);
 
+	void updateVirtual(ManageAccountCommand.UpdateVirtual command);
+
+	void deleteVirtual(ManageAccountCommand.DeleteVirtual command);
+
+	void transfer(ManageAccountCommand.Transfer command);
+
 	void saveHolding(ManageAccountCommand.SaveHolding command);
 
 	void recordTransaction(ManageAccountCommand.RecordTransaction command);

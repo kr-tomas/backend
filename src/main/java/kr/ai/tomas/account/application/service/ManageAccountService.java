@@ -37,6 +37,21 @@ public class ManageAccountService implements ManageAccountUseCase, FindAccountUs
 	}
 
 	@Override
+	public void updateVirtual(final ManageAccountCommand.UpdateVirtual command) {
+		accountPort.updateVirtual(command);
+	}
+
+	@Override
+	public void deleteVirtual(final ManageAccountCommand.DeleteVirtual command) {
+		accountPort.deleteVirtual(command);
+	}
+
+	@Override
+	public void transfer(final ManageAccountCommand.Transfer command) {
+		accountPort.transfer(command);
+	}
+
+	@Override
 	public void saveHolding(final ManageAccountCommand.SaveHolding command) {
 		accountPort.saveHolding(command);
 	}
