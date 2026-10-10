@@ -150,9 +150,9 @@ class PostgreSqlPersistenceIntegrationTest {
 	@Test
 	void 존재하지_않는_실제계좌를_참조하면_외래키가_차단한다() {
 		assertThatThrownBy(() -> jdbcTemplate.update(
-			"INSERT INTO ACCT.virtual_account (account_id, brokerage_account_id, subject_code, account_name, "
+			"INSERT INTO ACCT.virtual_account (account_id, brokerage_account_id, account_number, account_name, "
 				+ "registered_amount, currency) VALUES (?, ?, ?, ?, ?, ?)",
-			"ACCT-VACT-20261010000000-aaaaaaaaaaa", "ACCT-ACNT-20261010000000-missingmiss", "01",
+			"ACCT-VACT-20261010000000-aaaaaaaaaaa", "ACCT-ACNT-20261010000000-missingmiss", "001-01-AAAAAAAA-V",
 			"잘못된 계좌", BigDecimal.ZERO, "KRW"))
 			.isInstanceOf(DataIntegrityViolationException.class);
 	}
