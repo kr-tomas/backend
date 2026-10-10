@@ -1,6 +1,6 @@
 # 데이터베이스 ERD
 
-`src/main/resources/schema.sql`에 선언된 물리 테이블과 외래 키를 기준으로 작성한다. 컬럼 상세와 제약 조건은 [데이터베이스 테이블 명세](database_schema.md)를 참고한다.
+`src/main/resources/db/migration/`에 선언된 물리 테이블과 외래 키를 기준으로 작성한다. 컬럼 상세와 제약 조건은 [데이터베이스 테이블 명세](database_schema.md)를 참고한다.
 
 ## 전체 스키마
 
@@ -33,7 +33,7 @@ erDiagram
 ```
 
 - `NOTI.email_delivery_history`는 다른 테이블과 물리 외래 키가 없는 독립 이력 테이블이다.
-- 이벤트 ID와 원거래 ID처럼 업무상 연결되는 값이 있어도 `schema.sql`에 외래 키가 없으면 ERD 관계로 표시하지 않는다.
+- 이벤트 ID와 원거래 ID처럼 업무상 연결되는 값이 있어도 Flyway 마이그레이션에 외래 키가 없으면 ERD 관계로 표시하지 않는다.
 
 ## 고객
 
