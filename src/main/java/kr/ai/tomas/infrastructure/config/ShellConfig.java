@@ -20,7 +20,9 @@ import org.jline.utils.AttributedStyle;
 import tools.jackson.databind.ObjectMapper;
 
 import kr.ai.tomas.common.annotation.NonProductionProfile;
+import kr.ai.tomas.common.shell.ShellCommandErrorAspect;
 import kr.ai.tomas.common.shell.ShellCustomerContext;
+import kr.ai.tomas.common.shell.ShellErrorPresenter;
 import kr.ai.tomas.common.shell.ShellBottomBar;
 import kr.ai.tomas.common.shell.ShellOutput;
 import kr.ai.tomas.customer.application.port.in.FindCustomerConfigurationUseCase;
@@ -90,5 +92,15 @@ public class ShellConfig {
 	@Bean
 	ShellOutput shellOutput(final ObjectMapper objectMapper, final Terminal terminal) {
 		return new ShellOutput(objectMapper, terminal);
+	}
+
+	@Bean
+	ShellErrorPresenter shellErrorPresenter(final Terminal terminal) {
+		return new ShellErrorPresenter(terminal);
+	}
+
+	@Bean
+	ShellCommandErrorAspect shellCommandErrorAspect(final ShellErrorPresenter shellErrorPresenter) {
+		return new ShellCommandErrorAspect(shellErrorPresenter);
 	}
 }
